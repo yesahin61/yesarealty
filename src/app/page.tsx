@@ -260,7 +260,7 @@ export default function Home() {
             ilk adımı birlikte atalım. Ücretsiz ön değerlendirme
             talebinizi bize iletin.
           </p>
-          <a className="button button-outline-light" href="#iletisim">Ücretsiz değerlendirme talep edin <ArrowIcon /></a>
+          <a className="button button-outline-light" href="/ucretsiz-degerleme">Ücretsiz değerlendirme talep edin <ArrowIcon /></a>
         </div>
       </section>
 
@@ -272,14 +272,14 @@ export default function Home() {
             <p className="heading-description">Aradığınız mülkü birlikte bulalım ya da sahip olduğunuz gayrimenkulü doğru alıcılarla buluşturalım.</p>
           </div>
           <div className="path-grid">
-            <a className="path-card path-card-buy" href="#iletisim">
+            <a className="path-card path-card-buy" href="/mulk-ariyorum">
               <span className="path-number">01 / ALICI ADAYLARI</span>
               <div>
                 <h3>Aradığınız<br /><em>mülkü bulalım.</em></h3>
                 <span className="path-link">Mülk arıyorum <ArrowIcon /></span>
               </div>
             </a>
-            <a className="path-card path-card-sell" href="#degerlendirme">
+            <a className="path-card path-card-sell" href="/mulkumu-satmak-istiyorum">
               <span className="path-number">02 / MÜLK SAHİPLERİ</span>
               <div>
                 <h3>Mülkünüz için<br /><em>doğru alıcıyı bulalım.</em></h3>
@@ -362,7 +362,7 @@ export default function Home() {
           <p className="eyebrow eyebrow-light">YESA REALTY İLE TANIŞIN</p>
           <h2>Yeni bir başlangıç<br /><em>iyi bir kararla başlar.</em></h2>
           <p>Gayrimenkulünüzü değerlendirmek, aradığınız mülkü bulmak veya bizimle tanışmak için bize ulaşın.</p>
-          <a className="button button-light" href="#degerlendirme">Ücretsiz değerlendirmeyi keşfedin <ArrowIcon /></a>
+          <a className="button button-light" href="/ucretsiz-degerleme">Ücretsiz değerlendirmeyi keşfedin <ArrowIcon /></a>
           <span className="closing-watermark">YESA</span>
         </div>
       </section>
@@ -379,7 +379,7 @@ export default function Home() {
           </div>
         </div>
         <div className="page-shell footer-bottom">
-          <span>© {new Date().getFullYear()} YESA Realty. Tüm hakları saklıdır.</span>
+          <span>© 2026 YESA Realty. Tüm hakları saklıdır.</span>
           <span>Güvenle başlayan, değerle büyüyen yolculuk.</span>
         </div>
       </footer>
