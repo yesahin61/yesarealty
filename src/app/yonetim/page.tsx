@@ -1,10 +1,10 @@
 ﻿"use client";
 
 import Link from "next/link";
-import { savePreviewProperty as savePreviewPropertyToStorage } from "@/lib/property-preview-storage";
+import { deletePreviewProperty as deletePreviewPropertyFromStorage, loadPreviewProperties as loadPreviewPropertiesFromStorage, savePreviewProperty as savePreviewPropertyToStorage } from "@/lib/property-preview-storage";
 import type { Operation, PropertyDetails, PropertyListing, PropertyStatus, PropertyType } from "@/lib/property-listing";
 import dynamic from "next/dynamic";
-import { useMemo, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
 
 const PropertyLocationMap = dynamic(() => import("@/components/map/MapCanvas"), {
   ssr: false,
@@ -140,6 +140,23 @@ export default function YonetimPage() {
   const [leadSearch, setLeadSearch] = useState("");
   const [selectedLead, setSelectedLead] = useState<PreviewLead | null>(null);
 
+  useEffect(() => {
+    let cancelled = false;
+
+    void loadPreviewPropertiesFromStorage<PreviewProperty>()
+      .then((storedProperties) => {
+        if (!cancelled) setProperties([...storedProperties, ...initialProperties]);
+      })
+      .catch((error) => {
+        console.error("YESA Realty saved portfolio loading error:", error);
+        if (!cancelled) setNotice("Bu tarayıcıdaki kayıtlar yüklenemedi. Tarayıcı depolama alanını kontrol edin.");
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const visibleProperties = useMemo(() => {
     const term = search.trim().toLocaleLowerCase("tr-TR");
     return properties.filter((property) => {
@@ -243,7 +260,7 @@ export default function YonetimPage() {
     });
   }
 
-  function savePreviewProperty(event: FormEvent<HTMLFormElement>) {
+  async function savePreviewProperty(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const hasLatitude = draft.latitude.trim().length > 0;
     const hasLongitude = draft.longitude.trim().length > 0;
@@ -281,6 +298,14 @@ export default function YonetimPage() {
       coverIndex: Math.min(coverIndex, Math.max(photos.length - 1, 0)),
     };
 
+    try {
+      await savePreviewPropertyToStorage(nextProperty);
+    } catch (error) {
+      console.error("YESA Realty portfolio save error:", error);
+      setNotice("Portföy bu tarayıcıya kaydedilemedi. Depolama alanını kontrol edin ve yeniden deneyin.");
+      return;
+    }
+
     if (editingId !== null) {
       setProperties((current) => current.map((property) => property.id === editingId ? nextProperty : property));
     } else {
@@ -288,8 +313,8 @@ export default function YonetimPage() {
     }
 
     const message = editingId !== null
-      ? "Portföy güncellendi. Değişiklikler yalnızca bu oturumun önizlemesinde tutulur."
-      : "Portföy taslak olarak eklendi. Henüz yayımlanmadı ve kalıcı olarak saklanmadı.";
+      ? "Portföy güncellendi ve bu tarayıcıya kaydedildi. Henüz herkese açık değildir."
+      : "Portföy taslak olarak kaydedildi. Kayıt bu tarayıcıda saklanır; henüz yayımlanmadı.";
     resetDraft();
     setSection("properties");
     setNotice(message);
@@ -320,25 +345,44 @@ export default function YonetimPage() {
     }
   }
 
-  function changePreviewStatus(id: number) {
+  async function changePreviewStatus(id: number) {
     const currentProperty = properties.find((property) => property.id === id);
     if (!currentProperty || currentProperty.status === "Tasarım örneği") return;
-    const nextStatus = currentProperty.status === "Taslak" ? "Yayına hazır (önizleme)" : "Taslak";
-    setProperties((current) => current.map((property) => property.id === id ? { ...property, status: nextStatus } : property));
+    const nextStatus: PropertyStatus = currentProperty.status === "Taslak" ? "Yayına hazır (önizleme)" : "Taslak";
+    const updatedProperty: PreviewProperty = { ...currentProperty, status: nextStatus };
+
+    try {
+      await savePreviewPropertyToStorage(updatedProperty);
+    } catch (error) {
+      console.error("YESA Realty portfolio status save error:", error);
+      setNotice("Portföy durumu kaydedilemedi. Tarayıcı depolama alanını kontrol edin.");
+      return;
+    }
+
+    setProperties((current) => current.map((property) => property.id === id ? updatedProperty : property));
     setNotice(nextStatus === "Taslak"
-      ? "Portföy taslağa alındı. Değişiklik yalnızca bu oturumda geçerlidir."
-      : "Portföy yayına hazır olarak işaretlendi; siteye yayımlanmadı. Gerçek yayın için yönetici girişi ve veritabanı bağlantısı gerekir.");
+      ? "Portföy taslağa alındı ve bu tarayıcıya kaydedildi."
+      : "Portföy yayına hazır olarak işaretlendi ve bu tarayıcıya kaydedildi; siteye yayımlanmadı. Gerçek yayın için ortak veritabanı ve yönetici girişi gerekir.");
   }
 
-  function removePreviewProperty(id: number) {
+  async function removePreviewProperty(id: number) {
     const property = properties.find((item) => item.id === id);
     if (!property || property.status === "Tasarım örneği") {
       setNotice("Tasarım örneği kayıtları bu ekrandan kaldırılamaz.");
       return;
     }
+
+    try {
+      await deletePreviewPropertyFromStorage(id);
+    } catch (error) {
+      console.error("YESA Realty portfolio delete error:", error);
+      setNotice("Portföy tarayıcı kaydından kaldırılamadı. Lütfen yeniden deneyin.");
+      return;
+    }
+
     setProperties((current) => current.filter((item) => item.id !== id));
     if (editingId === id) resetDraft();
-    setNotice("Portföy yalnızca bu oturumun önizleme listesinden kaldırıldı.");
+    setNotice("Portföy bu tarayıcının kayıtlarından kaldırıldı.");
   }
 
   const draftCount = properties.filter((property) => property.status === "Taslak").length;
@@ -385,7 +429,7 @@ export default function YonetimPage() {
 
         <div className="yd-preview-warning">
           <span className="yd-warning-icon">!</span>
-          <p><strong>Önizleme modu</strong> — Bu panel henüz giriş korumasına veya veritabanına bağlı değil. Burada eklenen kayıtlar kalıcı değildir. Gerçek müşteri ya da mülk bilgisi girmeyin.</p>
+          <p><strong>Önizleme modu</strong> — Bu panel henüz giriş korumasına veya ortak veritabanına bağlı değil. Portföyler bu tarayıcıda saklanır; başka cihazlarda görünmez ve herkese açık yayımlanmaz. Gerçek müşteri bilgisi girmeyin.</p>
         </div>
 
         {notice && <div className="yd-notice" role="status">{notice}</div>}
@@ -398,7 +442,7 @@ export default function YonetimPage() {
             </div>
 
             <div className="yd-stat-grid">
-              <article className="yd-stat-card"><span>PORTFÖY KAYITLARI</span><strong>{properties.length.toString().padStart(2, "0")}</strong><small>Tasarım örnekleri ve oturum kayıtları</small></article>
+              <article className="yd-stat-card"><span>PORTFÖY KAYITLARI</span><strong>{properties.length.toString().padStart(2, "0")}</strong><small>Tasarım örnekleri ve bu tarayıcıdaki kayıtlar</small></article>
               <article className="yd-stat-card"><span>TASLAKLAR</span><strong>{draftCount.toString().padStart(2, "0")}</strong><small>Henüz yayımlanmayan oturum kayıtları</small></article>
               <article className="yd-stat-card"><span>YAYINA HAZIR · ÖNİZLEME</span><strong>{readyCount.toString().padStart(2, "0")}</strong><small>Hazır işaretlendi; sitede yayımlanmadı</small></article>
             </div>
@@ -446,7 +490,7 @@ export default function YonetimPage() {
 
         {section === "create" && (
           <section className="yd-content yd-create-content">
-            <div className="yd-section-heading"><div><p className="yd-eyebrow">{editingId !== null ? "KAYDI DÜZENLE" : "YENİ KAYIT"}</p><h2>{editingId !== null ? "Portföyü düzenle" : "Portföy bilgileri"}</h2><p className="yd-muted">Gayrimenkul türünü seçin; ilgili özellik alanları otomatik olarak değişsin. Kaydettiğiniz bilgiler yalnızca bu oturumda tutulur.</p></div></div>
+            <div className="yd-section-heading"><div><p className="yd-eyebrow">{editingId !== null ? "KAYDI DÜZENLE" : "YENİ KAYIT"}</p><h2>{editingId !== null ? "Portföyü düzenle" : "Portföy bilgileri"}</h2><p className="yd-muted">Gayrimenkul türünü seçin; ilgili özellik alanları otomatik olarak değişsin. Kaydettiğiniz bilgiler bu tarayıcıda saklanır; ortak yayına açılmaz.</p></div></div>
             <form className="yd-form yd-portfolio-form" onSubmit={savePreviewProperty}>
               <div className="yd-form-section-title"><span>01</span><div><strong>Temel bilgiler</strong><small>İlanın başlığı, türü ve konumu</small></div></div>
               <label className="yd-field yd-field-wide"><span>Portföy başlığı *</span><input required maxLength={90} value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} placeholder="Örn. Deniz manzaralı geniş daire" /></label>

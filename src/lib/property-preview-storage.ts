@@ -39,6 +39,38 @@ export async function savePreviewProperty<T extends { id: number }>(property: T)
   }
 }
 
+export async function loadPreviewProperties<T>(): Promise<T[]> {
+  const database = await openPreviewDatabase();
+
+  try {
+    return await new Promise<T[]>((resolve, reject) => {
+      const transaction = database.transaction(STORE_NAME, "readonly");
+      const request = transaction.objectStore(STORE_NAME).getAll();
+      request.onsuccess = () => resolve((request.result as T[] | undefined) ?? []);
+      request.onerror = () => reject(request.error ?? new Error("Could not load preview properties."));
+      transaction.onerror = () => reject(transaction.error ?? new Error("Preview property loading failed."));
+    });
+  } finally {
+    database.close();
+  }
+}
+
+export async function deletePreviewProperty(id: number): Promise<void> {
+  const database = await openPreviewDatabase();
+
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const transaction = database.transaction(STORE_NAME, "readwrite");
+      transaction.objectStore(STORE_NAME).delete(id);
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error ?? new Error("Could not delete preview property."));
+      transaction.onabort = () => reject(transaction.error ?? new Error("Preview property deletion was aborted."));
+    });
+  } finally {
+    database.close();
+  }
+}
+
 export async function loadPreviewProperty<T>(id: string | number): Promise<T | null> {
   const numericId = Number(id);
   if (!Number.isFinite(numericId)) return null;
