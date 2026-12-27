@@ -2,28 +2,12 @@
 
 import Link from "next/link";
 import { loadPreviewProperty } from "@/lib/property-preview-storage";
+import type { PropertyListing } from "@/lib/property-listing";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import PropertyLocationExperience from "@/components/property/PropertyLocationExperience";
 
-type PreviewProperty = {
-  id: number;
-  title: string;
-  type: string;
-  operation: string;
-  location: string;
-  district?: string;
-  neighborhood?: string;
-  price: string;
-  area: string;
-  status: string;
-  description?: string;
-  details?: Record<string, string>;
-  photos?: string[];
-  coverIndex?: number;
-  latitude?: number;
-  longitude?: number;
-};
+type PreviewProperty = PropertyListing;
 
 const STORAGE_PREFIX = "yesa-realty-preview-property-v1:";
 const DETAIL_LABELS: Record<string, string> = {
