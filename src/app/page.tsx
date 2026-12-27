@@ -26,21 +26,12 @@ const featuredCategories = [
 ];
 
 const guideCards = [
-  {
-    title: "Bölgeyi tanıyın",
-    text: "Mahallelerin yaşamını, ulaşımını ve günlük olanaklarını keşfedin.",
-    number: "01",
-  },
-  {
-    title: "Doğru kararı verin",
-    text: "Konut kredisi, kira artışı ve yatırım hesaplama araçlarından yararlanın.",
-    number: "02",
-  },
-  {
-    title: "Mekânı deneyimleyin",
-    text: "Sanal tur ve çevre bilgileriyle bir gayrimenkulü daha yakından tanıyın.",
-    number: "03",
-  },
+  { title: "Ortahisar", text: "Trabzon'un merkez ilçesini ve yaşam çevrelerini keşfedin.", number: "01", slug: "ortahisar" },
+  { title: "Akçaabat", text: "Sahil hattını, yerel yaşamı ve gayrimenkul seçeneklerini tanıyın.", number: "02", slug: "akcaabat" },
+  { title: "Yomra", text: "Trabzon'un doğu sahilindeki mahalleleri ve yaşam alanlarını inceleyin.", number: "03", slug: "yomra" },
+  { title: "Çarşıbaşı", text: "Batı sahilindeki yerleşimi ve çevresini yakından tanıyın.", number: "04", slug: "carsibasi" },
+  { title: "Vakfıkebir", text: "Büyükliman çevresindeki yaşam ve konum özelliklerini keşfedin.", number: "05", slug: "vakfikebir" },
+  { title: "Beşikdüzü", text: "Trabzon'un batı yakasındaki mahalleleri ve seçenekleri inceleyin.", number: "06", slug: "besikduzu" },
 ];
 
 function ArrowIcon() {
@@ -72,7 +63,7 @@ export default function Home() {
           <nav className="main-nav" aria-label="Ana menü">
             <a href="#anasayfa">Ana Sayfa</a>
             <a href="#portfoyler">Portföyler</a>
-            <a href="#bolgeler">Bölgeler</a>
+            <a href="/bolgeler">Bölgeler</a>
             <a href="#hizmetler">Hizmetler</a>
             <a href="#hakkimizda">Hakkımızda</a>
           </nav>
@@ -84,7 +75,7 @@ export default function Home() {
             <nav aria-label="Mobil menü">
               <a href="#anasayfa">Ana Sayfa</a>
               <a href="#portfoyler">Portföyler</a>
-              <a href="#bolgeler">Bölgeler</a>
+              <a href="/bolgeler">Bölgeler</a>
               <a href="#hizmetler">Hizmetler</a>
               <a href="#hakkimizda">Hakkımızda</a>
               <a href="#iletisim">İletişim</a>
@@ -93,31 +84,51 @@ export default function Home() {
         </div>
       </header>
 
-      <section className="hero" id="anasayfa">
-        <div className="hero-image" />
-        <div className="hero-shade" />
-        <div className="hero-content page-shell">
-          <div className="hero-copy">
-            <p className="eyebrow eyebrow-light">TRABZON · GAYRİMENKUL DANIŞMANLIĞI</p>
-            <h1>Doğru mekân,<br /> <em>yeni bir başlangıç.</em></h1>
-            <p className="hero-description">
-              Yaşamınıza ve hedeflerinize değer katan gayrimenkulleri,
-              özenle seçilmiş bir danışmanlık anlayışıyla keşfedin.
-            </p>
-            <div className="hero-actions">
-              <a className="button button-light" href="#portfoyler">
-                Portföyleri keşfedin <ArrowIcon />
-              </a>
-              <a className="text-link text-link-light" href="#degerlendirme">
-                Mülkünüzü değerlendirelim <span>↗</span>
-              </a>
-            </div>
+      <section className="hero hero-type-only" id="anasayfa">
+  <div className="hero-type-layout page-shell">
+    <div className="hero-type-copy">
+      <p className="eyebrow eyebrow-light">{"TRABZON \u00b7 GAYR\u0130MENKUL DANI\u015eMANLI\u011eI"}</p>
+      <h1>Gayrimenkulde<br /><em>{"do\u011fru karar."}</em></h1>
+      <p className="hero-description">
+        {"Trabzon\u2019da m\u00fcl\u00fcn\u00fcz\u00fc do\u011fru de\u011ferle sunmak ve arad\u0131\u011f\u0131n\u0131z m\u00fclk\u00fc g\u00fcvenle bulmak i\u00e7in yan\u0131n\u0131zday\u0131z."}
+      </p>
+      <div className="hero-actions">
+        <a className="button button-light" href="/ucretsiz-degerleme">
+          {"M\u00fclk\u00fcn\u00fcz\u00fc de\u011ferlendirelim"} <ArrowIcon />
+        </a>
+        <a className="text-link text-link-light" href="#portfoyler">
+          {"Portf\u00f6yleri inceleyin"} <span>{"\u2197"}</span>
+        </a>
+      </div>
+    </div>
+
+    <div className="hero-type-signature" aria-label="YESA REALTY">
+      <span className="hero-type-overline">{"TRABZON \u00b7 T\u00dcRK\u0130YE"}</span>
+      <div className="hero-type-wordmark">
+        <span className="hero-type-yesa">YESA</span>
+        <span className="hero-type-realty">REALTY</span>
+      </div>
+      <span className="hero-type-divider" aria-hidden="true" />
+      <p>{"Gayrimenkulde \u00f6zenli bir yakla\u015f\u0131m"}</p>
+    </div>
+
+    <div className="hero-type-footer">
+      <span>{"YEREL UZMANLIK \u00b7 G\u00dcVEN \u00b7 DE\u011eER"}</span>
+      <span>01 / TRABZON</span>
+    </div>
+  </div>
+</section>
+
+      <section className="owner-intent-bar" aria-labelledby="owner-intent-title">
+        <div className="page-shell owner-intent-inner">
+          <div className="owner-intent-copy">
+            <p className="eyebrow">MÜLK SAHİPLERİNE ÖZEL</p>
+            <h2 id="owner-intent-title">Gayrimenkulünüz için <em>doğru başlangıç.</em></h2>
           </div>
-          <div className="hero-caption">
-            <span className="caption-line" />
-            <span>Güvenle başlayan, değerle büyüyen yolculuk.</span>
+          <div className="owner-intent-action">
+            <p>Satış veya kiralama kararınızı vermeden önce mülkünüzü ve hedeflerinizi birlikte değerlendirelim. İlk adımı ücretsiz ön değerlendirme talebinizle atın.</p>
+            <a className="owner-intent-link" href="/ucretsiz-degerleme">Ücretsiz ön değerlendirme <ArrowIcon /></a>
           </div>
-          <div className="hero-index">01 <span>/</span> 04</div>
         </div>
       </section>
 
@@ -296,18 +307,18 @@ export default function Home() {
             <p className="eyebrow">YAŞAM ALANLARINI KEŞFEDİN</p>
             <h2>Bir adresin<br /><em>ötesinde.</em></h2>
             <p>Bir bölgeyi, bir siteyi ya da bir gayrimenkulü seçerken bilmeniz gereken ayrıntıları bir araya getiriyoruz.</p>
-            <a className="underlined-link" href="#hizmetler">Keşfetmeye başlayın <ArrowIcon /></a>
+            <a className="underlined-link" href="/bolgeler">Tüm bölgeleri keşfedin <ArrowIcon /></a>
           </div>
           <div className="discover-list">
             {guideCards.map((card) => (
-              <div className="discover-item" key={card.number}>
+              <a className="discover-item region-home-link" href={`/bolgeler/${card.slug}`} key={card.number}>
                 <span className="discover-number">{card.number}</span>
                 <div>
                   <h3>{card.title}</h3>
                   <p>{card.text}</p>
                 </div>
                 <span className="discover-plus">↗</span>
-              </div>
+              </a>
             ))}
           </div>
         </div>
@@ -323,31 +334,28 @@ export default function Home() {
             <p className="services-intro">Karar vermeyi kolaylaştıran bilgiler, araçlar ve danışmanlık hizmetleri.</p>
           </div>
           <div className="services-grid">
-            <article className="service-card">
+            <a className="service-card service-card-link" href="/harita">
               <span className="service-symbol">⌖</span>
               <h3>Harita & yakın çevre</h3>
               <p>İlanların çevresindeki ulaşım, sağlık, eğitim ve günlük yaşam olanaklarını keşfedin.</p>
-            </article>
+            </a>
             <article className="service-card">
               <span className="service-symbol">⌂</span>
               <h3>Mahalle & site rehberi</h3>
               <p>Mahalleleri, konut projelerini, sosyal alanları ve site özelliklerini tanıyın.</p>
             </article>
-            <article className="service-card">
-              <span className="service-symbol">◷</span>
-              <h3>Hesaplama merkezi</h3>
-              <p>Konut kredisi, kira artışı ve gayrimenkul getirisi hesaplamalarından yararlanın.</p>
-            </article>
+            <a className="service-card service-card-link" href="/hesaplama-merkezi"><span className="service-symbol">◷</span><h3>Hesaplama merkezi</h3><p>Konut kredisi, tapu masrafları, kira getirisi, kira artışı ve emlak komisyonunu ücretsiz hesaplayın.</p><span className="service-card-action">Hesaplama merkezini aç <b>↗</b></span></a>
             <article className="service-card">
               <span className="service-symbol">◎</span>
               <h3>Sanal tur</h3>
               <p>Uygun portföyleri bulunduğunuz yerden, daha yakından inceleyin.</p>
             </article>
-            <article className="service-card">
+            <a className="service-card yc-service-card-link" href="/ilan-karsilastirma">
               <span className="service-symbol">⇄</span>
               <h3>İlan karşılaştırma</h3>
               <p>İlgilendiğiniz gayrimenkullerin özelliklerini yan yana değerlendirin.</p>
-            </article>
+              <span className="yc-service-link-label">Karşılaştırmayı aç ↗</span>
+            </a>
             <article className="service-card">
               <span className="service-symbol">✳</span>
               <h3>Kişisel portföy talebi</h3>
@@ -373,7 +381,7 @@ export default function Home() {
           <p>Gayrimenkulde zarif bir yaklaşım.<br />Trabzon, Türkiye</p>
           <div className="footer-links">
             <a href="#portfoyler">Portföyler</a>
-            <a href="#bolgeler">Bölgeler</a>
+            <a href="/bolgeler">Bölgeler</a>
             <a href="#hizmetler">Hizmetler</a>
             <a href="#iletisim">İletişim</a>
           </div>

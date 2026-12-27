@@ -1,0 +1,597 @@
+﻿"use client";
+
+import Link from "next/link";
+import { savePreviewProperty as savePreviewPropertyToStorage } from "@/lib/property-preview-storage";
+import dynamic from "next/dynamic";
+import { useMemo, useState, type ChangeEvent, type FormEvent } from "react";
+
+const PropertyLocationMap = dynamic(() => import("@/components/map/MapCanvas"), {
+  ssr: false,
+  loading: () => <div className="yd-map-loading">Harita yükleniyor...</div>,
+});
+
+const DEFAULT_MAP_CENTER: [number, number] = [41.0055, 39.7301];
+
+type Section = "overview" | "properties" | "create" | "requests" | "settings";
+type PropertyType = "Konut" | "Müstakil" | "Arsa" | "Ticari";
+type Operation = "Satılık" | "Kiralık";
+type PropertyStatus = "Tasarım örneği" | "Taslak" | "Yayına hazır (önizleme)";
+type PropertyDetails = Record<string, string>;
+type PreviewProperty = {
+  id: number;
+  title: string;
+  type: PropertyType;
+  operation: Operation;
+  location: string;
+  district?: string;
+  neighborhood?: string;
+  price: string;
+  area: string;
+  status: PropertyStatus;
+  description?: string;
+  details?: PropertyDetails;
+  photos?: string[];
+  coverIndex?: number;
+  latitude?: number;
+  longitude?: number;
+};
+
+// YD_LEAD_PREVIEW_V1 - yalnizca temsili basvuru verileri
+ type LeadCategory = "Mülk arıyorum" | "Mülkümü satmak istiyorum" | "Ücretsiz değerleme";
+ type LeadStatus = "Yeni" | "İletişim kuruldu" | "Takipte" | "Tamamlandı";
+ type PreviewLead = {
+   id: number;
+   name: string;
+   phone: string;
+   category: LeadCategory;
+   propertyType: string;
+   district: string;
+   createdAt: string;
+   status: LeadStatus;
+   summary: string;
+ };
+type DetailField = { key: string; label: string; placeholder: string };
+
+const initialProperties: PreviewProperty[] = [
+  { id: 1, title: "Modern yaşam için seçkin bir adres", type: "Konut", operation: "Satılık", location: "Trabzon", price: "Belirtilmedi", area: "—", status: "Tasarım örneği" },
+  { id: 2, title: "Size ait, sakin ve özel bir yaşam", type: "Müstakil", operation: "Satılık", location: "Trabzon", price: "Belirtilmedi", area: "—", status: "Tasarım örneği" },
+  { id: 3, title: "Geleceğe değer katacak bir alan", type: "Arsa", operation: "Satılık", location: "Trabzon", price: "Belirtilmedi", area: "—", status: "Tasarım örneği" },
+];
+
+const initialLeads: PreviewLead[] = [
+  { id: 101, name: "Örnek Başvuru 01", phone: "05XX XXX XX 01", category: "Mülk arıyorum", propertyType: "Konut", district: "Ortahisar", createdAt: "26.12.2026", status: "Yeni", summary: "3+1 konut arayışı için oluşturulmuş temsili başvuru. Bütçe ve mahalle tercihleri örnek veridir." },
+  { id: 102, name: "Örnek Başvuru 02", phone: "05XX XXX XX 02", category: "Mülkümü satmak istiyorum", propertyType: "Arsa", district: "Akçaabat", createdAt: "25.12.2026", status: "İletişim kuruldu", summary: "Arsa satış talebini göstermek için oluşturulmuş temsili başvuru. Gerçek kişi veya iletişim bilgisi içermez." },
+  { id: 103, name: "Örnek Başvuru 03", phone: "05XX XXX XX 03", category: "Ücretsiz değerleme", propertyType: "Müstakil", district: "Yomra", createdAt: "24.12.2026", status: "Takipte", summary: "Müstakil gayrimenkul ön değerlendirme sürecini göstermek için oluşturulmuş temsili başvuru." },
+];
+const navigation: { id: Section; label: string; symbol: string }[] = [
+  { id: "overview", label: "Genel bakış", symbol: "⌂" },
+  { id: "properties", label: "Portföyler", symbol: "▤" },
+  { id: "create", label: "Yeni portföy", symbol: "+" },
+  { id: "requests", label: "Başvurular", symbol: "↗" },
+  { id: "settings", label: "Site ayarları", symbol: "⚙" },
+];
+
+const detailFields: Record<PropertyType, DetailField[]> = {
+  Konut: [
+    { key: "rooms", label: "Oda sayısı", placeholder: "Örn. 3+1" },
+    { key: "grossNet", label: "Brüt / net alan", placeholder: "Örn. 160 / 140 m²" },
+    { key: "buildingAge", label: "Bina yaşı", placeholder: "Örn. 5" },
+    { key: "floor", label: "Bulunduğu kat", placeholder: "Örn. 4" },
+    { key: "totalFloors", label: "Kat sayısı", placeholder: "Örn. 8" },
+    { key: "heating", label: "Isıtma", placeholder: "Örn. Doğalgaz kombi" },
+    { key: "bathrooms", label: "Banyo sayısı", placeholder: "Örn. 2" },
+    { key: "balcony", label: "Balkon", placeholder: "Örn. Var / 2 adet" },
+    { key: "parking", label: "Otopark", placeholder: "Örn. Açık otopark" },
+    { key: "furnished", label: "Eşya durumu", placeholder: "Örn. Eşyasız" },
+  ],
+  "Müstakil": [
+    { key: "rooms", label: "Oda sayısı", placeholder: "Örn. 5+1" },
+    { key: "grossNet", label: "Brüt / net kapalı alan", placeholder: "Örn. 280 / 245 m²" },
+    { key: "landArea", label: "Arsa alanı", placeholder: "Örn. 450 m²" },
+    { key: "floors", label: "Kat sayısı", placeholder: "Örn. 3" },
+    { key: "buildingAge", label: "Bina yaşı", placeholder: "Örn. 2" },
+    { key: "heating", label: "Isıtma", placeholder: "Örn. Yerden ısıtma" },
+    { key: "bathrooms", label: "Banyo sayısı", placeholder: "Örn. 3" },
+    { key: "garden", label: "Bahçe", placeholder: "Örn. Özel bahçe" },
+    { key: "pool", label: "Havuz", placeholder: "Örn. Var / Yok" },
+    { key: "parking", label: "Otopark", placeholder: "Örn. Kapalı otopark" },
+  ],
+  Arsa: [
+    { key: "landArea", label: "Parsel alanı", placeholder: "Örn. 620 m²" },
+    { key: "zoning", label: "İmar durumu", placeholder: "Örn. Konut alanı" },
+    { key: "taks", label: "TAKS", placeholder: "Örn. 0.20" },
+    { key: "kaks", label: "KAKS / emsal", placeholder: "Örn. 0.80" },
+    { key: "parcel", label: "Ada / parsel", placeholder: "Örn. 123 / 7" },
+    { key: "road", label: "Yol durumu", placeholder: "Örn. Kadastro yoluna cepheli" },
+    { key: "frontage", label: "Cephe bilgisi", placeholder: "Örn. 22 m" },
+    { key: "infrastructure", label: "Altyapı", placeholder: "Örn. Elektrik ve su mevcut" },
+    { key: "titleDeed", label: "Tapu durumu", placeholder: "Örn. Müstakil tapu" },
+  ],
+  Ticari: [
+    { key: "commercialType", label: "Ticari kullanım türü", placeholder: "Örn. Ofis / mağaza / depo" },
+    { key: "grossNet", label: "Brüt / net alan", placeholder: "Örn. 220 / 195 m²" },
+    { key: "buildingAge", label: "Bina yaşı", placeholder: "Örn. 8" },
+    { key: "floor", label: "Bulunduğu kat", placeholder: "Örn. Giriş" },
+    { key: "floors", label: "Kat sayısı", placeholder: "Örn. 1" },
+    { key: "heating", label: "Isıtma / soğutma", placeholder: "Örn. Merkezi sistem" },
+    { key: "frontage", label: "Cadde cephesi", placeholder: "Örn. 12 m vitrin" },
+    { key: "parking", label: "Otopark", placeholder: "Örn. Mevcut" },
+  ],
+};
+
+const emptyDraft = {
+  title: "",
+  type: "Konut" as PropertyType,
+  operation: "Satılık" as Operation,
+  location: "",
+  neighborhood: "",
+  latitude: "",
+  longitude: "",
+  price: "",
+  area: "",
+  description: "",
+  details: {} as PropertyDetails,
+};
+
+async function readImage(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("Görsel okunamadı."));
+    reader.onerror = () => reject(new Error("Görsel okunamadı."));
+    reader.readAsDataURL(file);
+  });
+}
+
+export default function YonetimPage() {
+  const [section, setSection] = useState<Section>("overview");
+  const [properties, setProperties] = useState<PreviewProperty[]>(initialProperties);
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState("Tümü");
+  const [statusFilter, setStatusFilter] = useState("Tüm durumlar");
+  const [draft, setDraft] = useState(emptyDraft);
+  const [photos, setPhotos] = useState<string[]>([]);
+  const [coverIndex, setCoverIndex] = useState(0);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [notice, setNotice] = useState("");
+  // YD_LEAD_PREVIEW_V1
+  const [leads, setLeads] = useState<PreviewLead[]>(initialLeads);
+  const [leadCategoryFilter, setLeadCategoryFilter] = useState<LeadCategory | "Tümü">("Tümü");
+  const [leadStatusFilter, setLeadStatusFilter] = useState<LeadStatus | "Tümü">("Tümü");
+  const [leadSearch, setLeadSearch] = useState("");
+  const [selectedLead, setSelectedLead] = useState<PreviewLead | null>(null);
+
+  const visibleProperties = useMemo(() => {
+    const term = search.trim().toLocaleLowerCase("tr-TR");
+    return properties.filter((property) => {
+      const matchesTerm = !term || `${property.title} ${property.location} ${property.type} ${property.operation}`.toLocaleLowerCase("tr-TR").includes(term);
+      const matchesType = filter === "Tümü" || property.type === filter;
+      const matchesStatus = statusFilter === "Tüm durumlar" || property.status === statusFilter;
+      return matchesTerm && matchesType && matchesStatus;
+    });
+  }, [properties, search, filter, statusFilter]);
+
+  // YD_LEAD_PREVIEW_V1
+  const visibleLeads = useMemo(() => {
+    const term = leadSearch.trim().toLocaleLowerCase("tr-TR");
+    return leads.filter((lead) => {
+      const matchesTerm = !term || `${lead.name} ${lead.phone} ${lead.district} ${lead.propertyType}`.toLocaleLowerCase("tr-TR").includes(term);
+      const matchesCategory = leadCategoryFilter === "Tümü" || lead.category === leadCategoryFilter;
+      const matchesStatus = leadStatusFilter === "Tümü" || lead.status === leadStatusFilter;
+      return matchesTerm && matchesCategory && matchesStatus;
+    });
+  }, [leads, leadSearch, leadCategoryFilter, leadStatusFilter]);
+
+  function updateLeadStatus(id: number, status: LeadStatus) {
+    setLeads((current) => current.map((lead) => lead.id === id ? { ...lead, status } : lead));
+    setSelectedLead((current) => current?.id === id ? { ...current, status } : current);
+  }
+
+  function removePreviewLead(id: number) {
+    setLeads((current) => current.filter((lead) => lead.id !== id));
+    setSelectedLead((current) => current?.id === id ? null : current);
+    setNotice("Temsili başvuru yalnızca bu oturumun önizlemesinden kaldırıldı.");
+  }
+  function resetDraft() {
+    setDraft(emptyDraft);
+    setPhotos([]);
+    setCoverIndex(0);
+    setEditingId(null);
+  }
+
+  function changeSection(next: Section) {
+    setSection(next);
+    setNotice("");
+  }
+
+  function openCreate() {
+    resetDraft();
+    setSection("create");
+    setNotice("");
+  }
+
+  function updateDetail(key: string, value: string) {
+    setDraft((current) => ({ ...current, details: { ...current.details, [key]: value } }));
+  }
+
+  function startEdit(property: PreviewProperty) {
+    if (property.status === "Tasarım örneği") return;
+    setEditingId(property.id);
+    setDraft({
+      title: property.title,
+      type: property.type,
+      operation: property.operation,
+      location: property.district ?? property.location,
+      neighborhood: property.neighborhood ?? "",
+      latitude: typeof property.latitude === "number" ? String(property.latitude) : "",
+      longitude: typeof property.longitude === "number" ? String(property.longitude) : "",
+      price: property.price === "Belirtilmedi" ? "" : property.price,
+      area: property.area === "—" ? "" : property.area,
+      description: property.description ?? "",
+      details: { ...(property.details ?? {}) },
+    });
+    setPhotos([...(property.photos ?? [])]);
+    setCoverIndex(property.coverIndex ?? 0);
+    setSection("create");
+    setNotice(`“${property.title}” düzenleme için açıldı. Kaydettiğiniz değişiklikler yalnızca bu oturumda tutulur.`);
+  }
+
+  async function handlePhotoSelect(event: ChangeEvent<HTMLInputElement>) {
+    const remaining = Math.max(0, 8 - photos.length);
+    const files = Array.from(event.target.files ?? []).filter((file) => file.type.startsWith("image/")).slice(0, remaining);
+    if (!files.length) {
+      setNotice(remaining === 0 ? "En fazla 8 fotoğraf seçebilirsiniz. Yeni fotoğraf eklemek için önce birini kaldırın." : "Lütfen geçerli bir görsel seçin.");
+      event.target.value = "";
+      return;
+    }
+    try {
+      const loaded = await Promise.all(files.map(readImage));
+      setPhotos((current) => [...current, ...loaded].slice(0, 8));
+      if (photos.length === 0) setCoverIndex(0);
+      setNotice(`${loaded.length} fotoğraf önizlemeye eklendi. Sunucuya yüklenmedi.`);
+    } catch {
+      setNotice("Fotoğraflardan biri okunamadı. Lütfen farklı görseller deneyin.");
+    }
+    event.target.value = "";
+  }
+
+  function removePhoto(index: number) {
+    setPhotos((current) => current.filter((_, photoIndex) => photoIndex !== index));
+    setCoverIndex((current) => {
+      if (photos.length <= 1 || index === current) return 0;
+      if (index < current) return current - 1;
+      return current;
+    });
+  }
+
+  function savePreviewProperty(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const hasLatitude = draft.latitude.trim().length > 0;
+    const hasLongitude = draft.longitude.trim().length > 0;
+    if (hasLatitude !== hasLongitude) {
+      setNotice("Harita konumu için enlem ve boylam birlikte girilmelidir.");
+      return;
+    }
+    if (hasLatitude && hasLongitude) {
+      const latitudeValue = Number(draft.latitude);
+      const longitudeValue = Number(draft.longitude);
+      if (!Number.isFinite(latitudeValue) || !Number.isFinite(longitudeValue) || latitudeValue < -90 || latitudeValue > 90 || longitudeValue < -180 || longitudeValue > 180) {
+        setNotice("Geçerli bir enlem ve boylam girin veya haritadan konum seçin.");
+        return;
+      }
+    }
+    const nextStatus = editingId === null
+      ? "Taslak"
+      : properties.find((property) => property.id === editingId)?.status ?? "Taslak";
+    const nextProperty: PreviewProperty = {
+      id: editingId ?? Date.now(),
+      title: draft.title.trim(),
+      type: draft.type,
+      operation: draft.operation,
+      district: draft.location.trim(),
+      neighborhood: draft.neighborhood.trim(),
+      location: [draft.neighborhood.trim(), draft.location.trim()].filter(Boolean).join(", "),
+      latitude: draft.latitude.trim() ? Number(draft.latitude) : undefined,
+      longitude: draft.longitude.trim() ? Number(draft.longitude) : undefined,
+      price: draft.price.trim() || "Belirtilmedi",
+      area: draft.area.trim() || "—",
+      status: nextStatus,
+      description: draft.description.trim(),
+      details: { ...draft.details },
+      photos: [...photos],
+      coverIndex: Math.min(coverIndex, Math.max(photos.length - 1, 0)),
+    };
+
+    if (editingId !== null) {
+      setProperties((current) => current.map((property) => property.id === editingId ? nextProperty : property));
+    } else {
+      setProperties((current) => [nextProperty, ...current]);
+    }
+
+    const message = editingId !== null
+      ? "Portföy güncellendi. Değişiklikler yalnızca bu oturumun önizlemesinde tutulur."
+      : "Portföy taslak olarak eklendi. Henüz yayımlanmadı ve kalıcı olarak saklanmadı.";
+    resetDraft();
+    setSection("properties");
+    setNotice(message);
+  }
+
+  async function openPropertyPreview(property: PreviewProperty) {
+    // Open the tab synchronously from the click so the browser does not block it.
+    const previewWindow = window.open("about:blank", "_blank");
+    if (!previewWindow) {
+      setNotice("Önizleme sekmesi tarayıcı tarafından engellendi. Açılır pencerelere izin verip yeniden deneyin.");
+      return;
+    }
+
+    try {
+      // Store full-size images in IndexedDB; sessionStorage is too small for image data.
+      await savePreviewPropertyToStorage(property);
+      if (previewWindow.closed) {
+        setNotice("Portföy önizleme verileri tarayıcıya kaydedildi; önizleme sekmesi kapatılmış.");
+        return;
+      }
+      previewWindow.location.href = window.location.origin + "/portfoy/oncesleme/" + encodeURIComponent(String(property.id));
+      setNotice("Portföy önizlemesi açıldı. Fotoğraflar tarayıcıdaki yerel önizleme alanından yükleniyor.");
+    } catch (error) {
+      previewWindow.close();
+      const message = error instanceof Error ? error.message : "Unknown storage error";
+      console.error("YESA Realty preview storage error:", message);
+      setNotice("Fotoğraflı önizleme tarayıcı depolamasına kaydedilemedi. Fotoğraflar silinmedi; daha küçük görsellerle yeniden deneyin veya tarayıcı depolama alanını kontrol edin.");
+    }
+  }
+
+  function changePreviewStatus(id: number) {
+    const currentProperty = properties.find((property) => property.id === id);
+    if (!currentProperty || currentProperty.status === "Tasarım örneği") return;
+    const nextStatus = currentProperty.status === "Taslak" ? "Yayına hazır (önizleme)" : "Taslak";
+    setProperties((current) => current.map((property) => property.id === id ? { ...property, status: nextStatus } : property));
+    setNotice(nextStatus === "Taslak"
+      ? "Portföy taslağa alındı. Değişiklik yalnızca bu oturumda geçerlidir."
+      : "Portföy yayına hazır olarak işaretlendi; siteye yayımlanmadı. Gerçek yayın için yönetici girişi ve veritabanı bağlantısı gerekir.");
+  }
+
+  function removePreviewProperty(id: number) {
+    const property = properties.find((item) => item.id === id);
+    if (!property || property.status === "Tasarım örneği") {
+      setNotice("Tasarım örneği kayıtları bu ekrandan kaldırılamaz.");
+      return;
+    }
+    setProperties((current) => current.filter((item) => item.id !== id));
+    if (editingId === id) resetDraft();
+    setNotice("Portföy yalnızca bu oturumun önizleme listesinden kaldırıldı.");
+  }
+
+  const draftCount = properties.filter((property) => property.status === "Taslak").length;
+  const readyCount = properties.filter((property) => property.status === "Yayına hazır (önizleme)").length;
+  const draftLatitude = Number(draft.latitude);
+  const draftLongitude = Number(draft.longitude);
+  const draftMapPoint: [number, number] | null = draft.latitude.trim() && draft.longitude.trim()
+    && Number.isFinite(draftLatitude) && Number.isFinite(draftLongitude)
+    && draftLatitude >= -90 && draftLatitude <= 90 && draftLongitude >= -180 && draftLongitude <= 180
+    ? [draftLatitude, draftLongitude]
+    : null;
+
+  return (
+    <main className="yd-admin">
+      <aside className="yd-sidebar">
+        <Link href="/" className="yd-brand" aria-label="YESA Realty ana sayfa">
+          <span className="yd-brand-name">YESA</span>
+          <span className="yd-brand-sub">REALTY</span>
+        </Link>
+        <div className="yd-side-caption">YÖNETİM ALANI</div>
+        <nav className="yd-nav" aria-label="Yönetim menüsü">
+          {navigation.map((item) => (
+            <button key={item.id} type="button" className={`yd-nav-item ${section === item.id ? "is-active" : ""}`} onClick={() => item.id === "create" ? openCreate() : changeSection(item.id)}>
+              <span className="yd-nav-symbol">{item.symbol}</span>
+              <span>{item.label}</span>
+              {item.id === "create" && <span className="yd-nav-plus">+</span>}
+            </button>
+          ))}
+        </nav>
+        <div className="yd-sidebar-bottom">
+          <div className="yd-profile-mark">YR</div>
+          <div><strong>YESA Realty</strong><span>Yönetici önizlemesi</span></div>
+        </div>
+      </aside>
+
+      <div className="yd-main">
+        <header className="yd-topbar">
+          <div>
+            <p className="yd-breadcrumb">YESA REALTY <span>/</span> YÖNETİM</p>
+            <h1>{editingId !== null && section === "create" ? "Portföyü düzenle" : navigation.find((item) => item.id === section)?.label}</h1>
+          </div>
+          <Link href="/" className="yd-site-link">Siteyi görüntüle <span>↗</span></Link>
+        </header>
+
+        <div className="yd-preview-warning">
+          <span className="yd-warning-icon">!</span>
+          <p><strong>Önizleme modu</strong> — Bu panel henüz giriş korumasına veya veritabanına bağlı değil. Burada eklenen kayıtlar kalıcı değildir. Gerçek müşteri ya da mülk bilgisi girmeyin.</p>
+        </div>
+
+        {notice && <div className="yd-notice" role="status">{notice}</div>}
+
+        {section === "overview" && (
+          <section className="yd-content">
+            <div className="yd-welcome-row">
+              <div><p className="yd-eyebrow">YÖNETİM MERKEZİ</p><h2>Gayrimenkul portföyünüz<br /><em>tek bir yerde.</em></h2><p className="yd-lead">YESA Realty web sitesinin içerik ve portföy yönetim alanı.</p></div>
+              <button type="button" className="yd-primary-button" onClick={openCreate}>Yeni portföy oluştur <span>＋</span></button>
+            </div>
+
+            <div className="yd-stat-grid">
+              <article className="yd-stat-card"><span>PORTFÖY KAYITLARI</span><strong>{properties.length.toString().padStart(2, "0")}</strong><small>Tasarım örnekleri ve oturum kayıtları</small></article>
+              <article className="yd-stat-card"><span>TASLAKLAR</span><strong>{draftCount.toString().padStart(2, "0")}</strong><small>Henüz yayımlanmayan oturum kayıtları</small></article>
+              <article className="yd-stat-card"><span>YAYINA HAZIR · ÖNİZLEME</span><strong>{readyCount.toString().padStart(2, "0")}</strong><small>Hazır işaretlendi; sitede yayımlanmadı</small></article>
+            </div>
+
+            <div className="yd-section-heading"><div><p className="yd-eyebrow">SON KAYITLAR</p><h3>Portföy vitrini</h3></div><button type="button" className="yd-text-button" onClick={() => changeSection("properties")}>Tüm portföyler <span>→</span></button></div>
+            <div className="yd-recent-list">
+              {properties.slice(0, 3).map((property) => <div className="yd-recent-row" key={property.id}>{property.photos?.[property.coverIndex ?? 0] ? <img className="yd-property-thumb" src={property.photos[property.coverIndex ?? 0]} alt="Portföy önizleme" /> : <span className="yd-row-type">{property.type}</span>}<div className="yd-row-main"><strong>{property.title}</strong><small>{property.operation} · {property.location}</small></div><span className={`yd-status ${property.status === "Taslak" ? "yd-status-draft" : property.status === "Yayına hazır (önizleme)" ? "yd-status-ready" : ""}`}>{property.status}</span></div>)}
+              {properties.length === 0 && <p className="yd-empty">Henüz önizleme kaydı yok. Yeni portföy oluşturarak başlayabilirsiniz.</p>}
+            </div>
+
+            <div className="yd-quick-grid">
+              <button type="button" className="yd-quick-card" onClick={openCreate}><span>＋</span><strong>Yeni portföy ekle</strong><small>İlan bilgilerini taslak olarak girin</small></button>
+              <button type="button" className="yd-quick-card" onClick={() => changeSection("requests")}><span>↗</span><strong>Başvuruları görüntüle</strong><small>Form bağlantısı henüz etkin değil</small></button>
+              <Link href="/bolgeler" className="yd-quick-card"><span>⌖</span><strong>Bölge rehberini aç</strong><small>İlçe ve mahalle sayfalarını inceleyin</small></Link>
+            </div>
+          </section>
+        )}
+
+        {section === "properties" && (
+          <section className="yd-content">
+            <div className="yd-section-heading yd-list-heading"><div><p className="yd-eyebrow">PORTFÖY YÖNETİMİ</p><h2>Portföyler</h2><p className="yd-muted">Yerel kayıtları düzenleyebilir, taslak veya yayına hazır önizleme durumuna alabilirsiniz. Hiçbiri gerçek sitede yayımlanmaz.</p></div><button type="button" className="yd-primary-button" onClick={openCreate}>Yeni portföy <span>＋</span></button></div>
+            <div className="yd-toolbar">
+              <label className="yd-search"><span>⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Portföy veya konum ara" /></label>
+              <select value={filter} onChange={(event) => setFilter(event.target.value)} aria-label="Gayrimenkul türüne göre filtrele"><option>Tümü</option><option>Konut</option><option>Müstakil</option><option>Arsa</option><option>Ticari</option></select>
+              <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Portföy durumuna göre filtrele"><option>Tüm durumlar</option><option>Tasarım örneği</option><option>Taslak</option><option>Yayına hazır (önizleme)</option></select>
+            </div>
+            <div className="yd-table-wrap"><table className="yd-table"><thead><tr><th>PORTFÖY</th><th>TÜR</th><th>KONUM</th><th>FİYAT</th><th>DURUM</th><th>İŞLEM</th></tr></thead><tbody>
+              {visibleProperties.map((property) => <tr key={property.id}>
+                <td><div className="yd-table-property">{property.photos?.[property.coverIndex ?? 0] && <img src={property.photos[property.coverIndex ?? 0]} alt="" />}<div><strong>{property.title}</strong><small>{property.operation} · {property.area}</small></div></div></td>
+                <td>{property.type}</td><td><div className="yd-property-location-cell">{property.location}{typeof property.latitude === "number" && typeof property.longitude === "number" && <small>Harita konumu seçildi</small>}</div></td><td>{property.price}</td>
+                <td><span className={`yd-status ${property.status === "Taslak" ? "yd-status-draft" : property.status === "Yayına hazır (önizleme)" ? "yd-status-ready" : ""}`}>{property.status}</span></td>
+                <td><div className="yd-row-actions">
+                  {property.status === "Tasarım örneği" ? <Link href={property.id === 1 ? "/portfoy/ornek-konut" : property.id === 2 ? "/portfoy/ornek-villa" : "/portfoy/ornek-arsa"} target="_blank">Önizle</Link> : <>
+                    <button type="button" className="yd-manage-button" onClick={() => openPropertyPreview(property)}>Önizle</button>
+                    <button type="button" className="yd-manage-button" onClick={() => startEdit(property)}>Düzenle</button>
+                    <button type="button" className="yd-manage-button yd-status-toggle" onClick={() => changePreviewStatus(property.id)}>{property.status === "Taslak" ? "Hazır işaretle" : "Taslağa al"}</button>
+                    <button type="button" className="yd-manage-button yd-remove-button" onClick={() => removePreviewProperty(property.id)}>Kaldır</button>
+                  </>}
+                </div></td>
+              </tr>)}
+              {visibleProperties.length === 0 && <tr><td colSpan={6} className="yd-table-empty">Aramanızla eşleşen kayıt bulunamadı.</td></tr>}
+            </tbody></table></div>
+          </section>
+        )}
+
+        {section === "create" && (
+          <section className="yd-content yd-create-content">
+            <div className="yd-section-heading"><div><p className="yd-eyebrow">{editingId !== null ? "KAYDI DÜZENLE" : "YENİ KAYIT"}</p><h2>{editingId !== null ? "Portföyü düzenle" : "Portföy bilgileri"}</h2><p className="yd-muted">Gayrimenkul türünü seçin; ilgili özellik alanları otomatik olarak değişsin. Kaydettiğiniz bilgiler yalnızca bu oturumda tutulur.</p></div></div>
+            <form className="yd-form yd-portfolio-form" onSubmit={savePreviewProperty}>
+              <div className="yd-form-section-title"><span>01</span><div><strong>Temel bilgiler</strong><small>İlanın başlığı, türü ve konumu</small></div></div>
+              <label className="yd-field yd-field-wide"><span>Portföy başlığı *</span><input required maxLength={90} value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} placeholder="Örn. Deniz manzaralı geniş daire" /></label>
+              <div className="yd-form-grid">
+                <label className="yd-field"><span>İlan türü *</span><select value={draft.operation} onChange={(event) => setDraft({ ...draft, operation: event.target.value as Operation })}><option>Satılık</option><option>Kiralık</option></select></label>
+                <label className="yd-field"><span>Gayrimenkul türü *</span><select value={draft.type} onChange={(event) => setDraft({ ...draft, type: event.target.value as PropertyType, details: {} })}><option>Konut</option><option>Müstakil</option><option>Arsa</option><option>Ticari</option></select></label>
+                <label className="yd-field"><span>İlçe *</span><input required value={draft.location} onChange={(event) => setDraft({ ...draft, location: event.target.value })} placeholder="Örn. Ortahisar" /></label>
+                <label className="yd-field"><span>Mahalle</span><input value={draft.neighborhood} onChange={(event) => setDraft({ ...draft, neighborhood: event.target.value })} placeholder="Örn. Çukurçayır" /></label>
+                <label className="yd-field"><span>Fiyat</span><input value={draft.price} onChange={(event) => setDraft({ ...draft, price: event.target.value })} placeholder="Örn. 5.500.000 TL" /></label>
+                <label className="yd-field"><span>Öne çıkan alan bilgisi</span><input value={draft.area} onChange={(event) => setDraft({ ...draft, area: event.target.value })} placeholder={draft.type === "Arsa" ? "Örn. 620 m²" : "Örn. 145 m²"} /></label>
+              </div>
+
+              <div className="yd-form-section-title yd-form-section-spaced"><span>02</span><div><strong>Harita konumu</strong><small>Haritaya tıklayarak mülkün koordinatlarını seçin</small></div></div>
+              <div className="yd-location-picker">
+                <div className="yd-location-picker-map">
+                  <PropertyLocationMap
+                    center={draftMapPoint ?? DEFAULT_MAP_CENTER}
+                    selected={draftMapPoint}
+                    places={[]}
+                    onSelect={(latitude, longitude) => setDraft((current) => ({ ...current, latitude: latitude.toFixed(6), longitude: longitude.toFixed(6) }))}
+                  />
+                </div>
+                <div className="yd-location-picker-controls">
+                  <p className="yd-location-picker-title">Mülkün harita konumu</p>
+                  <p className="yd-location-picker-help">Haritada mülkün bulunduğu noktaya tıklayın. Enlem ve boylam otomatik doldurulur. Başlangıç haritası Trabzon merkezidir; burada otomatik bir mülk konumu seçili değildir.</p>
+                  <div className="yd-location-coordinate-grid">
+                    <label><span>ENLEM</span><input inputMode="decimal" value={draft.latitude} onChange={(event) => setDraft((current) => ({ ...current, latitude: event.target.value }))} placeholder="41.005500" /></label>
+                    <label><span>BOYLAM</span><input inputMode="decimal" value={draft.longitude} onChange={(event) => setDraft((current) => ({ ...current, longitude: event.target.value }))} placeholder="39.730100" /></label>
+                  </div>
+                  <p className={`yd-location-state ${draftMapPoint ? "is-selected" : ""}`}>{draftMapPoint ? `Seçili konum: ${draftMapPoint[0].toFixed(6)}, ${draftMapPoint[1].toFixed(6)}` : "Henüz mülk konumu seçilmedi."}</p>
+                  <button type="button" className="yd-location-clear" disabled={!draftMapPoint && !draft.latitude && !draft.longitude} onClick={() => setDraft((current) => ({ ...current, latitude: "", longitude: "" }))}>Konumu temizle</button>
+                  <Link href="/harita" target="_blank" className="yd-location-analysis-link">Yakın çevre analizini aç ↗</Link>
+                </div>
+              </div>
+
+              <div className="yd-form-section-title yd-form-section-spaced"><span>03</span><div><strong>{draft.type} özellikleri</strong><small>Yalnızca seçilen gayrimenkul türüyle ilgili bilgiler</small></div></div>
+              <div className="yd-form-grid yd-type-fields">
+                {detailFields[draft.type].map((field) => <label className="yd-field" key={field.key}><span>{field.label}</span><input value={draft.details[field.key] ?? ""} onChange={(event) => updateDetail(field.key, event.target.value)} placeholder={field.placeholder} /></label>)}
+              </div>
+
+              <label className="yd-field yd-field-wide yd-description-field"><span>Portföy açıklaması</span><textarea rows={5} maxLength={1500} value={draft.description} onChange={(event) => setDraft({ ...draft, description: event.target.value })} placeholder="Gayrimenkulün konumu, kullanım özellikleri ve öne çıkan yönlerini açıklayın." /></label>
+
+              <div className="yd-form-section-title yd-form-section-spaced"><span>04</span><div><strong>Fotoğraf galerisi</strong><small>En fazla 8 fotoğraf seçin ve kapak görselini belirleyin</small></div></div>
+              <div className="yd-photo-upload">
+                <label className="yd-photo-picker"><input type="file" accept="image/*" multiple onChange={handlePhotoSelect} /><span className="yd-photo-picker-icon">＋</span><strong>Fotoğraf seçin</strong><small>JPG, PNG veya WebP · En fazla 8 görsel</small></label>
+                <p className="yd-photo-local-note">Fotoğraflar yalnızca bu tarayıcı oturumunun önizlemesinde tutulur; sunucuya yüklenmez.</p>
+              </div>
+              {photos.length > 0 && <div className="yd-photo-grid">{photos.map((photo, index) => <article className={`yd-photo-item ${coverIndex === index ? "is-cover" : ""}`} key={`${index}-${photo.slice(0, 24)}`}><img src={photo} alt={`Seçilen portföy fotoğrafı ${index + 1}`} /><div className="yd-photo-actions"><button type="button" className="yd-cover-button" onClick={() => setCoverIndex(index)}>{coverIndex === index ? "Kapak fotoğrafı" : "Kapak yap"}</button><button type="button" className="yd-remove-photo" onClick={() => removePhoto(index)} aria-label={`${index + 1}. fotoğrafı kaldır`}>×</button></div></article>)}</div>}
+
+              <div className="yd-form-actions"><button type="button" className="yd-secondary-button" onClick={() => { resetDraft(); changeSection("properties"); }}>Vazgeç</button><button type="submit" className="yd-primary-button">{editingId !== null ? "Değişiklikleri kaydet" : "Taslak olarak kaydet"} <span>→</span></button></div>
+            </form>
+          </section>
+        )}
+
+        {section === "requests" && (
+          <section className="yd-content yd-leads-content">
+            <div className="yd-section-heading yd-leads-heading">
+              <div>
+                <p className="yd-eyebrow">MÜŞTERİ İLETİŞİMİ</p>
+                <h2>Başvuru merkezi</h2>
+                <p className="yd-muted">Mülk arama, mülk satışı ve ücretsiz değerleme taleplerinin takip ekranı.</p>
+              </div>
+              <span className="yd-lead-demo-note">TEMSİLİ ÖNİZLEME VERİLERİ</span>
+            </div>
+
+            <div className="yd-lead-summary-grid">
+              <article><span>TOPLAM BAŞVURU</span><strong>{leads.length.toString().padStart(2, "0")}</strong><small>Örnek kayıt</small></article>
+              <article><span>YENİ</span><strong>{leads.filter((lead) => lead.status === "Yeni").length.toString().padStart(2, "0")}</strong><small>İlk değerlendirme bekliyor</small></article>
+              <article><span>TAKİPTE</span><strong>{leads.filter((lead) => lead.status === "Takipte" || lead.status === "İletişim kuruldu").length.toString().padStart(2, "0")}</strong><small>İletişim sürecindeki kayıtlar</small></article>
+              <article><span>TAMAMLANAN</span><strong>{leads.filter((lead) => lead.status === "Tamamlandı").length.toString().padStart(2, "0")}</strong><small>Sonuçlandırılmış kayıt</small></article>
+            </div>
+
+            <div className="yd-lead-category-strip">
+              <button type="button" className={leadCategoryFilter === "Tümü" ? "is-active" : ""} onClick={() => setLeadCategoryFilter("Tümü")}>Tüm başvurular <span>{leads.length}</span></button>
+              <button type="button" className={leadCategoryFilter === "Mülk arıyorum" ? "is-active" : ""} onClick={() => setLeadCategoryFilter("Mülk arıyorum")}>Mülk arıyorum <span>{leads.filter((lead) => lead.category === "Mülk arıyorum").length}</span></button>
+              <button type="button" className={leadCategoryFilter === "Mülkümü satmak istiyorum" ? "is-active" : ""} onClick={() => setLeadCategoryFilter("Mülkümü satmak istiyorum")}>Mülk satışı <span>{leads.filter((lead) => lead.category === "Mülkümü satmak istiyorum").length}</span></button>
+              <button type="button" className={leadCategoryFilter === "Ücretsiz değerleme" ? "is-active" : ""} onClick={() => setLeadCategoryFilter("Ücretsiz değerleme")}>Ücretsiz değerleme <span>{leads.filter((lead) => lead.category === "Ücretsiz değerleme").length}</span></button>
+            </div>
+
+            <div className="yd-lead-toolbar">
+              <label className="yd-lead-search"><span>⌕</span><input value={leadSearch} onChange={(event) => setLeadSearch(event.target.value)} placeholder="Başvuru, ilçe veya gayrimenkul ara" /></label>
+              <select value={leadStatusFilter} onChange={(event) => setLeadStatusFilter(event.target.value as LeadStatus | "Tümü")} aria-label="Başvuru durumuna göre filtrele">
+                <option value="Tümü">Tüm durumlar</option><option>Yeni</option><option>İletişim kuruldu</option><option>Takipte</option><option>Tamamlandı</option>
+              </select>
+            </div>
+
+            <div className="yd-lead-list">
+              {visibleLeads.map((lead) => (
+                <article className="yd-lead-card" key={lead.id}>
+                  <div className="yd-lead-card-main">
+                    <div className="yd-lead-card-heading"><span className="yd-lead-category-label">{lead.category}</span><span className="yd-lead-date">{lead.createdAt}</span></div>
+                    <h3>{lead.name}</h3>
+                    <div className="yd-lead-meta"><span>{lead.propertyType}</span><span>{lead.district}</span><span>{lead.phone}</span></div>
+                  </div>
+                  <div className="yd-lead-card-actions">
+                    <label><span>TAKİP DURUMU</span><select value={lead.status} onChange={(event) => updateLeadStatus(lead.id, event.target.value as LeadStatus)} aria-label={`${lead.name} başvuru durumu`}><option>Yeni</option><option>İletişim kuruldu</option><option>Takipte</option><option>Tamamlandı</option></select></label>
+                    <div><button type="button" className="yd-lead-detail-button" onClick={() => setSelectedLead(lead)}>Detayları aç</button><button type="button" className="yd-lead-remove-button" onClick={() => removePreviewLead(lead.id)}>Kaldır</button></div>
+                  </div>
+                </article>
+              ))}
+              {visibleLeads.length === 0 && <div className="yd-lead-empty"><strong>Başvuru bulunamadı.</strong><span>Arama veya filtre ölçütlerini değiştirebilirsiniz.</span></div>}
+            </div>
+
+            <div className="yd-lead-privacy-note"><strong>Önizleme bilgisi</strong><p>Bu ekrandaki başvurular tamamen temsili verilerdir. Web sitenizdeki formlar şu anda yönetim paneline veri göndermiyor. Gerçek başvuruların alınması için veritabanı, yönetici girişi ve erişim kuralları kurulmalıdır.</p></div>
+
+            {selectedLead && (
+              <div className="yd-lead-modal-backdrop" role="presentation" onClick={() => setSelectedLead(null)}>
+                <section className="yd-lead-modal" role="dialog" aria-modal="true" aria-labelledby="yd-lead-modal-title" onClick={(event) => event.stopPropagation()}>
+                  <div className="yd-lead-modal-top"><div><p className="yd-eyebrow">BAŞVURU DETAYI</p><h3 id="yd-lead-modal-title">{selectedLead.name}</h3></div><button type="button" onClick={() => setSelectedLead(null)} aria-label="Detay penceresini kapat">×</button></div>
+                  <span className="yd-lead-category-label">{selectedLead.category}</span>
+                  <div className="yd-lead-detail-grid"><div><span>Telefon</span><strong>{selectedLead.phone}</strong></div><div><span>Gayrimenkul türü</span><strong>{selectedLead.propertyType}</strong></div><div><span>İlçe</span><strong>{selectedLead.district}</strong></div><div><span>Başvuru tarihi</span><strong>{selectedLead.createdAt}</strong></div><div><span>Takip durumu</span><strong>{selectedLead.status}</strong></div></div>
+                  <div className="yd-lead-summary"><span>TALEP ÖZETİ</span><p>{selectedLead.summary}</p></div>
+                  <button type="button" className="yd-primary-button" onClick={() => setSelectedLead(null)}>Pencereyi kapat</button>
+                </section>
+              </div>
+            )}
+          </section>
+        )}
+{section === "settings" && (
+          <section className="yd-content"><div className="yd-section-heading"><div><p className="yd-eyebrow">YAYIN VE KİMLİK</p><h2>Site ayarları</h2><p className="yd-muted">Kurumsal site ayarlarının yönetim ekranı.</p></div></div><div className="yd-settings-list"><div><span>Marka adı</span><strong>YESA Realty</strong></div><div><span>Tipografi referansı</span><strong>GFS Didot</strong></div><div><span>Çalışma bölgesi</span><strong>Trabzon</strong></div><div><span>Veritabanı bağlantısı</span><strong className="yd-unavailable">Henüz kurulmadı</strong></div><div><span>Yönetici girişi</span><strong className="yd-unavailable">Henüz etkin değil</strong></div></div></section>
+        )}
+
+        <footer className="yd-footer"><span>YESA REALTY · YÖNETİM ÖNİZLEMESİ</span><Link href="/">Ana siteye dön ↗</Link></footer>
+      </div>
+    </main>
+  );
+}
+

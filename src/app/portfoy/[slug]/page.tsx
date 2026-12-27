@@ -1,50 +1,143 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-const properties = {
+type PropertySpec = {
+  label: string;
+  value: string;
+};
+
+type PropertyImage = {
+  url: string;
+  alt: string;
+};
+
+type PropertyRecord = {
+  type: string;
+  title: string;
+  location: string;
+  summary: string;
+  slug: string;
+  gallery: PropertyImage[];
+  specs: PropertySpec[];
+  locationNote: string;
+};
+
+const properties: Record<string, PropertyRecord> = {
   "ornek-konut": {
     type: "SATILIK · KONUT",
     title: "Modern yaşam için seçkin bir adres",
     location: "Trabzon",
-    image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1800&q=90",
-    gallery: [
-      "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1800&q=90",
-      "https://images.unsplash.com/photo-1600210641788-6a5b3c1a4f5b?auto=format&fit=crop&w=1000&q=85",
-      "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1000&q=85",
-    ],
-    summary: "Aydınlık yaşam alanları ve özenli mimari detaylar için tasarlanmış örnek portföy sunumu.",
     slug: "ornek-konut",
+    summary:
+      "Aydınlık yaşam alanları ve özenli mimari detaylar için hazırlanmış örnek portföy sunumu. Gerçek ilan yayına alındığında mülkün doğrulanmış özellikleri, konumu ve kapsamlı açıklaması bu alanda yer alacaktır.",
+    gallery: [
+      {
+        url: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1800&q=90",
+        alt: "Örnek modern konut salonu",
+      },
+      {
+        url: "https://images.unsplash.com/photo-1600210641788-6a5b3c1a4f5b?auto=format&fit=crop&w=1000&q=85",
+        alt: "Örnek konut iç mekân detayı",
+      },
+      {
+        url: "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1000&q=85",
+        alt: "Örnek konut yaşam alanı",
+      },
+    ],
+    specs: [
+      { label: "Oda sayısı", value: "Gerçek ilanla doldurulacak" },
+      { label: "Brüt / net alan", value: "Gerçek ilanla doldurulacak" },
+      { label: "Bina yaşı", value: "Gerçek ilanla doldurulacak" },
+      { label: "Bulunduğu kat", value: "Gerçek ilanla doldurulacak" },
+      { label: "Isıtma", value: "Gerçek ilanla doldurulacak" },
+      { label: "Tapu durumu", value: "Gerçek ilanla doldurulacak" },
+    ],
+    locationNote:
+      "İlçe, mahalle, harita konumu ve yakın çevre bilgileri doğrulanmış ilan kaydı oluşturulduğunda burada gösterilecektir.",
   },
   "ornek-villa": {
-    type: "SATILIK · MÜSTAKİL",
+    type: "SATILIK · MÜSTAKİL KONUT",
     title: "Size ait, sakin ve özel bir yaşam",
     location: "Trabzon",
-    image: "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1800&q=90",
-    gallery: [
-      "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1800&q=90",
-      "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1000&q=85",
-      "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=85",
-    ],
-    summary: "Bağımsız yaşam fikrini öne çıkaran, fotoğraf ve açıklama alanlarıyla zenginleştirilmiş örnek portföy sunumu.",
     slug: "ornek-villa",
+    summary:
+      "Bağımsız yaşam fikrini öne çıkaran örnek villa sunumu. Gerçek portföy yayınlandığında yapının, bahçenin ve yaşam alanlarının doğrulanmış özellikleri bu bölümde ayrıntılı olarak anlatılacaktır.",
+    gallery: [
+      {
+        url: "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1800&q=90",
+        alt: "Örnek müstakil konut dış görünümü",
+      },
+      {
+        url: "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1000&q=85",
+        alt: "Örnek villa yaşam alanı",
+      },
+      {
+        url: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=85",
+        alt: "Örnek villa iç mekânı",
+      },
+    ],
+    specs: [
+      { label: "Oda sayısı", value: "Gerçek ilanla doldurulacak" },
+      { label: "Kapalı alan", value: "Gerçek ilanla doldurulacak" },
+      { label: "Arsa / bahçe alanı", value: "Gerçek ilanla doldurulacak" },
+      { label: "Kat sayısı", value: "Gerçek ilanla doldurulacak" },
+      { label: "Otopark", value: "Gerçek ilanla doldurulacak" },
+      { label: "Isıtma", value: "Gerçek ilanla doldurulacak" },
+    ],
+    locationNote:
+      "İlçe, mahalle, parsel bilgisi, harita konumu ve yakın çevre ayrıntıları doğrulanmış ilan kaydıyla eklenecektir.",
   },
   "ornek-arsa": {
     type: "SATILIK · ARSA",
     title: "Geleceğe değer katacak bir alan",
     location: "Trabzon",
-    image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1800&q=90",
-    gallery: [
-      "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1800&q=90",
-      "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1000&q=85",
-      "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1000&q=85",
-    ],
-    summary: "Arsa portföyleri için konum, imar ve parsel bilgilerini öne çıkaracak örnek detay sayfası.",
     slug: "ornek-arsa",
+    summary:
+      "Arsa portföyleri için konum, imar ve parsel bilgilerinin açık biçimde sunulacağı örnek detay sayfası. Gerçek ilan yayına alındığında yalnızca doğrulanmış tapu ve imar bilgileri paylaşılacaktır.",
+    gallery: [
+      {
+        url: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1800&q=90",
+        alt: "Örnek arazi ve doğal çevre görünümü",
+      },
+      {
+        url: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1000&q=85",
+        alt: "Örnek arazi çevresi",
+      },
+      {
+        url: "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1000&q=85",
+        alt: "Örnek arazi manzarası",
+      },
+    ],
+    specs: [
+      { label: "Parsel alanı", value: "Gerçek ilanla doldurulacak" },
+      { label: "İmar durumu", value: "Resmî kayıtla doğrulanacak" },
+      { label: "TAKS / KAKS", value: "Resmî kayıtla doğrulanacak" },
+      { label: "Yol cephesi", value: "Gerçek ilanla doldurulacak" },
+      { label: "Tapu niteliği", value: "Tapu kaydıyla doğrulanacak" },
+      { label: "Altyapı durumu", value: "Gerçek ilanla doldurulacak" },
+    ],
+    locationNote:
+      "İlçe, mahalle, ada-parsel, imar planı ve harita konumu resmî kayıtlar üzerinden doğrulandıktan sonra yayınlanacaktır.",
   },
-} as const;
+};
 
 export function generateStaticParams() {
   return Object.keys(properties).map((slug) => ({ slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const property = properties[slug];
+  if (!property) return { title: "Portföy bulunamadı | YESA Realty" };
+
+  return {
+    title: `${property.title} | YESA Realty`,
+    description: `${property.type} · ${property.location}. ${property.summary}`,
+  };
 }
 
 export default async function PropertyDetailPage({
@@ -53,94 +146,144 @@ export default async function PropertyDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const property = properties[slug as keyof typeof properties];
+  const property = properties[slug];
 
   if (!property) notFound();
 
   return (
-    <main className="property-detail-page">
-      <div className="property-detail-shell">
-        <header className="property-detail-header">
-          <Link href="/" className="property-detail-brand" aria-label="YESA Realty ana sayfa">
-            <span className="property-detail-brand-name">YESA REALTY</span>
-            <span className="property-detail-brand-sub">GAYRİMENKUL DANIŞMANLIĞI</span>
+    <main className="property-showcase-page">
+      <div className="property-showcase-shell">
+        <header className="property-showcase-header">
+          <Link href="/" className="property-showcase-brand" aria-label="YESA Realty ana sayfa">
+            <span>YESA</span>
+            <small>REALTY</small>
           </Link>
-          <Link href="/#portfoyler" className="property-detail-back">← Portföylere dön</Link>
+          <nav className="property-showcase-nav" aria-label="Portföy menüsü">
+            <Link href="/#portfoyler">Portföyler</Link>
+            <Link href="/bolgeler">Bölgeler</Link>
+            <Link href="/#iletisim">İletişim</Link>
+          </nav>
+          <Link href="/#portfoyler" className="property-showcase-back">
+            <span aria-hidden="true">←</span> Portföylere dön
+          </Link>
         </header>
 
-        <nav className="property-detail-breadcrumb" aria-label="Sayfa konumu">
-          <Link href="/">Ana Sayfa</Link><span>/</span><Link href="/#portfoyler">Portföyler</Link><span>/</span><strong>{property.type}</strong>
-        </nav>
+        <div className="property-showcase-main">
+          <nav className="property-showcase-breadcrumb" aria-label="Sayfa konumu">
+            <Link href="/">Ana sayfa</Link>
+            <span>/</span>
+            <Link href="/#portfoyler">Portföyler</Link>
+            <span>/</span>
+            <strong>{property.type}</strong>
+          </nav>
 
-        <section className="property-detail-heading">
-          <div>
-            <p className="property-detail-eyebrow">{property.type}</p>
-            <h1>{property.title}</h1>
-            <p className="property-detail-location">{property.location} · Detaylı konum bilgisi ilan kaydında belirtilecek</p>
-          </div>
-          <span className="property-detail-demo">TASARIM ÖRNEĞİ</span>
-        </section>
+          <section className="property-showcase-heading">
+            <div className="property-showcase-title-group">
+              <p className="property-showcase-eyebrow">YESA REALTY SEÇKİSİ <span>·</span> {property.type}</p>
+              <h1>{property.title}</h1>
+              <p className="property-showcase-location"><span aria-hidden="true">⌖</span> {property.location} <i>·</i> Detaylı konum ilan kaydında belirtilecektir</p>
+            </div>
+            <span className="property-showcase-demo"><i /> TASARIM ÖRNEĞİ</span>
+          </section>
 
-        <section className="property-detail-gallery" aria-label="Gayrimenkul fotoğraf galerisi">
-          <div className="property-detail-gallery-main" style={{ backgroundImage: `url("${property.gallery[0]}")` }} />
-          <div className="property-detail-gallery-side">
-            <div style={{ backgroundImage: `url("${property.gallery[1]}")` }} />
-            <div style={{ backgroundImage: `url("${property.gallery[2]}")` }} />
-          </div>
-        </section>
+          <section className="property-showcase-gallery" aria-label="Gayrimenkul fotoğraf galerisi">
+            <div
+              className="property-showcase-gallery-main"
+              role="img"
+              aria-label={property.gallery[0].alt}
+              style={{ backgroundImage: `url("${property.gallery[0].url}")` }}
+            >
+              <span className="property-showcase-photo-count">01 <i>/</i> 03</span>
+            </div>
+            <div className="property-showcase-gallery-side">
+              {property.gallery.slice(1).map((photo, index) => (
+                <div
+                  className="property-showcase-gallery-tile"
+                  key={photo.url}
+                  role="img"
+                  aria-label={photo.alt}
+                  style={{ backgroundImage: `url("${photo.url}")` }}
+                >
+                  <span>0{index + 2}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+          <p className="property-showcase-gallery-caption">GÖRSEL SUNUMU <span>·</span> BU SAYFA BİR TASARIM ÖRNEĞİDİR</p>
 
-        <div className="property-detail-layout">
-          <div className="property-detail-main-column">
-            <section className="property-detail-section">
-              <p className="property-detail-eyebrow">PORTFÖY HAKKINDA</p>
-              <h2>Her ayrıntısı düşünülmüş bir sunum.</h2>
-              <p>{property.summary}</p>
-              <p>Bu sayfa şu anda ilan detay tasarımını göstermektedir. Gerçek portföy yayınlandığında açıklama, oda sayısı, net ve brüt alan, bina yaşı, kat, ısıtma ve diğer doğrulanmış bilgiler bu alanda gösterilecektir.</p>
-            </section>
+          <div className="property-showcase-layout">
+            <div className="property-showcase-content">
+              <section className="property-showcase-section property-showcase-overview">
+                <p className="property-showcase-eyebrow">PORTFÖY HAKKINDA</p>
+                <h2>Bir mülkü anlamak, <em>ayrıntılarını</em> tanımakla başlar.</h2>
+                <p>{property.summary}</p>
+                <p className="property-showcase-disclaimer">
+                  Bu sayfadaki fotoğraflar ve metinler sunum tasarımını göstermek amacıyla kullanılmıştır. Gerçek bir mülk ilanı değildir.
+                </p>
+              </section>
 
-            <section className="property-detail-section property-detail-spec-section">
-              <p className="property-detail-eyebrow">GAYRİMENKUL ÖZELLİKLERİ</p>
-              <h2>İlanın öne çıkan bilgileri</h2>
-              <div className="property-detail-spec-grid">
-                {[
-                  ["Oda sayısı", "İlan bilgisi eklenecek"],
-                  ["Brüt / net alan", "İlan bilgisi eklenecek"],
-                  ["Bina yaşı", "İlan bilgisi eklenecek"],
-                  ["Bulunduğu kat", "İlan bilgisi eklenecek"],
-                  ["Isıtma", "İlan bilgisi eklenecek"],
-                  ["Tapu / imar", "İlan türüne göre eklenecek"],
-                ].map(([label, value]) => (
-                  <div className="property-detail-spec" key={label}>
-                    <span>{label}</span><strong>{value}</strong>
+              <section className="property-showcase-section property-showcase-specs-section">
+                <div className="property-showcase-section-heading">
+                  <div>
+                    <p className="property-showcase-eyebrow">GAYRİMENKUL ÖZELLİKLERİ</p>
+                    <h2>İlanın öne çıkan <em>bilgileri.</em></h2>
                   </div>
-                ))}
-              </div>
-            </section>
+                  <span className="property-showcase-spec-count">0{property.specs.length} <small>bilgi alanı</small></span>
+                </div>
+                <div className="property-showcase-spec-grid">
+                  {property.specs.map((spec, index) => (
+                    <div className="property-showcase-spec" key={spec.label}>
+                      <span className="property-showcase-spec-index">0{index + 1}</span>
+                      <div>
+                        <small>{spec.label}</small>
+                        <strong>{spec.value}</strong>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
 
-            <section className="property-detail-location-card">
-              <div>
-                <p className="property-detail-eyebrow">KONUM VE ÇEVRE</p>
-                <h2>Konum bilgisi ve yakın çevre</h2>
-                <p>İlanın harita işareti, hastane, okul, market ve ulaşım noktalarına mesafeleri doğrulanmış konum verisi eklendiğinde burada gösterilecek.</p>
+              <section className="property-showcase-location">
+                <div className="property-showcase-location-copy">
+                  <p className="property-showcase-eyebrow">KONUM VE YAKIN ÇEVRE</p>
+                  <h2>Konum, kararın <em>bir parçasıdır.</em></h2>
+                  <p>{property.locationNote}</p>
+                  <Link href="/bolgeler" className="property-showcase-location-link">Trabzon bölge rehberini inceleyin <span>↗</span></Link>
+                </div>
+                <div className="property-showcase-map-placeholder" aria-label="Harita konum alanı">
+                  <span className="property-showcase-map-mark">⌖</span>
+                  <strong>Doğrulanmış konum henüz eklenmedi</strong>
+                  <small>Bu tasarım örneğine ait gerçek mülk koordinatı bulunmuyor.</small>
+                  <Link href="/harita" className="property-showcase-map-link">Harita ve yakın çevre aracını aç <span>↗</span></Link>
+                </div>
+              </section>
+            </div>
+
+            <aside className="property-showcase-aside">
+              <div className="property-showcase-contact-card">
+                <p className="property-showcase-eyebrow">YESA REALTY <span>·</span> TRABZON</p>
+                <h2>Bu portföyü <em>yakından</em> değerlendirelim.</h2>
+                <p>Portföyün güncel durumu, doğrulanmış özellikleri ve yerinde görüntüleme hakkında bilgi almak için bizimle iletişime geçin.</p>
+                <Link href="/#iletisim" className="property-showcase-primary-link">İletişime geçin <span>↗</span></Link>
+                <Link href="/mulk-ariyorum" className="property-showcase-secondary-link">Aradığınız mülkü bize anlatın →</Link>
+                <div className="property-showcase-aside-note">
+                  <span>ŞEFFAF BİLGİLENDİRME</span>
+                  <p>Fiyat ve mülk özellikleri yalnızca doğrulanmış gerçek ilan kaydıyla yayınlanacaktır.</p>
+                </div>
               </div>
-              <div className="property-detail-map-placeholder"><span>Harita</span><small>Konum bilgisi eklenecek</small></div>
-            </section>
+              <div className="property-showcase-owner-card">
+                <p className="property-showcase-eyebrow">MÜLK SAHİPLERİNE</p>
+                <h3>Gayrimenkulünüzü YESA Realty ile değerlendirin.</h3>
+                <Link href="/ucretsiz-degerleme">Ücretsiz ön değerlendirme <span>↗</span></Link>
+              </div>
+            </aside>
           </div>
-
-          <aside className="property-detail-contact-card">
-            <p className="property-detail-eyebrow">YESA REALTY</p>
-            <h2>Bu portföy hakkında bilgi alın.</h2>
-            <p>Gayrimenkulün güncel durumu, detayları ve yerinde görüntüleme seçenekleri için ekibimizle iletişime geçin.</p>
-            <Link href="/#iletisim" className="property-detail-primary-button">İletişime geçin <span>↗</span></Link>
-            <Link href="/#degerlendirme" className="property-detail-secondary-link">Kendi mülkünüzü değerlendirin →</Link>
-            <div className="property-detail-contact-note">İlan fiyatı ve tüm özellikler, gerçek portföy kaydı oluşturulduğunda yayınlanacaktır.</div>
-          </aside>
         </div>
 
-        <footer className="property-detail-footer">
-          <Link href="/" className="property-detail-footer-brand">YESA REALTY</Link>
-          <span>Gayrimenkulde güven, doğru danışmanlık.</span>
-          <Link href="/#portfoyler">Diğer portföyler →</Link>
+        <footer className="property-showcase-footer">
+          <Link href="/" className="property-showcase-footer-brand">YESA <span>REALTY</span></Link>
+          <p>Gayrimenkulde zarif bir yaklaşım. Trabzon, Türkiye.</p>
+          <Link href="/#portfoyler">Diğer portföyler <span>↗</span></Link>
         </footer>
       </div>
     </main>
