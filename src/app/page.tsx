@@ -165,7 +165,7 @@ export default function Home() {
                 Her mülkü yalnızca özellikleriyle değil, sunduğu yaşam ve taşıdığı değerle ele alıyoruz.
               </p>
             </div>
-            <a className="portfolio-all-link" href="#iletisim">
+            <a className="portfolio-all-link" href="/portfoy">
               Portföy danışmanlığı alın <ArrowIcon />
             </a>
           </div>
