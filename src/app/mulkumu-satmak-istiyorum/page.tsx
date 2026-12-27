@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import LeadRequestForm from "../../components/LeadRequestForm";
+import SellPropertyForm from "../../components/SellPropertyForm";
 
 export const metadata: Metadata = {
   title: "Mülkümü Satmak İstiyorum | YESA Realty",
-  description: "Gayrimenkulünüzü satmak veya kiralamak için YESA Realty'ye talep iletin.",
+  description: "Trabzon’da gayrimenkulünüzü satmak veya kiralamak için YESA Realty ile doğru başlangıcı yapın.",
 };
 
 export default function SellPropertyPage() {
-  return <LeadRequestForm mode="sell" />;
+  return <SellPropertyForm />;
 }
