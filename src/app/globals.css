@@ -3198,3 +3198,52 @@ h2,
   .yd-photo-actions { padding: 6px; }
   .yd-cover-button { font-size: 10px; }
 }
+
+/* YESA REALTY - DEFINITIVE ADMIN PHOTO THUMBNAIL SIZES */
+.yd-admin .yd-table-property > img,
+.yd-admin .yd-property-thumb {
+  display: block !important;
+  width: 52px !important;
+  min-width: 52px !important;
+  max-width: 52px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  flex: 0 0 52px !important;
+  object-fit: cover !important;
+}
+.yd-admin .yd-photo-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 112px)) !important;
+  gap: 8px !important;
+  align-items: start !important;
+}
+.yd-admin .yd-photo-item {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 112px !important;
+  overflow: hidden !important;
+}
+.yd-admin .yd-photo-item > img {
+  display: block !important;
+  width: 100% !important;
+  height: 68px !important;
+  min-height: 68px !important;
+  max-height: 68px !important;
+  object-fit: cover !important;
+}
+.yd-admin .yd-photo-actions {
+  min-height: 34px !important;
+  padding: 5px !important;
+  gap: 5px !important;
+}
+.yd-admin .yd-cover-button {
+  padding: 5px 6px !important;
+  font-size: 10px !important;
+}
+.yd-admin .yd-remove-photo {
+  width: 24px !important;
+  min-width: 24px !important;
+  height: 24px !important;
+  min-height: 24px !important;
+}
