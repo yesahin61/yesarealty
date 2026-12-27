@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import LeadRequestForm from "../../components/LeadRequestForm";
+import PropertySearchForm from "../../components/PropertySearchForm";
 
 export const metadata: Metadata = {
   title: "Mülk Arıyorum | YESA Realty",
-  description: "Aradığınız gayrimenkulün kriterlerini YESA Realty ile paylaşın.",
+  description: "Trabzon'da aradığınız gayrimenkulü bulmak için tercihlerinizi YESA Realty ile paylaşın.",
 };
 
 export default function PropertySearchPage() {
-  return <LeadRequestForm mode="search" />;
+  return <PropertySearchForm />;
 }
