@@ -67,7 +67,7 @@ export default function Home() {
             <a href="#hizmetler">Hizmetler</a>
             <a href="#hakkimizda">Hakkımızda</a>
           </nav>
-          <a className="header-contact" href="#iletisim">
+          <a className="header-contact" href="/ucretsiz-degerleme">
             İletişime geçin <ArrowIcon />
           </a>
           <details className="mobile-menu">
@@ -127,7 +127,7 @@ export default function Home() {
           </div>
           <div className="owner-intent-action">
             <p>Satış veya kiralama kararınızı vermeden önce mülkünüzü ve hedeflerinizi birlikte değerlendirelim. İlk adımı ücretsiz ön değerlendirme talebinizle atın.</p>
-            <a className="owner-intent-link" href="/ucretsiz-degerleme">Ücretsiz ön değerlendirme <ArrowIcon /></a>
+            <a className="owner-intent-link" href="/mulkumu-satmak-istiyorum">Mülkünüzü YESA Realty’ye emanet edin <ArrowIcon /></a>
           </div>
         </div>
       </section>
@@ -146,7 +146,7 @@ export default function Home() {
               yatırımınızı güvenle değerlendirmek ve yeni bir başlangıca
               doğru adım atmak için yanınızdayız.
             </p>
-            <a className="underlined-link" href="#iletisim">YESA Realty’yi tanıyın <ArrowIcon /></a>
+            <a className="underlined-link" href="/mulkumu-satmak-istiyorum">Mülkünüz için danışmanlık alın <ArrowIcon /></a>
           </div>
           <div className="intro-image-wrap">
             <div className="intro-image" />
@@ -166,7 +166,7 @@ export default function Home() {
               </p>
             </div>
             <a className="portfolio-all-link" href="/portfoy">
-              Portföy danışmanlığı alın <ArrowIcon />
+              Tüm portföyleri inceleyin <ArrowIcon />
             </a>
           </div>
 
@@ -339,28 +339,31 @@ export default function Home() {
               <h3>Harita & yakın çevre</h3>
               <p>İlanların çevresindeki ulaşım, sağlık, eğitim ve günlük yaşam olanaklarını keşfedin.</p>
             </a>
-            <article className="service-card">
+            <a className="service-card service-card-link" href="/bolgeler">
               <span className="service-symbol">⌂</span>
               <h3>Mahalle & site rehberi</h3>
               <p>Mahalleleri, konut projelerini, sosyal alanları ve site özelliklerini tanıyın.</p>
-            </article>
+              <span className="service-card-action">Bölge rehberini keşfet <b>↗</b></span>
+            </a>
             <a className="service-card service-card-link" href="/hesaplama-merkezi"><span className="service-symbol">◷</span><h3>Hesaplama merkezi</h3><p>Konut kredisi, tapu masrafları, kira getirisi, kira artışı ve emlak komisyonunu ücretsiz hesaplayın.</p><span className="service-card-action">Hesaplama merkezini aç <b>↗</b></span></a>
-            <article className="service-card">
+            <a className="service-card service-card-link" href="/ucretsiz-degerleme">
               <span className="service-symbol">◎</span>
-              <h3>Sanal tur</h3>
-              <p>Uygun portföyleri bulunduğunuz yerden, daha yakından inceleyin.</p>
-            </article>
+              <h3>Ücretsiz ön değerlendirme</h3>
+              <p>Gayrimenkulünüzün özelliklerini paylaşın; satış veya kiralama süreciniz için ilk değerlendirmeyi birlikte yapalım.</p>
+              <span className="service-card-action">Değerlendirme talep et <b>↗</b></span>
+            </a>
             <a className="service-card yc-service-card-link" href="/ilan-karsilastirma">
               <span className="service-symbol">⇄</span>
               <h3>İlan karşılaştırma</h3>
               <p>İlgilendiğiniz gayrimenkullerin özelliklerini yan yana değerlendirin.</p>
               <span className="yc-service-link-label">Karşılaştırmayı aç ↗</span>
             </a>
-            <article className="service-card">
+            <a className="service-card service-card-link" href="/mulk-ariyorum">
               <span className="service-symbol">✳</span>
               <h3>Kişisel portföy talebi</h3>
               <p>Aradığınız özellikleri bize iletin; size uygun seçenekleri birlikte takip edelim.</p>
-            </article>
+              <span className="service-card-action">Talebinizi iletin <b>↗</b></span>
+            </a>
           </div>
         </div>
       </section>
