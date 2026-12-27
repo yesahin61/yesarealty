@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { savePreviewProperty as savePreviewPropertyToStorage } from "@/lib/property-preview-storage";
+import type { Operation, PropertyDetails, PropertyListing, PropertyStatus, PropertyType } from "@/lib/property-listing";
 import dynamic from "next/dynamic";
 import { useMemo, useState, type ChangeEvent, type FormEvent } from "react";
 
@@ -13,28 +14,7 @@ const PropertyLocationMap = dynamic(() => import("@/components/map/MapCanvas"), 
 const DEFAULT_MAP_CENTER: [number, number] = [41.0055, 39.7301];
 
 type Section = "overview" | "properties" | "create" | "requests" | "settings";
-type PropertyType = "Konut" | "Müstakil" | "Arsa" | "Ticari";
-type Operation = "Satılık" | "Kiralık";
-type PropertyStatus = "Tasarım örneği" | "Taslak" | "Yayına hazır (önizleme)";
-type PropertyDetails = Record<string, string>;
-type PreviewProperty = {
-  id: number;
-  title: string;
-  type: PropertyType;
-  operation: Operation;
-  location: string;
-  district?: string;
-  neighborhood?: string;
-  price: string;
-  area: string;
-  status: PropertyStatus;
-  description?: string;
-  details?: PropertyDetails;
-  photos?: string[];
-  coverIndex?: number;
-  latitude?: number;
-  longitude?: number;
-};
+type PreviewProperty = PropertyListing;
 
 // YD_LEAD_PREVIEW_V1 - yalnizca temsili basvuru verileri
  type LeadCategory = "Mülk arıyorum" | "Mülkümü satmak istiyorum" | "Ücretsiz değerleme";
