@@ -216,10 +216,66 @@ export default function YonetimPage() {
   const [leadStatusFilter, setLeadStatusFilter] = useState<LeadStatus | "Tümü">("Tümü");
   const [leadSearch, setLeadSearch] = useState("");
   const [selectedLead, setSelectedLead] = useState<PreviewLead | null>(null);
+  const leadModalRef = useRef<HTMLElement | null>(null);
+  const leadModalCloseButtonRef = useRef<HTMLButtonElement | null>(null);
+  const leadModalTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const leadModalIsOpen = selectedLead !== null;
   const backupFileInputRef = useRef<HTMLInputElement | null>(null);
   const photoSelectionInProgressRef = useRef(false);
   const photoSelectionSessionRef = useRef(0);
   const saveInProgressRef = useRef(false);
+
+  useEffect(() => {
+    if (!leadModalIsOpen) return;
+
+    const modal = leadModalRef.current;
+    if (!modal) return;
+    const modalElement: HTMLElement = modal;
+
+    leadModalCloseButtonRef.current?.focus();
+
+    function keepLeadModalFocus(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setSelectedLead(null);
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const focusable = Array.from(
+        modalElement.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      );
+
+      if (focusable.length === 0) {
+        event.preventDefault();
+        modalElement.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const focusIsOutside = !modalElement.contains(document.activeElement);
+
+      if (focusIsOutside) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    modalElement.addEventListener("keydown", keepLeadModalFocus);
+    return () => {
+      modalElement.removeEventListener("keydown", keepLeadModalFocus);
+      leadModalTriggerRef.current?.focus();
+    };
+  }, [leadModalIsOpen]);
 
   useEffect(() => {
     let cancelled = false;
@@ -268,6 +324,11 @@ export default function YonetimPage() {
     setLeads((current) => current.filter((lead) => lead.id !== id));
     setSelectedLead((current) => current?.id === id ? null : current);
     setNotice("Temsili başvuru yalnızca bu oturumun önizlemesinden kaldırıldı.");
+  }
+
+  function openLeadDetails(lead: PreviewLead, trigger: HTMLButtonElement) {
+    leadModalTriggerRef.current = trigger;
+    setSelectedLead(lead);
   }
 
   function exportPortfolioBackup() {
@@ -848,7 +909,7 @@ export default function YonetimPage() {
                   </div>
                   <div className="yd-lead-card-actions">
                     <label><span>TAKİP DURUMU</span><select value={lead.status} onChange={(event) => updateLeadStatus(lead.id, event.target.value as LeadStatus)} aria-label={`${lead.name} başvuru durumu`}><option>Yeni</option><option>İletişim kuruldu</option><option>Takipte</option><option>Tamamlandı</option></select></label>
-                    <div><button type="button" className="yd-lead-detail-button" onClick={() => setSelectedLead(lead)}>Detayları aç</button><button type="button" className="yd-lead-remove-button" onClick={() => removePreviewLead(lead.id)}>Kaldır</button></div>
+                    <div><button type="button" className="yd-lead-detail-button" onClick={(event) => openLeadDetails(lead, event.currentTarget)}>Detayları aç</button><button type="button" className="yd-lead-remove-button" onClick={() => removePreviewLead(lead.id)}>Kaldır</button></div>
                   </div>
                 </article>
               ))}
@@ -859,8 +920,8 @@ export default function YonetimPage() {
 
             {selectedLead && (
               <div className="yd-lead-modal-backdrop" role="presentation" onClick={() => setSelectedLead(null)}>
-                <section className="yd-lead-modal" role="dialog" aria-modal="true" aria-labelledby="yd-lead-modal-title" onClick={(event) => event.stopPropagation()}>
-                  <div className="yd-lead-modal-top"><div><p className="yd-eyebrow">BAŞVURU DETAYI</p><h3 id="yd-lead-modal-title">{selectedLead.name}</h3></div><button type="button" onClick={() => setSelectedLead(null)} aria-label="Detay penceresini kapat">×</button></div>
+                <section ref={leadModalRef} className="yd-lead-modal" role="dialog" aria-modal="true" aria-labelledby="yd-lead-modal-title" tabIndex={-1} onClick={(event) => event.stopPropagation()}>
+                  <div className="yd-lead-modal-top"><div><p className="yd-eyebrow">BAŞVURU DETAYI</p><h3 id="yd-lead-modal-title">{selectedLead.name}</h3></div><button ref={leadModalCloseButtonRef} type="button" onClick={() => setSelectedLead(null)} aria-label="Detay penceresini kapat">×</button></div>
                   <span className="yd-lead-category-label">{selectedLead.category}</span>
                   <div className="yd-lead-detail-grid"><div><span>Telefon</span><strong>{selectedLead.phone}</strong></div><div><span>Gayrimenkul türü</span><strong>{selectedLead.propertyType}</strong></div><div><span>İlçe</span><strong>{selectedLead.district}</strong></div><div><span>Başvuru tarihi</span><strong>{selectedLead.createdAt}</strong></div><div><span>Takip durumu</span><strong>{selectedLead.status}</strong></div></div>
                   <div className="yd-lead-summary"><span>TALEP ÖZETİ</span><p>{selectedLead.summary}</p></div>
