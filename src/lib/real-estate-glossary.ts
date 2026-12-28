@@ -648,7 +648,7 @@ export const glossaryTerms: GlossaryTerm[] = [
       "Harç yükümlülüğünü taraflar arasında önceden açıkça konuşun.",
       "Harç dışında döner sermaye ve diğer işlem giderleri olup olmadığını kontrol edin.",
     ],
-    related: ["tapu-sicili", "rayic-bedel", "ekspertiz", "edinme-maliyeti"],
+    related: ["tapu-sicili", "rayic-bedel", "ekspertiz", "mulk-edinme-degeri"],
     sources: ["TKGM", "GIB"],
   },
   {
