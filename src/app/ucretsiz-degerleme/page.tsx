@@ -6,6 +6,12 @@ export const metadata = createSiteMetadata({
   description: "Trabzon'daki gayrimenkulünüz için konum ve piyasa koşulları dikkate alınarak ücretsiz ön değerlendirme talep edin.",
 });
 
-export default function ValuationPage() {
-  return <ValuationRequestForm />;
+type ValuationPageProps = {
+  searchParams: Promise<{ district?: string | string[] }>;
+};
+
+export default async function ValuationPage({ searchParams }: ValuationPageProps) {
+  const params = await searchParams;
+  const initialDistrict = Array.isArray(params.district) ? params.district[0] : params.district;
+  return <ValuationRequestForm initialDistrict={initialDistrict} />;
 }
