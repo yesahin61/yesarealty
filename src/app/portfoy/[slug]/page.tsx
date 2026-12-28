@@ -121,6 +121,38 @@ const properties: Record<string, PropertyRecord> = {
     locationNote:
       "İlçe, mahalle, ada-parsel, imar planı ve harita konumu resmî kayıtlar üzerinden doğrulandıktan sonra yayınlanacaktır.",
   },
+  "ornek-ticari": {
+    type: "KİRALIK · TİCARİ",
+    title: "İşiniz için doğru konumda bir ticari alan",
+    location: "Trabzon",
+    slug: "ornek-ticari",
+    summary:
+      "Ofis, mağaza ve farklı ticari kullanım ihtiyaçları için hazırlanmış örnek portföy sunumu. Gerçek ilan yayınlandığında kullanım türü, fiziksel özellikler, konum ve ilgili resmî bilgiler doğrulanarak bu alanda paylaşılacaktır.",
+    gallery: [
+      {
+        url: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1800&q=90",
+        alt: "Modern ticari yapının dış mimarisi",
+      },
+      {
+        url: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1000&q=85",
+        alt: "Örnek ofis iç mekânı",
+      },
+      {
+        url: "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1000&q=85",
+        alt: "Örnek çalışma alanı",
+      },
+    ],
+    specs: [
+      { label: "Kullanım türü", value: "Gerçek ilanla doldurulacak" },
+      { label: "Brüt / net alan", value: "Gerçek ilanla doldurulacak" },
+      { label: "Cephe / giriş bilgisi", value: "Gerçek ilanla doldurulacak" },
+      { label: "Bulunduğu kat", value: "Gerçek ilanla doldurulacak" },
+      { label: "Isıtma / soğutma", value: "Gerçek ilanla doldurulacak" },
+      { label: "Otopark / yükleme alanı", value: "Gerçek ilanla doldurulacak" },
+    ],
+    locationNote:
+      "İlçe, cadde veya konum, yaya ve araç erişimi, ticari kullanım koşulları ve yakın çevre bilgileri doğrulanmış ilan kaydıyla eklenecektir.",
+  },
 };
 
 export function generateStaticParams() {
