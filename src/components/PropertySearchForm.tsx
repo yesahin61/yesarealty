@@ -6,7 +6,7 @@ import { useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import styles from "./PropertySearchForm.module.css";
-import { TURKISH_MOBILE_PHONE_PATTERN, TURKISH_MOBILE_PHONE_TITLE } from "@/lib/form-validation";
+import { NON_WHITESPACE_PATTERN, NON_WHITESPACE_TITLE, TURKISH_MOBILE_PHONE_PATTERN, TURKISH_MOBILE_PHONE_TITLE } from "@/lib/form-validation";
 
 const districts = ["Ortahisar", "Akçaabat", "Yomra", "Çarşıbaşı", "Vakfıkebir", "Beşikdüzü", "Diğer"];
 const types = ["Daire", "Villa / Müstakil", "Arsa", "Tarla / Arazi", "İş yeri", "Diğer"];
@@ -131,15 +131,15 @@ export default function PropertySearchForm() {
                 <div className={styles.field}><label htmlFor="search-intent">İşlem türü *</label><select id="search-intent" name="intent" required defaultValue={selectedOperation}><option>Satılık</option><option>Kiralık</option></select></div>
                 <div className={styles.field}><label htmlFor="search-type">Gayrimenkul türü *</label><select id="search-type" name="propertyType" required defaultValue={selectedPropertyType}><option value="" disabled>Seçiniz</option>{types.map((type) => <option key={type}>{type}</option>)}</select></div>
                 <div className={styles.field}><label htmlFor="search-district">Tercih ettiğiniz ilçe *</label><select id="search-district" name="district" required defaultValue={selectedDistrict}><option value="" disabled>İlçe seçiniz</option>{districts.map((district) => <option key={district}>{district}</option>)}</select></div>
-                <div className={styles.field}><label htmlFor="search-neighborhood">Mahalle tercihi</label><input id="search-neighborhood" name="neighborhood" defaultValue={requestedNeighborhood} placeholder="Varsa mahalle adı" /></div>
+                <div className={styles.field}><label htmlFor="search-neighborhood">Mahalle tercihi</label><input id="search-neighborhood" name="neighborhood" maxLength={120} defaultValue={requestedNeighborhood} placeholder="Varsa mahalle adı" /></div>
                 <div className={styles.field}><label htmlFor="search-area">Minimum / yaklaşık alan (m²)</label><input id="search-area" name="area" type="number" min="1" placeholder="Örn. 100" /></div>
                 <div className={styles.field}><label htmlFor="search-rooms">Oda sayısı</label><select id="search-rooms" name="rooms" defaultValue=""><option value="">Fark etmez</option><option>1+1</option><option>2+1</option><option>3+1</option><option>4+1</option><option>5+1 ve üzeri</option></select></div>
                 <div className={styles.field}><label htmlFor="search-budget-min">Minimum bütçe (TL)</label><input id="search-budget-min" name="budgetMin" type="number" min="0" placeholder="İsteğe bağlı" onChange={(event) => event.currentTarget.setCustomValidity("")} /></div>
                 <div className={styles.field}><label htmlFor="search-budget-max">Maksimum bütçe (TL) *</label><input id="search-budget-max" name="budgetMax" type="number" min="0" required placeholder="Bütçe üst sınırınız" onChange={(event) => event.currentTarget.setCustomValidity("")} /></div>
-                <div className={styles.field}><label htmlFor="search-name">Adınız soyadınız *</label><input id="search-name" name="name" autoComplete="name" required placeholder="Adınız soyadınız" /></div>
+                <div className={styles.field}><label htmlFor="search-name">Adınız soyadınız *</label><input id="search-name" name="name" autoComplete="name" maxLength={100} pattern={NON_WHITESPACE_PATTERN} title={NON_WHITESPACE_TITLE} required placeholder="Adınız soyadınız" /></div>
                 <div className={styles.field}><label htmlFor="search-phone">Telefon numaranız *</label><input id="search-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" pattern={TURKISH_MOBILE_PHONE_PATTERN} title={TURKISH_MOBILE_PHONE_TITLE} maxLength={20} required placeholder="05XX XXX XX XX" /></div>
               </div>
-              <div className={styles.field}><label htmlFor="search-notes">Diğer tercihleriniz</label><textarea id="search-notes" name="notes" rows={4} placeholder="Site, kat, manzara, ulaşım veya sizin için önemli diğer ayrıntılar..." /></div>
+              <div className={styles.field}><label htmlFor="search-notes">Diğer tercihleriniz</label><textarea id="search-notes" name="notes" rows={4} maxLength={1500} placeholder="Site, kat, manzara, ulaşım veya sizin için önemli diğer ayrıntılar..." /></div>
               <p className={styles.formNotice}>Bu aşamada form yalnızca tasarım önizlemesidir. Bilgileriniz gönderilmez veya saklanmaz.</p>
               <button type="submit" className={styles.submitButton}>TALEP FORMUNU ÖNİZLE <span aria-hidden="true">↗</span></button>
             </form>
