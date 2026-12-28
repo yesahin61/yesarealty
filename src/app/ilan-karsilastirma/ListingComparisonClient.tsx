@@ -1,0 +1,185 @@
+"use client";
+
+import Link from "next/link";
+
+import { useMemo, useState } from "react";
+
+type ComparisonProperty = {
+  id: number;
+  title: string;
+  operation: "Satılık" | "Kiralık";
+  type: "Konut" | "Müstakil" | "Arsa" | "Ticari";
+  location: string;
+  price: string;
+  area: string;
+  rooms: string;
+  age: string;
+  heating: string;
+  notes: string;
+};
+
+type EditableKey = Exclude<keyof ComparisonProperty, "id">;
+
+function emptyProperty(id: number): ComparisonProperty {
+  return {
+    id,
+    title: "",
+    operation: "Satılık",
+    type: "Konut",
+    location: "",
+    price: "",
+    area: "",
+    rooms: "",
+    age: "",
+    heating: "",
+    notes: "",
+  };
+}
+
+const rows: { label: string; key: EditableKey }[] = [
+  { label: "İşlem türü", key: "operation" },
+  { label: "Gayrimenkul türü", key: "type" },
+  { label: "Konum", key: "location" },
+  { label: "Fiyat", key: "price" },
+  { label: "Alan", key: "area" },
+  { label: "Oda sayısı", key: "rooms" },
+  { label: "Bina yaşı", key: "age" },
+  { label: "Isıtma", key: "heating" },
+  { label: "Yaklaşık birim fiyat", key: "price" },
+  { label: "Notlar", key: "notes" },
+];
+
+function parseTurkishNumber(value: string): number {
+  const normalized = value.replace(/[^\d,.-]/g, "").replace(/\./g, "").replace(",", ".");
+  const number = Number(normalized);
+  return Number.isFinite(number) ? number : 0;
+}
+
+function unitPrice(property: ComparisonProperty): string {
+  const price = parseTurkishNumber(property.price);
+  const area = parseTurkishNumber(property.area);
+  if (!price || !area) return "—";
+  return `${Math.round(price / area).toLocaleString("tr-TR")} TL / m²`;
+}
+
+export default function ListingComparisonPage() {
+  const [entries, setEntries] = useState<ComparisonProperty[]>([emptyProperty(1), emptyProperty(2)]);
+  const [notice, setNotice] = useState("");
+
+  const completedCount = useMemo(
+    () => entries.filter((entry) => entry.title.trim() || entry.location.trim() || entry.price.trim()).length,
+    [entries],
+  );
+
+  function updateEntry(id: number, key: EditableKey, value: string) {
+    setEntries((current) => current.map((entry) => entry.id === id ? ({ ...entry, [key]: value } as ComparisonProperty) : entry));
+  }
+
+  function addEntry() {
+    if (entries.length >= 3) return;
+    setEntries((current) => [...current, emptyProperty(Date.now())]);
+    setNotice("Yeni karşılaştırma sütunu eklendi.");
+  }
+
+  function removeEntry(id: number) {
+    if (entries.length <= 2) return;
+    setEntries((current) => current.filter((entry) => entry.id !== id));
+    setNotice("Karşılaştırma seçeneği kaldırıldı.");
+  }
+
+  function resetEntries() {
+    setEntries([emptyProperty(Date.now()), emptyProperty(Date.now() + 1)]);
+    setNotice("Karşılaştırma alanları temizlendi.");
+  }
+
+  return (
+    <main className="yc-page">
+      <header className="yc-header">
+        <Link className="yc-brand" href="/" aria-label="YESA Realty ana sayfa">
+          <span>YESA</span><small>REALTY</small>
+        </Link>
+        <nav className="yc-header-nav" aria-label="Sayfa menüsü">
+          <Link href="/">Ana sayfa</Link>
+          <Link href="/#portfoy-vitrini">Portföyler</Link>
+          <Link href="/hesaplama-merkezi">Hesaplama merkezi</Link>
+        </nav>
+      </header>
+
+      <section className="yc-hero">
+        <div className="yc-shell yc-hero-inner">
+          <div className="yc-hero-copy">
+            <p className="yc-eyebrow">YESA REALTY · KARAR DESTEK MERKEZİ</p>
+            <h1>Seçenekleri yan yana görün.<br /><em>Kararınızı güvenle verin.</em></h1>
+            <p>İlgilendiğiniz gayrimenkullerin fiyat, konum ve özelliklerini tek ekranda karşılaştırın. Kendi bilgilerinizi girin; hesaplama bu sayfada, cihazınızda yapılır.</p>
+          </div>
+          <div className="yc-hero-mark" aria-hidden="true"><span>01</span><i /> <span>03</span><small>EN FAZLA ÜÇ SEÇENEK</small></div>
+        </div>
+      </section>
+
+      <section className="yc-shell yc-workspace">
+        <div className="yc-section-heading">
+          <div>
+            <p className="yc-eyebrow">KARŞILAŞTIRMANIZI OLUŞTURUN</p>
+            <h2>Gayrimenkul bilgileri</h2>
+            <p>En az iki, en fazla üç seçeneği doldurarak aralarındaki farkları inceleyin.</p>
+          </div>
+          <div className="yc-heading-actions">
+            <button type="button" className="yc-button yc-button-quiet" onClick={resetEntries}>Temizle</button>
+            <button type="button" className="yc-button yc-button-primary" onClick={addEntry} disabled={entries.length >= 3}>+ Seçenek ekle <span>{entries.length}/3</span></button>
+          </div>
+        </div>
+
+        {notice && <p className="yc-notice" role="status">{notice}</p>}
+
+        <div className="yc-entry-grid">
+          {entries.map((entry, index) => (
+            <article className="yc-entry-card" key={entry.id}>
+              <div className="yc-entry-card-top">
+                <span className="yc-entry-number">0{index + 1}</span>
+                <div><p>SEÇENEK {index + 1}</p><h3>{entry.title.trim() || "Yeni gayrimenkul"}</h3></div>
+                {entries.length > 2 && <button type="button" className="yc-remove-entry" onClick={() => removeEntry(entry.id)} aria-label={`${index + 1}. seçeneği kaldır`}>×</button>}
+              </div>
+              <div className="yc-fields">
+                <label className="yc-field yc-field-full"><span>İlan başlığı</span><input value={entry.title} onChange={(event) => updateEntry(entry.id, "title", event.target.value)} placeholder="Örn. Deniz manzaralı daire" /></label>
+                <label className="yc-field"><span>İşlem türü</span><select value={entry.operation} onChange={(event) => updateEntry(entry.id, "operation", event.target.value)}><option>Satılık</option><option>Kiralık</option></select></label>
+                <label className="yc-field"><span>Gayrimenkul türü</span><select value={entry.type} onChange={(event) => updateEntry(entry.id, "type", event.target.value)}><option>Konut</option><option>Müstakil</option><option>Arsa</option><option>Ticari</option></select></label>
+                <label className="yc-field yc-field-full"><span>İlçe / mahalle</span><input value={entry.location} onChange={(event) => updateEntry(entry.id, "location", event.target.value)} placeholder="Örn. Ortahisar, Çukurçayır" /></label>
+                <label className="yc-field"><span>Fiyat (TL)</span><input inputMode="decimal" value={entry.price} onChange={(event) => updateEntry(entry.id, "price", event.target.value)} placeholder="Örn. 5.500.000" /></label>
+                <label className="yc-field"><span>Alan (m²)</span><input inputMode="decimal" value={entry.area} onChange={(event) => updateEntry(entry.id, "area", event.target.value)} placeholder="Örn. 145" /></label>
+                <label className="yc-field"><span>Oda sayısı</span><input value={entry.rooms} onChange={(event) => updateEntry(entry.id, "rooms", event.target.value)} placeholder="Örn. 3+1" /></label>
+                <label className="yc-field"><span>Bina yaşı</span><input value={entry.age} onChange={(event) => updateEntry(entry.id, "age", event.target.value)} placeholder="Örn. 5" /></label>
+                <label className="yc-field yc-field-full"><span>Isıtma</span><input value={entry.heating} onChange={(event) => updateEntry(entry.id, "heating", event.target.value)} placeholder="Örn. Doğalgaz kombi" /></label>
+                <label className="yc-field yc-field-full"><span>Ek notlar</span><textarea rows={2} value={entry.notes} onChange={(event) => updateEntry(entry.id, "notes", event.target.value)} placeholder="Manzara, otopark, ulaşım, imar veya diğer önemli ayrıntılar..." /></label>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <section className="yc-results" aria-labelledby="yc-results-title">
+          <div className="yc-results-heading">
+            <div><p className="yc-eyebrow">YAN YANA DEĞERLENDİRME</p><h2 id="yc-results-title">Karşılaştırma tablosu</h2><p>{completedCount} seçenekte bilgi girişi başladı.</p></div>
+            <span className="yc-results-tag">ANLIK GÜNCELLENİR</span>
+          </div>
+          <div className="yc-table-wrap">
+            <table className="yc-table">
+              <thead><tr><th scope="col">KARŞILAŞTIRMA KRİTERİ</th>{entries.map((entry, index) => <th scope="col" key={entry.id}>{entry.title.trim() || `Seçenek ${index + 1}`}</th>)}</tr></thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.label}>
+                    <th scope="row">{row.label}</th>
+                    {entries.map((entry) => <td key={entry.id}>{row.key === "price" && row.label === "Yaklaşık birim fiyat" ? unitPrice(entry) : entry[row.key].trim() || "—"}</td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="yc-table-note">Birim fiyat, fiyat ve alan bilgileri girildiğinde otomatik hesaplanır. Sonuçlar girilen bilgilere dayanır; ilan verileri YESA Realty tarafından doğrulanmış değildir.</p>
+        </section>
+
+        <div className="yc-privacy-note"><span>i</span><p><strong>Gizlilik notu</strong>Bu sayfaya girdiğiniz bilgiler herhangi bir sunucuya gönderilmez veya kaydedilmez. Sayfayı kapattığınızda karşılaştırma silinir.</p></div>
+      </section>
+
+      <footer className="yc-footer"><Link href="/" className="yc-brand"><span>YESA</span><small>REALTY</small></Link><span>Gayrimenkulde özenli yaklaşım · Trabzon</span><Link href="/">Ana sayfaya dön ↗</Link></footer>
+    </main>
+  );
+}
