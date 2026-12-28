@@ -30,6 +30,11 @@ function toNumber(value: string): number {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
 }
 
+function isPercentageValid(value: string, maximum = 100): boolean {
+  const parsed = Number(value);
+  return value.trim() !== "" && Number.isFinite(parsed) && parsed >= 0 && parsed <= maximum;
+}
+
 function money(value: number): string {
   return new Intl.NumberFormat("tr-TR", {
     style: "currency",
@@ -94,6 +99,7 @@ export default function CalculatorCenter() {
 
   const principal = n("loan");
   const monthlyInterest = n("monthlyRate") / 100;
+  const monthlyRateValid = isPercentageValid(values.monthlyRate);
   const months = Math.floor(n("term"));
   const mortgagePayment = principal > 0 && months > 0
     ? monthlyInterest === 0
@@ -103,6 +109,7 @@ export default function CalculatorCenter() {
   const mortgageTotal = mortgagePayment * months;
 
   const deedValue = n("deedValue");
+  const deedRatesValid = isPercentageValid(values.buyerRate) && isPercentageValid(values.sellerRate);
   const buyerDeed = deedValue * n("buyerRate") / 100;
   const sellerDeed = deedValue * n("sellerRate") / 100;
 
@@ -114,6 +121,7 @@ export default function CalculatorCenter() {
 
   const currentRent = n("currentRent");
   const increaseRate = n("increaseRate");
+  const increaseRateValid = isPercentageValid(values.increaseRate, 1000);
   const increaseAmount = currentRent * increaseRate / 100;
   const renewedRent = currentRent + increaseAmount;
 
@@ -125,6 +133,7 @@ export default function CalculatorCenter() {
     saleCommissionRate >= 0 &&
     saleCommissionRate <= 4;
   const saleFeeBase = salePrice * n("saleCommissionRate") / 100;
+  const saleVatValid = isPercentageValid(values.saleVat);
   const saleVatAmount = saleFeeBase * n("saleVat") / 100;
   const leaseRent = n("leaseRent");
   const leaseMonths = Number(values.leaseMonths);
@@ -133,6 +142,7 @@ export default function CalculatorCenter() {
     Number.isFinite(leaseMonths) &&
     leaseMonths >= 0 &&
     leaseMonths <= 1;
+  const leaseVatValid = isPercentageValid(values.leaseVat);
   const leaseFeeBase = leaseRent * n("leaseMonths");
   const leaseVatAmount = leaseFeeBase * n("leaseVat") / 100;
   const termValue = Number(values.term);
@@ -192,7 +202,7 @@ export default function CalculatorCenter() {
             {activeTool === "mortgage" && (
               <div className="yc-fields">
                 <NumberField id="yc-loan" label="Kullanılacak kredi tutarı" value={values.loan} onChange={(v) => update("loan", v)} placeholder="Örn. 2.000.000" suffix="TL" />
-                <NumberField id="yc-monthly-rate" label="Aylık faiz oranı" value={values.monthlyRate} onChange={(v) => update("monthlyRate", v)} placeholder="Örn. 2,89" suffix="%" step="0.01" />
+                <NumberField id="yc-monthly-rate" label="Aylık faiz oranı" value={values.monthlyRate} onChange={(v) => update("monthlyRate", v)} placeholder="Örn. 2,89" suffix="%" step="0.01" max="100" />
                 <NumberField id="yc-term" label="Vade" value={values.term} onChange={(v) => update("term", v)} placeholder="120" suffix="Ay" min="1" max="360" />
                 <div className="yc-field-note">Faiz oranını bankanızın teklif ettiği aylık oran olarak girin. Dosya masrafı, sigorta ve diğer banka giderleri hesaba dahil değildir.</div>
               </div>
@@ -202,8 +212,8 @@ export default function CalculatorCenter() {
               <div className="yc-fields">
                 <NumberField id="yc-deed-value" label="Beyan edilen satış bedeli" value={values.deedValue} onChange={(v) => update("deedValue", v)} placeholder="Örn. 4.000.000" suffix="TL" />
                 <div className="yc-field-pair">
-                  <NumberField id="yc-buyer-rate" label="Alıcı harç oranı" value={values.buyerRate} onChange={(v) => update("buyerRate", v)} placeholder="2" suffix="%" step="0.01" />
-                  <NumberField id="yc-seller-rate" label="Satıcı harç oranı" value={values.sellerRate} onChange={(v) => update("sellerRate", v)} placeholder="2" suffix="%" step="0.01" />
+                  <NumberField id="yc-buyer-rate" label="Alıcı harç oranı" value={values.buyerRate} onChange={(v) => update("buyerRate", v)} placeholder="2" suffix="%" step="0.01" max="100" />
+                  <NumberField id="yc-seller-rate" label="Satıcı harç oranı" value={values.sellerRate} onChange={(v) => update("sellerRate", v)} placeholder="2" suffix="%" step="0.01" max="100" />
                 </div>
                 <div className="yc-field-note">Genel uygulamada alıcı ve satıcı için ayrı ayrı binde 20 tapu harcı esas alınır. Beyan bedeli emlak vergisi değerinden düşük olamaz; döner sermaye ve diğer masraflar dahil değildir.</div>
               </div>
@@ -221,7 +231,7 @@ export default function CalculatorCenter() {
             {activeTool === "rent" && (
               <div className="yc-fields">
                 <NumberField id="yc-current-rent" label="Mevcut aylık kira" value={values.currentRent} onChange={(v) => update("currentRent", v)} placeholder="Örn. 15.000" suffix="TL" />
-                <NumberField id="yc-increase-rate" label="Uygulanacak artış oranı" value={values.increaseRate} onChange={(v) => update("increaseRate", v)} placeholder="Örn. güncel oran" suffix="%" step="0.01" />
+                <NumberField id="yc-increase-rate" label="Uygulanacak artış oranı" value={values.increaseRate} onChange={(v) => update("increaseRate", v)} placeholder="Örn. güncel oran" suffix="%" step="0.01" max="1000" />
                 <div className="yc-field-note">Konut ve çatılı işyeri kira artışında sözleşme yenileme dönemi için geçerli yasal sınırı kontrol ederek oranı girin. Araç güncel oranı otomatik çekmez.</div>
               </div>
             )}
@@ -237,7 +247,7 @@ export default function CalculatorCenter() {
                     <NumberField id="yc-sale-price" label="Satış bedeli" value={values.salePrice} onChange={(v) => update("salePrice", v)} placeholder="Örn. 5.000.000" suffix="TL" />
                     <div className="yc-field-pair">
                       <NumberField id="yc-sale-rate" label="Toplam komisyon oranı" value={values.saleCommissionRate} onChange={(v) => update("saleCommissionRate", v)} placeholder="4" suffix="%" step="0.1" max="4" />
-                      <NumberField id="yc-sale-vat" label="KDV oranı" value={values.saleVat} onChange={(v) => update("saleVat", v)} placeholder="20" suffix="%" step="0.1" />
+                      <NumberField id="yc-sale-vat" label="KDV oranı" value={values.saleVat} onChange={(v) => update("saleVat", v)} placeholder="20" suffix="%" step="0.1" max="100" />
                     </div>
                     <div className="yc-field-note">Satış aracılık hizmet bedeli, sözleşmedeki satış bedelinin KDV hariç toplam %4&apos;ünü aşamaz. Sözleşmede aksi kararlaştırılmadıkça taraflar arasında eşit paylaşım esas alınır.</div>
                   </>
@@ -246,7 +256,7 @@ export default function CalculatorCenter() {
                     <NumberField id="yc-lease-rent" label="Aylık kira bedeli" value={values.leaseRent} onChange={(v) => update("leaseRent", v)} placeholder="Örn. 25.000" suffix="TL" />
                     <div className="yc-field-pair">
                       <NumberField id="yc-lease-months" label="Hizmet bedeli (ay)" value={values.leaseMonths} onChange={(v) => update("leaseMonths", v)} placeholder="1" suffix="Ay" step="0.1" max="1" />
-                      <NumberField id="yc-lease-vat" label="KDV oranı" value={values.leaseVat} onChange={(v) => update("leaseVat", v)} placeholder="20" suffix="%" step="0.1" />
+                      <NumberField id="yc-lease-vat" label="KDV oranı" value={values.leaseVat} onChange={(v) => update("leaseVat", v)} placeholder="20" suffix="%" step="0.1" max="100" />
                     </div>
                     <div className="yc-field-note">Kiralamaya aracılık hizmet bedeli KDV hariç en fazla bir aylık kira tutarıdır. Sözleşmede aksi kararlaştırılmadıkça taraflar arasında eşit paylaşım esas alınır.</div>
                   </>
@@ -264,6 +274,10 @@ export default function CalculatorCenter() {
                   <div className="yc-validation-note" role="alert">
                     Vade 1 ile 360 ay arasında tam sayı olmalıdır. Geçerli bir vade girerek yeniden hesaplayın.
                   </div>
+                ) : !monthlyRateValid ? (
+                  <div className="yc-validation-note" role="alert">
+                    Aylık faiz oranını %0 ile %100 arasında girin. Faizsiz hesaplama için %0 değerini açıkça yazın.
+                  </div>
                 ) : (
                   <>
                     <ResultRow label="Aylık taksit" value={mortgagePayment > 0 ? money(mortgagePayment) : "—"} featured />
@@ -277,10 +291,16 @@ export default function CalculatorCenter() {
             {activeTool === "deed" && (
               <>
                 <h3>Tapu harcı özeti</h3>
+                {!deedRatesValid ? (
+                  <div className="yc-validation-note" role="alert">
+                    Alıcı ve satıcı tapu harç oranlarını ayrı ayrı %0 ile %100 arasında girin.
+                  </div>
+                ) : <>
                 <ResultRow label="Alıcı tapu harcı" value={deedValue > 0 ? money(buyerDeed) : "—"} featured />
                 <ResultRow label="Satıcı tapu harcı" value={deedValue > 0 ? money(sellerDeed) : "—"} />
                 <ResultRow label="Toplam tapu harcı" value={deedValue > 0 ? money(buyerDeed + sellerDeed) : "—"} />
                 <ResultRow label="Beyan edilen bedel" value={deedValue > 0 ? money(deedValue) : "—"} />
+                </>}
               </>
             )}
             {activeTool === "yield" && (
@@ -295,18 +315,24 @@ export default function CalculatorCenter() {
             {activeTool === "rent" && (
               <>
                 <h3>Yeni kira tutarı</h3>
+                {!increaseRateValid ? (
+                  <div className="yc-validation-note" role="alert">
+                    Uygulanacak kira artış oranını %0 ile %1.000 arasında girin. Yasal sınırı sözleşme yenileme dönemi için ayrıca kontrol edin.
+                  </div>
+                ) : <>
                 <ResultRow label="Yeni aylık kira" value={currentRent > 0 ? money(renewedRent) : "—"} featured />
                 <ResultRow label="Aylık artış tutarı" value={currentRent > 0 ? money(increaseAmount) : "—"} />
                 <ResultRow label="Yıllık yeni kira toplamı" value={currentRent > 0 ? money(renewedRent * 12) : "—"} />
                 <ResultRow label="Uygulanan oran" value={currentRent > 0 ? percent(increaseRate) : "—"} />
+                </>}
               </>
             )}
             {activeTool === "commission" && commissionMode === "sale" && (
               <>
                 <h3>Satış hizmet bedeli</h3>
-                {!saleCommissionRateValid ? (
+                {!saleCommissionRateValid || !saleVatValid ? (
                   <div className="yc-validation-note" role="alert">
-                    Satış aracılık hizmet bedeli oranı %0 ile %4 arasında olmalıdır. Girilen oran bu sınırı aştığı için sonuç gösterilmiyor.
+                    Komisyon oranını %0 ile %4, KDV oranını %0 ile %100 arasında girin. Boş veya sınır dışındaki oranlarla sonuç hesaplanmaz.
                   </div>
                 ) : (
                   <>
@@ -321,9 +347,9 @@ export default function CalculatorCenter() {
             {activeTool === "commission" && commissionMode === "lease" && (
               <>
                 <h3>Kiralama hizmet bedeli</h3>
-                {!leaseMonthsValid ? (
+                {!leaseMonthsValid || !leaseVatValid ? (
                   <div className="yc-validation-note" role="alert">
-                    Kiralama aracılık hizmet bedeli en fazla bir aylık kira tutarı olabilir. 0 ile 1 ay arasında geçerli bir değer girin.
+                    Hizmet bedelini 0 ile 1 ay, KDV oranını %0 ile %100 arasında girin. Boş veya sınır dışındaki oranlarla sonuç hesaplanmaz.
                   </div>
                 ) : (
                   <>
