@@ -134,7 +134,7 @@
 .navigation a {
   color: rgba(250,247,239,.94);
   font-family: var(--sans, Arial, Helvetica, sans-serif);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
   letter-spacing: .015em;
   transition: color .2s ease;
@@ -964,7 +964,7 @@
   .headerInner { width: calc(100% - 60px); gap: 17px; }
   .brand img { width: 75px; }
   .navigation { gap: 14px; }
-  .navigation a { font-size: 10px; }
+  .navigation a { font-size: 11px; }
   .headerCta { padding: 0 12px; font-size: 9px; }
   .heroContent { width: calc(100% - 80px); }
   .heroCopy h1 { font-size: clamp(56px, 6vw, 72px); }
