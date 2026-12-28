@@ -23,20 +23,28 @@ type EditableKey = Exclude<keyof ComparisonProperty, "id">;
 const COMPARISON_STORAGE_KEY = "yesa-realty-listing-comparison-v1";
 const COMPARISON_STORAGE_EVENT = "yesa-realty:comparison-storage";
 let fallbackComparisonSnapshot = "";
+let comparisonStorageUnavailable = false;
 
 function subscribeToComparison(callback: () => void) {
-  window.addEventListener("storage", callback);
+  const handleStorage = () => {
+    comparisonStorageUnavailable = false;
+    callback();
+  };
+  window.addEventListener("storage", handleStorage);
   window.addEventListener(COMPARISON_STORAGE_EVENT, callback);
   return () => {
-    window.removeEventListener("storage", callback);
+    window.removeEventListener("storage", handleStorage);
     window.removeEventListener(COMPARISON_STORAGE_EVENT, callback);
   };
 }
 
 function getComparisonSnapshot(): string {
+  if (comparisonStorageUnavailable) return `unavailable:${fallbackComparisonSnapshot}`;
+
   try {
     return `available:${window.localStorage.getItem(COMPARISON_STORAGE_KEY) ?? ""}`;
   } catch {
+    comparisonStorageUnavailable = true;
     return `unavailable:${fallbackComparisonSnapshot}`;
   }
 }
@@ -52,7 +60,9 @@ function saveComparison(entries: ComparisonProperty[]): boolean {
   let saved = true;
   try {
     window.localStorage.setItem(COMPARISON_STORAGE_KEY, serialized);
+    comparisonStorageUnavailable = false;
   } catch {
+    comparisonStorageUnavailable = true;
     saved = false;
   }
 
