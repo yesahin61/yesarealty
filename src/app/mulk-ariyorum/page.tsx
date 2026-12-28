@@ -5,6 +5,7 @@ import PropertySearchForm from "../../components/PropertySearchForm";
 export const metadata = createSiteMetadata({
   title: "Mülk Arıyorum | YESA Realty",
   description: "Trabzon'da aradığınız gayrimenkulü bulmak için tercihlerinizi YESA Realty ile paylaşın.",
+  canonicalPath: "/mulk-ariyorum",
 });
 
 export default function PropertySearchPage() {
