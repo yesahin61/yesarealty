@@ -102,14 +102,19 @@ export default function Home() {
       </div>
     </div>
 
-    <div className="hero-type-signature" aria-label="YESA REALTY">
-      <span className="hero-type-overline">{"TRABZON \u00b7 T\u00dcRK\u0130YE"}</span>
-      <div className="hero-type-wordmark">
-        <span className="hero-type-yesa">YESA</span>
-        <span className="hero-type-realty">REALTY</span>
+    <div className="hero-type-signature hero-type-brand-panel" aria-label="YESA Realty marka imzası">
+      <span className="hero-type-overline">TRABZON · TÜRKİYE</span>
+      <div className="hero-type-logo-frame">
+        <img
+          src="/yesa-realty-logo.webp"
+          alt="YESA Realty özgün parmak izi monogramı"
+          className="hero-type-logo"
+          width="320"
+          height="320"
+        />
       </div>
       <span className="hero-type-divider" aria-hidden="true" />
-      <p>{"Gayrimenkulde \u00f6zenli bir yakla\u015f\u0131m"}</p>
+      <p>Yerel uzmanlık · Güven · Değer</p>
     </div>
 
     <div className="hero-type-footer">

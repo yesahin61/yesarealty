@@ -3356,3 +3356,50 @@ h2,
 .service-card-link:hover .service-card-action b {
   transform: translate(3px, -3px);
 }
+
+
+/* YESA REALTY - ORIGINAL MONOGRAM IN HOMEPAGE HERO */
+.hero-type-brand-panel {
+  min-height: 405px;
+  padding: 42px 28px;
+}
+.hero-type-brand-panel .hero-type-overline {
+  margin-bottom: 25px;
+}
+.hero-type-logo-frame {
+  display: grid;
+  width: min(100%, 238px);
+  aspect-ratio: 1;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(218, 204, 174, .32);
+  background: rgba(5, 28, 22, .24);
+  box-shadow: 0 18px 55px rgba(0, 0, 0, .13);
+}
+.hero-type-logo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.hero-type-brand-panel .hero-type-divider {
+  margin: 25px 0 14px;
+}
+.hero-type-brand-panel > p {
+  font-size: 14px;
+  letter-spacing: .08em;
+}
+@media (max-width: 950px) {
+  .hero-type-brand-panel { min-height: 350px; }
+  .hero-type-logo-frame { width: min(100%, 205px); }
+}
+@media (max-width: 700px) {
+  .hero-type-brand-panel {
+    min-height: 0;
+    padding: 27px 20px;
+  }
+  .hero-type-brand-panel .hero-type-overline { margin-bottom: 15px; }
+  .hero-type-logo-frame { width: 155px; }
+  .hero-type-brand-panel .hero-type-divider { margin: 17px 0 10px; }
+  .hero-type-brand-panel > p { font-size: 12px; }
+}
