@@ -22,6 +22,7 @@ export default function RegionsPage() {
           <a href="/">Ana sayfa</a>
           <a href="/mulk-ariyorum">Mülk arıyorum</a>
           <a href="/ucretsiz-degerleme">Ücretsiz değerlendirme</a>
+          <a href="/emlak-sozlugu">Türkiye Emlak Sözlüğü</a>
         </nav>
       </header>
 
