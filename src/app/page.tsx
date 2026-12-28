@@ -133,7 +133,7 @@ export default function Home() {
               <a href="#yeni-yasam-projeleri">Yeni Yaşam Projeleri</a>
               <a href="#neden-biz">Neden Biz?</a>
               <a href="/bolgeler">Rehber</a>
-              <a href="#hakkimizda">Hakkımızda</a>
+              <a href="#neden-biz">Hakkımızda</a>
               <a href="#iletisim">İletişim</a>
             </nav>
             <a className={styles.headerCta} href="/ucretsiz-degerleme">Ücretsiz Değerleme <Arrow /></a>
@@ -144,7 +144,7 @@ export default function Home() {
                 <a href="#yeni-yasam-projeleri">Yeni Yaşam Projeleri</a>
                 <a href="#neden-biz">Neden Biz?</a>
                 <a href="/bolgeler">Bölge Rehberi</a>
-                <a href="#hakkimizda">Hakkımızda</a>
+                <a href="#neden-biz">Hakkımızda</a>
                 <a href="#iletisim">İletişim</a>
               </nav>
             </details>
@@ -207,7 +207,7 @@ export default function Home() {
         <div className={styles.projectImage} role="img" aria-label="Modern apartmanlardan oluşan yeni konut projesi" />
       </section>
 
-      <section className={styles.portfolioStrip} id="hakkimizda">
+      <section className={styles.portfolioStrip}>
         <div>
           <p className={styles.eyebrowDark}>YESA REALTY PORTFÖYÜ</p>
           <h2>Doğru gayrimenkul,<br /><em>doğru danışmanlık.</em></h2>
