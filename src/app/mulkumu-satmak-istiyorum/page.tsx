@@ -6,6 +6,12 @@ export const metadata = createSiteMetadata({
   description: "Trabzon’da gayrimenkulünüzü satmak veya kiralamak için YESA Realty ile doğru başlangıcı yapın.",
 });
 
-export default function SellPropertyPage() {
-  return <SellPropertyForm />;
+type SellPropertyPageProps = {
+  searchParams: Promise<{ district?: string | string[] }>;
+};
+
+export default async function SellPropertyPage({ searchParams }: SellPropertyPageProps) {
+  const params = await searchParams;
+  const initialDistrict = Array.isArray(params.district) ? params.district[0] : params.district;
+  return <SellPropertyForm initialDistrict={initialDistrict} />;
 }
