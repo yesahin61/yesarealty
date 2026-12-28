@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useState } from "react";
 
 type ToolId = "mortgage" | "deed" | "yield" | "rent" | "commission";
@@ -145,10 +147,10 @@ export default function CalculatorCenter() {
   return (
     <main className="yc-page">
       <header className="yc-header">
-        <a className="yc-brand" href="/" aria-label="YESA Realty ana sayfa">
+        <Link className="yc-brand" href="/" aria-label="YESA Realty ana sayfa">
           <span>YESA</span><small>REALTY</small>
-        </a>
-        <a className="yc-back" href="/">Ana sayfaya dön <span>↗</span></a>
+        </Link>
+        <Link className="yc-back" href="/">Ana sayfaya dön <span>↗</span></Link>
       </header>
 
       <section className="yc-hero">
@@ -237,7 +239,7 @@ export default function CalculatorCenter() {
                       <NumberField id="yc-sale-rate" label="Toplam komisyon oranı" value={values.saleCommissionRate} onChange={(v) => update("saleCommissionRate", v)} placeholder="4" suffix="%" step="0.1" max="4" />
                       <NumberField id="yc-sale-vat" label="KDV oranı" value={values.saleVat} onChange={(v) => update("saleVat", v)} placeholder="20" suffix="%" step="0.1" />
                     </div>
-                    <div className="yc-field-note">Satış aracılık hizmet bedeli, sözleşmedeki satış bedelinin KDV hariç toplam %4'ünü aşamaz. Sözleşmede aksi kararlaştırılmadıkça taraflar arasında eşit paylaşım esas alınır.</div>
+                    <div className="yc-field-note">Satış aracılık hizmet bedeli, sözleşmedeki satış bedelinin KDV hariç toplam %4&apos;ünü aşamaz. Sözleşmede aksi kararlaştırılmadıkça taraflar arasında eşit paylaşım esas alınır.</div>
                   </>
                 ) : (
                   <>
@@ -348,7 +350,7 @@ export default function CalculatorCenter() {
         </div>
       </section>
 
-      <footer className="yc-footer"><a href="/">YESA REALTY</a><span>Gayrimenkulde zarif bir yaklaşım · Trabzon</span><a href="/#iletisim">Bizimle iletişime geçin ↗</a></footer>
+      <footer className="yc-footer"><Link href="/">YESA REALTY</Link><span>Gayrimenkulde zarif bir yaklaşım · Trabzon</span><Link href="/#iletisim">Bizimle iletişime geçin ↗</Link></footer>
     </main>
   );
 }
