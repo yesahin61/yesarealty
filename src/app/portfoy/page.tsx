@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 type Listing = {
   slug: string;
@@ -54,6 +54,22 @@ export default function PortfolioPage() {
   const [category, setCategory] = useState<(typeof categories)[number]>("Tümü");
   const [operation, setOperation] = useState<(typeof operations)[number]>("Tümü");
   const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const requestedOperation = params.get("operation");
+    const requestedDistrict = params.get("district");
+    const requestedCategory = params.get("category");
+
+    const operationMatch = operations.find((item) => item === requestedOperation);
+    const categoryMatch = categories.find((item) => item === requestedCategory);
+
+    if (operationMatch) setOperation(operationMatch);
+    if (categoryMatch) setCategory(categoryMatch);
+    if (requestedDistrict && requestedDistrict !== "Tümü") {
+      setSearch(requestedDistrict);
+    }
+  }, []);
 
   const filteredListings = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("tr-TR");
