@@ -199,3 +199,34 @@ export async function loadPreviewProperty<T extends { id: number }>(id: string |
     return localProperty;
   }
 }
+
+export async function replacePreviewProperties<T extends { id: number }>(properties: T[]): Promise<void> {
+  const database = await openPreviewDatabase();
+
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const transaction = database.transaction(STORE_NAME, "readwrite");
+      const store = transaction.objectStore(STORE_NAME);
+      store.clear();
+      for (const property of properties) store.put(property);
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error ?? new Error("Could not restore preview properties."));
+      transaction.onabort = () => reject(transaction.error ?? new Error("Preview property restore was aborted."));
+    });
+  } finally {
+    database.close();
+  }
+
+  if (typeof window !== "undefined") {
+    try {
+      const metadata = properties.map((property) => {
+        const item = { ...property } as T & { photos?: string[] };
+        delete item.photos;
+        return item;
+      });
+      window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(metadata));
+    } catch {
+      // IndexedDB is the primary store; the metadata fallback is best-effort.
+    }
+  }
+}
