@@ -12,30 +12,58 @@ const regions = [
 const services = [
   {
     number: "01",
-    label: "GAYRİMENKUL PORTFÖYÜ",
-    title: "Satılık & Kiralık",
-    description: "Konut, villa ve arsa seçeneklerini özellikleri ve konumlarıyla inceleyin.",
-    href: "/portfoy",
+    label: "MÜLK SAHİPLERİNE ÖZEL",
+    title: "Mülkünüzü Bize Emanet Edin",
+    description: "Satış veya kiralama süreciniz için mülkünüzü tanıyalım, doğru yol haritasını birlikte oluşturalım.",
+    href: "/mulkumu-satmak-istiyorum",
+    image: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1500&q=92",
+    alt: "Aydınlık ve özenle tasarlanmış profesyonel görüşme alanı",
+  },
+  {
+    number: "02",
+    label: "ALICI ADAYLARINA ÖZEL",
+    title: "Aradığınız Mülkü Birlikte Bulalım",
+    description: "İhtiyaçlarınızı ve beklentilerinizi paylaşın; aradığınız gayrimenkul için araştırmaya başlayalım.",
+    href: "/mulk-ariyorum",
     image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1500&q=92",
     alt: "Geniş pencereli, doğal ışık alan çağdaş konut iç mekânı",
   },
   {
-    number: "02",
-    label: "YENİ KONUTLAR",
-    title: "Yeni Yaşam Projeleri",
-    description: "Yeni inşa edilen konut projelerini, mimari özellikleri ve seçenekleriyle keşfedin.",
-    href: "#yeni-yasam-projeleri",
-    image: "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1500&q=92",
-    alt: "Çağdaş mimariye sahip müstakil konut ve peyzaj",
+    number: "03",
+    label: "ÜCRETSİZ ÖN DEĞERLENDİRME",
+    title: "Gayrimenkulünüzün Değerini Öğrenin",
+    description: "Konum ve mülk özellikleri üzerinden ilk değerlendirme talebinizi bize iletin.",
+    href: "/ucretsiz-degerleme",
+    image: "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1500&q=92",
+    alt: "Modern ve doğal malzemelerle tasarlanmış yaşam alanı",
+  },
+];
+
+
+const portfolioTypes = [
+  {
+    title: "Konut",
+    label: "DAİRE VE KONUT",
+    description: "Farklı yaşam ihtiyaçlarına uygun konut seçenekleri.",
+    href: "/portfoy?category=Konut",
+    image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1500&q=92",
+    alt: "Aydınlık, modern ve ferah konut iç mekânı",
   },
   {
-    number: "03",
-    label: "MÜLK SAHİPLERİNE ÖZEL",
-    title: "Gayrimenkul Danışmanlığı",
-    description: "Satış, kiralama ve değerleme süreciniz için planlı ve şeffaf danışmanlık.",
-    href: "/mulkumu-satmak-istiyorum",
-    image: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1500&q=92",
-    alt: "Aydınlık ve özenle tasarlanmış profesyonel görüşme alanı",
+    title: "Villa & Müstakil",
+    label: "BAĞIMSIZ YAŞAM",
+    description: "Daha özel ve bağımsız yaşam alanlarını inceleyin.",
+    href: "/portfoy?category=M%C3%BCstakil",
+    image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1500&q=92",
+    alt: "Çağdaş mimariye sahip müstakil konut",
+  },
+  {
+    title: "Arsa & Arazi",
+    label: "YATIRIM VE GELİŞİM",
+    description: "Arsa ve arazi seçeneklerini ayrı kategoride keşfedin.",
+    href: "/portfoy?category=Arsa",
+    image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1500&q=92",
+    alt: "Doğal peyzaj içinde geniş arazi görünümü",
   },
 ];
 
@@ -130,7 +158,7 @@ export default function Home() {
           <div className={styles.headerInner}>
             <Brand />
             <nav className={styles.navigation} aria-label="Ana menü">
-              <a href="/portfoy">Portföy</a>
+              <a href="/portfoy">Portföyümüz</a>
               <a href="#yeni-yasam-projeleri">Yeni Yaşam Projeleri</a>
               <a href="#neden-biz">Neden Biz?</a>
               <a href="#yesa-realty">YESA Realty</a>
@@ -168,6 +196,46 @@ export default function Home() {
           <div className={styles.heroBottom}>
             <span className={styles.heroSignature}>YESA REALTY <i /> TRABZON, TÜRKİYE</span>
             <a className={styles.scrollCue} href="#hizmetler">Aşağı kaydırın <span>↓</span></a>
+          </div>
+        </div>
+      </section>
+
+      <section className={styles.portfolioHub} id="portfoy-vitrini">
+        <div className={styles.portfolioHubInner}>
+          <div className={styles.portfolioHubHeading}>
+            <div>
+              <p className={styles.eyebrowDark}>YESA REALTY · PORTFÖYÜMÜZ</p>
+              <h2>Size uygun gayrimenkulü<br /><em>birlikte keşfedelim.</em></h2>
+            </div>
+            <p>
+              Trabzon’da konut, villa ve arsa seçeneklerini kategorilerine göre inceleyin.
+              Aradığınız mülkü bulamadıysanız talebinizi bize iletin.
+            </p>
+          </div>
+
+          <div className={styles.portfolioTypeGrid}>
+            {portfolioTypes.map((item) => (
+              <a className={styles.portfolioTypeCard} href={item.href} key={item.title}>
+                <div className={styles.portfolioTypeImage}>
+                  <img src={item.image} alt={item.alt} loading="lazy" decoding="async" />
+                  <span className={styles.portfolioTypeShade} />
+                  <span className={styles.portfolioTypeArrow}><Arrow /></span>
+                </div>
+                <div className={styles.portfolioTypeCopy}>
+                  <span>{item.label}</span>
+                  <h3>{item.title}</h3>
+                  <p>{item.description}</p>
+                </div>
+              </a>
+            ))}
+          </div>
+
+          <div className={styles.portfolioHubFooter}>
+            <p>Gayrimenkul türünü seçerek portföy kataloğuna geçebilirsiniz.</p>
+            <div>
+              <a className={styles.portfolioAllLink} href="/portfoy">Tüm portföyleri inceleyin <Arrow /></a>
+              <a className={styles.portfolioOwnerLink} href="/mulkumu-satmak-istiyorum">Mülkünüzü portföyümüze ekleyin</a>
+            </div>
           </div>
         </div>
       </section>
@@ -210,8 +278,8 @@ export default function Home() {
           </div>
         </div>
         <div className={styles.aboutCopy}>
-          <p className={styles.eyebrowDark}>YESA REALTY HAKKINDA</p>
-          <h2>Gayrimenkule <em>özenle</em> yaklaşırız.</h2>
+          <p className={styles.eyebrowDark}>BİZ KİMİZ? · YESA REALTY</p>
+          <h2>Trabzon’da gayrimenkule<br /><em>özenle yaklaşırız.</em></h2>
           <p>
             YESA Realty olarak Trabzon’da gayrimenkul alım, satım ve kiralama süreçlerini
             yalnızca bir ilan yayını olarak görmüyoruz. Her mülkün konumunu, fiziksel
@@ -234,10 +302,11 @@ export default function Home() {
       </section>
 
       <section className={styles.why} id="neden-biz">
+        <div className={styles.whyWatermark} aria-hidden="true"><img src="/yesa-logo-ivory.png" alt="" /></div>
         <div className={styles.whyHeading}>
           <div>
-            <p className={styles.eyebrowLight}>NEDEN YESA REALTY?</p>
-            <h2>Her aşamada<br /><em>doğru yaklaşım.</em></h2>
+            <p className={styles.eyebrowLight}>BİZİ FARKLI KILAN YAKLAŞIM</p>
+            <h2>Neden <em>YESA Realty?</em></h2>
           </div>
           <p>
             Gayrimenkulünüzün doğru şekilde değerlendirilmesi, tanıtılması ve hedef kitlesiyle
@@ -255,27 +324,6 @@ export default function Home() {
               <p>{reason.text}</p>
             </article>
           ))}
-        </div>
-      </section>
-
-      <section className={styles.portfolioFeature} id="portfoy-vitrini">
-        <div className={styles.portfolioImage}>
-          <img
-            src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1900&q=92"
-            alt="Modern bir konutun aydınlık ve geniş yaşam alanı"
-            loading="lazy"
-            decoding="async"
-          />
-        </div>
-        <div className={styles.portfolioCopy}>
-          <p className={styles.eyebrowDark}>GAYRİMENKUL PORTFÖYÜ</p>
-          <h2>Yeni yaşam alanınızı <em>keşfedin.</em></h2>
-          <p>
-            Satılık ve kiralık gayrimenkulleri; konum, kullanım amacı ve beklentilerinize
-            göre inceleyin. Size uygun seçenekleri değerlendirmek için portföy alanımıza geçin.
-          </p>
-          <a className={styles.textLink} href="/portfoy">Satılık & kiralık portföyü inceleyin <Arrow /></a>
-          <span className={styles.portfolioNote}>Bu alan, gerçek portföyler doğrulandıkça güncel ilanlarla zenginleştirilecektir.</span>
         </div>
       </section>
 
