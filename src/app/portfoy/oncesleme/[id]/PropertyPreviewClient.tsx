@@ -121,7 +121,7 @@ export default function PropertyPreviewPage() {
         <section className="yp-preview-missing">
           <p className="yp-eyebrow">YESA REALTY · ÖNİZLEME</p>
           <h1>Önizleme kaydı bulunamadı.</h1>
-          <p>Bu kayıt yalnızca oluşturulduğu tarayıcı oturumunda açılabilir. Yönetim panelinden yeniden önizleme başlatın.</p>
+          <p>Bu kayıt, oluşturulduğu tarayıcının yerel depolama alanında bulunur. Aynı tarayıcı profilinde yönetim panelinden yeniden önizleme başlatın.</p>
           <Link href="/yonetim">Yönetim paneline dön ↗</Link>
         </section>
       </main>
@@ -139,7 +139,7 @@ export default function PropertyPreviewPage() {
           <Link href="/yonetim" className="yp-back-admin">Yönetim paneline dön ↗</Link>
         </header>
 
-        <div className="yp-preview-notice"><span>YÖNETİM ÖNİZLEMESİ</span><p>Bu portföy henüz yayımlanmadı. İçerik yalnızca bu tarayıcı oturumundaki önizleme içindir.</p></div>
+        <div className="yp-preview-notice"><span>YÖNETİM ÖNİZLEMESİ</span><p>Bu portföy henüz yayımlanmadı. İçerik yalnızca bu tarayıcıdaki yerel önizleme içindir.</p></div>
 
         <section className="yp-preview-heading">
           <div><p className="yp-eyebrow">YESA REALTY SEÇKİSİ <span>·</span> {property.operation.toLocaleUpperCase("tr-TR")} · {property.type.toLocaleUpperCase("tr-TR")}</p>
