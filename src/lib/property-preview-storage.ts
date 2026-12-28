@@ -28,7 +28,8 @@ function writeLocalPreviewProperty<T extends { id: number }>(property: T): boole
 
   try {
     // Large image data stays in IndexedDB; localStorage keeps a lightweight backup.
-    const { photos: _photos, ...metadata } = property as T & { photos?: string[] };
+    const metadata = { ...property } as T & { photos?: string[] };
+    delete metadata.photos;
     const current = readLocalPreviewProperties<T>();
     const next = current.filter((item) => item.id !== property.id);
     window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify([...next, metadata]));
