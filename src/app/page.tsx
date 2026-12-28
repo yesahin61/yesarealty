@@ -266,6 +266,7 @@ export default function Home() {
 
       <section className={styles.about} id="yesa-realty">
         <div className={styles.aboutVisual}>
+          <div className={styles.aboutBrandStamp} aria-hidden="true"><img src="/yesa-logo-ivory.png" alt="" /></div>
           <img
             src="https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1800&q=92"
             alt="Doğal malzemeler ve geniş pencerelerle tasarlanmış modern yaşam alanı"
