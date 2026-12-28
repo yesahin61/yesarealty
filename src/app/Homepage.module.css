@@ -838,6 +838,26 @@
   background: rgba(5,33,26,.12);
 }
 .portfolioTypeArrow .arrow { width: 18px; height: 18px; }
+
+.portfolioTypeBadge {
+  position: absolute;
+  z-index: 1;
+  top: 22px;
+  left: 22px;
+  padding: 8px 10px;
+  border: 1px solid rgba(232,216,185,.48);
+  background: rgba(5,33,26,.78);
+  color: #f5f0e4;
+  font-family: var(--sans, Arial, Helvetica, sans-serif);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: .13em;
+  line-height: 1;
+}
+.portfolioTypeCard:focus-visible {
+  outline: 2px solid #927b55;
+  outline-offset: 5px;
+}
 .portfolioTypeCopy {
   position: absolute;
   z-index: 2;
