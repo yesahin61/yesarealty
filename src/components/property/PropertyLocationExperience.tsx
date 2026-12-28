@@ -118,7 +118,7 @@ export default function PropertyLocationExperience({ latitude, longitude }: Prop
             category: placeCategory,
             lat: pointLat,
             lon: pointLon,
-            distanceM: haversineMeters(point, [pointLat, pointLon]),
+            distanceM: haversineMeters([latitude, longitude], [pointLat, pointLon]),
           }];
         });
         const unique = Array.from(new Map(found.map((place) => [place.id, place])).values());
