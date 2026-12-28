@@ -310,7 +310,7 @@ export default function Home() {
           </div>
           <div className="discover-list">
             {guideCards.map((card) => (
-              <a className="discover-item region-home-link" href={`/bolgeler/${card.slug}`} key={card.number}>
+              <a className="discover-item region-home-link" href={`/bolgeler/${card.slug}`} key={card.slug}>
                 
                 <div>
                   <h3>{card.title}</h3>
