@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useMemo, useState } from "react";
 
 type GuideEntry = {
@@ -105,12 +107,12 @@ export default function SiteLifeGuide() {
   return (
     <main className="site-life-page">
       <header className="sl-header">
-        <a className="sl-brand" href="/" aria-label="YESA Realty ana sayfa">YESA <span>REALTY</span></a>
+        <Link className="sl-brand" href="/" aria-label="YESA Realty ana sayfa">YESA <span>REALTY</span></Link>
         <nav aria-label="Site ve yaşam rehberi menüsü">
-          <a href="/bolgeler">Bölge Rehberi</a>
-          <a href="/mahalle-rehberi">Mahalle Rehberi</a>
-          <a href="/portfoy">Portföyümüz</a>
-          <a href="/emlak-sozlugu">Emlak Sözlüğü</a>
+          <Link href="/bolgeler">Bölge Rehberi</Link>
+          <Link href="/mahalle-rehberi">Mahalle Rehberi</Link>
+          <Link href="/portfoy">Portföyümüz</Link>
+          <Link href="/emlak-sozlugu">Emlak Sözlüğü</Link>
         </nav>
       </header>
 
@@ -203,14 +205,14 @@ export default function SiteLifeGuide() {
             <h2>Aradığınız yaşamı<br /><em>birlikte bulalım.</em></h2>
             <p>İhtiyaçlarınızı paylaşın; size uygun gayrimenkul seçeneklerini birlikte değerlendirelim.</p>
           </div>
-          <a href="/mulk-ariyorum">Mülk arama talebi oluştur <span>↗</span></a>
+          <Link href="/mulk-ariyorum">Mülk arama talebi oluştur <span>↗</span></Link>
         </div>
       </section>
 
       <footer className="sl-footer">
-        <a className="sl-brand" href="/">YESA <span>REALTY</span></a>
+        <Link className="sl-brand" href="/">YESA <span>REALTY</span></Link>
         <span>GAYRİMENKULDE ÖZENLİ BİR YAKLAŞIM · TRABZON</span>
-        <a href="/mahalle-rehberi">Mahalle Rehberine dön ↗</a>
+        <Link href="/mahalle-rehberi">Mahalle Rehberine dön ↗</Link>
       </footer>
     </main>
   );
