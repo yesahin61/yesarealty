@@ -150,11 +150,11 @@ function parsePortfolioBackup(value: unknown): PreviewProperty[] | null {
   for (const item of value.properties) {
     if (!isBackupRecord(item)) return null;
     const { id, title, type, operation, location, district, neighborhood, price, area, status, description, details, photos, coverIndex, latitude, longitude } = item;
-    if (!Number.isSafeInteger(id) || (id as number) <= 0 || ids.has(id as number)) return null;
-    if (typeof title !== "string" || title.length < 1 || title.length > 90) return null;
+    if (!Number.isSafeInteger(id) || (id as number) <= 4 || ids.has(id as number)) return null;
+    if (typeof title !== "string" || title.trim().length < 1 || title.length > 90) return null;
     if (!["Konut", "Müstakil", "Arsa", "Ticari"].includes(String(type))) return null;
     if (operation !== "Satılık" && operation !== "Kiralık") return null;
-    if (typeof location !== "string" || location.length < 1 || location.length > 242) return null;
+    if (typeof location !== "string" || location.trim().length < 1 || location.length > 242) return null;
     if (district !== undefined && (typeof district !== "string" || district.length > 120)) return null;
     if (neighborhood !== undefined && (typeof neighborhood !== "string" || neighborhood.length > 120)) return null;
     if (typeof price !== "string" || price.length > 80 || typeof area !== "string" || area.length > 80) return null;
@@ -172,6 +172,7 @@ function parsePortfolioBackup(value: unknown): PreviewProperty[] | null {
       || photoList.reduce((total, photo) => total + estimateStoredPhotoBytes(photo), 0) > MAX_TOTAL_PHOTO_SIZE) return null;
     if (coverIndex !== undefined && (!Number.isInteger(coverIndex) || (coverIndex as number) < 0
       || (photoList.length === 0 ? coverIndex !== 0 : (coverIndex as number) >= photoList.length))) return null;
+    if ((latitude === undefined) !== (longitude === undefined)) return null;
     if (latitude !== undefined && (typeof latitude !== "number" || !Number.isFinite(latitude) || latitude < -90 || latitude > 90)) return null;
     if (longitude !== undefined && (typeof longitude !== "number" || !Number.isFinite(longitude) || longitude < -180 || longitude > 180)) return null;
 
