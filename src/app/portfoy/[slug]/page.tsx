@@ -1,3 +1,4 @@
+import { createSiteMetadata } from "@/lib/site-metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -140,8 +141,10 @@ export async function generateMetadata({
   }
 
   return {
-    title: `${property.title} | YESA Realty`,
-    description: `${property.type} · ${property.location}. ${property.summary}`,
+    ...createSiteMetadata({
+      title: `${property.title} | YESA Realty`,
+      description: `${property.type} · ${property.location}. ${property.summary}`,
+    }),
     // These routes currently contain presentation-only sample listings, not live properties.
     robots: { index: false, follow: true },
   };
