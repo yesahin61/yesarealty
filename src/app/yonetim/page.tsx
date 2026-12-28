@@ -38,6 +38,7 @@ const initialProperties: PreviewProperty[] = [
   { id: 1, title: "Modern yaşam için seçkin bir adres", type: "Konut", operation: "Satılık", location: "Trabzon", price: "Belirtilmedi", area: "—", status: "Tasarım örneği" },
   { id: 2, title: "Size ait, sakin ve özel bir yaşam", type: "Müstakil", operation: "Satılık", location: "Trabzon", price: "Belirtilmedi", area: "—", status: "Tasarım örneği" },
   { id: 3, title: "Geleceğe değer katacak bir alan", type: "Arsa", operation: "Satılık", location: "Trabzon", price: "Belirtilmedi", area: "—", status: "Tasarım örneği" },
+  { id: 4, title: "İşiniz için doğru konumda bir ticari alan", type: "Ticari", operation: "Kiralık", location: "Trabzon", price: "Belirtilmedi", area: "—", status: "Tasarım örneği" },
 ];
 
 const initialLeads: PreviewLead[] = [
@@ -510,7 +511,7 @@ export default function YonetimPage() {
                 <td>{property.type}</td><td><div className="yd-property-location-cell">{property.location}{typeof property.latitude === "number" && typeof property.longitude === "number" && <small>Harita konumu seçildi</small>}</div></td><td>{property.price}</td>
                 <td><span className={`yd-status ${property.status === "Taslak" ? "yd-status-draft" : property.status === "Yayına hazır (önizleme)" ? "yd-status-ready" : ""}`}>{property.status}</span></td>
                 <td><div className="yd-row-actions">
-                  {property.status === "Tasarım örneği" ? <Link href={property.id === 1 ? "/portfoy/ornek-konut" : property.id === 2 ? "/portfoy/ornek-villa" : "/portfoy/ornek-arsa"} target="_blank">Önizle</Link> : <>
+                  {property.status === "Tasarım örneği" ? <Link href={property.type === "Konut" ? "/portfoy/ornek-konut" : property.type === "Müstakil" ? "/portfoy/ornek-villa" : property.type === "Ticari" ? "/portfoy/ornek-ticari" : "/portfoy/ornek-arsa"} target="_blank">Önizle</Link> : <>
                     <button type="button" className="yd-manage-button" onClick={() => openPropertyPreview(property)}>Önizle</button>
                     <button type="button" className="yd-manage-button" onClick={() => startEdit(property)}>Düzenle</button>
                     <button type="button" className="yd-manage-button yd-status-toggle" onClick={() => changePreviewStatus(property.id)}>{property.status === "Taslak" ? "Hazır işaretle" : "Taslağa al"}</button>
