@@ -431,7 +431,7 @@ export default function YonetimPage() {
 
         <div className="yd-preview-warning">
           <span className="yd-warning-icon">!</span>
-          <p><strong>Önizleme modu</strong> — Bu panel henüz giriş korumasına veya ortak veritabanına bağlı değil. Portföyler bu tarayıcıda saklanır; başka cihazlarda görünmez ve herkese açık yayımlanmaz. Gerçek müşteri bilgisi girmeyin.</p>
+          <p><strong>Önizleme modu</strong> — Kayıtlar yalnızca bu tarayıcıda tutulur; ortak veritabanına aktarılmaz ve herkese açık yayımlanmaz. Yerel geliştirme ortamında giriş kapısı yoktur. Canlı ortamda <code>YESA_ADMIN_USER</code> ve <code>YESA_ADMIN_PASSWORD</code> tanımlandığında geçici HTTP Basic Auth devreye girer; kalıcı kullanıcı/rol sistemi henüz kurulmamıştır. Gerçek müşteri bilgisi girmeyin.</p>
         </div>
 
         {notice && <div className="yd-notice" role="status">{notice}</div>}
@@ -612,7 +612,7 @@ export default function YonetimPage() {
           </section>
         )}
 {section === "settings" && (
-          <section className="yd-content"><div className="yd-section-heading"><div><p className="yd-eyebrow">YAYIN VE KİMLİK</p><h2>Site ayarları</h2><p className="yd-muted">Kurumsal site ayarlarının yönetim ekranı.</p></div></div><div className="yd-settings-list"><div><span>Marka adı</span><strong>YESA Realty</strong></div><div><span>Tipografi referansı</span><strong>GFS Didot</strong></div><div><span>Çalışma bölgesi</span><strong>Trabzon</strong></div><div><span>Veritabanı bağlantısı</span><strong className="yd-unavailable">Henüz kurulmadı</strong></div><div><span>Yönetici girişi</span><strong className="yd-unavailable">Henüz etkin değil</strong></div></div></section>
+          <section className="yd-content"><div className="yd-section-heading"><div><p className="yd-eyebrow">YAYIN VE KİMLİK</p><h2>Site ayarları</h2><p className="yd-muted">Kurumsal site ayarlarının yönetim ekranı.</p></div></div><div className="yd-settings-list"><div><span>Marka adı</span><strong>YESA Realty</strong></div><div><span>Tipografi referansı</span><strong>GFS Didot</strong></div><div><span>Çalışma bölgesi</span><strong>Trabzon</strong></div><div><span>Veritabanı bağlantısı</span><strong className="yd-unavailable">Henüz kurulmadı</strong></div><div><span>Giriş koruması</span><strong>Canlı ortamda ortam değişkenleriyle geçici HTTP Basic Auth</strong></div></div></section>
         )}
 
         <footer className="yd-footer"><span>YESA REALTY · YÖNETİM ÖNİZLEMESİ</span><Link href="/">Ana siteye dön ↗</Link></footer>
