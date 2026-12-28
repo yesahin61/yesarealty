@@ -9,6 +9,8 @@ import {
 } from "../../../lib/real-estate-glossary";
 import styles from "./GlossaryTerm.module.css";
 
+export const instant = false;
+
 type PageProps = {
   params: Promise<{ slug: string }>;
 };
