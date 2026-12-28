@@ -93,29 +93,22 @@ function openPreviewDatabase(): Promise<IDBDatabase> {
 }
 
 export async function savePreviewProperty<T extends { id: number }>(property: T): Promise<void> {
-  const localBackupSaved = writeLocalPreviewProperty(property);
+  const database = await openPreviewDatabase();
 
   try {
-    const database = await openPreviewDatabase();
-
-    try {
-      await new Promise<void>((resolve, reject) => {
-        const transaction = database.transaction(STORE_NAME, "readwrite");
-        transaction.objectStore(STORE_NAME).put(property);
-        transaction.oncomplete = () => resolve();
-        transaction.onerror = () => reject(transaction.error ?? new Error("Could not save preview property."));
-        transaction.onabort = () => reject(transaction.error ?? new Error("Preview property save was aborted."));
-      });
-    } finally {
-      database.close();
-    }
-  } catch (error) {
-    if (localBackupSaved) {
-      console.warn("YESA Realty: portfolio metadata was saved to localStorage; IndexedDB image storage failed.", error);
-      return;
-    }
-    throw error;
+    await new Promise<void>((resolve, reject) => {
+      const transaction = database.transaction(STORE_NAME, "readwrite");
+      transaction.objectStore(STORE_NAME).put(property);
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error ?? new Error("Could not save preview property."));
+      transaction.onabort = () => reject(transaction.error ?? new Error("Preview property save was aborted."));
+    });
+  } finally {
+    database.close();
   }
+
+  // Keep the lightweight localStorage backup in sync only after the full IndexedDB record is saved.
+  writeLocalPreviewProperty(property);
 }
 
 export async function loadPreviewProperties<T extends { id: number }>(): Promise<T[]> {
