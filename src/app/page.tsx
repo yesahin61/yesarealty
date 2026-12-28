@@ -62,7 +62,7 @@ const reasons = [
   {
     symbol: "⌂",
     title: "Yeni proje iş birlikleri",
-    text: "İnşaat firmalarıyla yapılan anlaşmalar kapsamında yeni konut projelerini alıcılarla buluşturuyoruz.",
+    text: "İnşaat firmalarıyla kurulacak iş birlikleriyle yeni konut projelerini doğru bilgiler ve güçlü sunumla alıcılara tanıtmayı hedefliyoruz.",
   },
 ];
 
@@ -222,8 +222,8 @@ export default function Home() {
         <div className={styles.projectContent}>
           <p className={styles.eyebrowLight}>YENİ KONUT PROJELERİ</p>
           <h2>Yeni Yaşam<br /><em>Projeleri</em></h2>
-          <p>İnşaat firmalarıyla iş birliği içinde sunulan yeni konut projelerini, mimari özellikleri ve yaşam olanaklarıyla yakından tanıyın.</p>
-          <a className={styles.outlineButton} href="/ucretsiz-degerleme">Proje iş birliği için görüşelim <Arrow /></a>
+          <p>Yeni konut projelerini mimari özellikleri, konumları ve sundukları yaşam olanaklarıyla yakından tanıyın. Projeler yayınlandıkça bu alan güncellenecek.</p>
+          <a className={styles.outlineButton} href="/mulk-ariyorum">Projeler hakkında bilgi alın <Arrow /></a>
         </div>
       </section>
 
