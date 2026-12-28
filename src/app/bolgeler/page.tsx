@@ -10,6 +10,7 @@ const selectedNeighborhoodCount = districts.reduce(
 export const metadata = createSiteMetadata({
   title: "Trabzon Bölge Rehberi | YESA Realty",
   description: "Ortahisar, Akçaabat, Yomra, Çarşıbaşı, Vakfıkebir ve Beşikdüzü ilçelerini ve seçilmiş mahallelerini YESA Realty ile keşfedin.",
+  canonicalPath: "/bolgeler",
 });
 
 export default function RegionsPage() {

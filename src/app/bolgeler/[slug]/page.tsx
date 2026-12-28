@@ -21,6 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return createSiteMetadata({
     title: `${district.name} Bölge Rehberi | YESA Realty`,
     description: district.shortDescription,
+    canonicalPath: `/bolgeler/${district.slug}`,
   });
 }
 

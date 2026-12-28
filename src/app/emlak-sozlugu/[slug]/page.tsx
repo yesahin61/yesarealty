@@ -52,6 +52,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return createSiteMetadata({
     title: item.term + " Nedir? | Türkiye Emlak Sözlüğü – YESA Realty",
     description: item.summary,
+    canonicalPath: `/emlak-sozlugu/${item.slug}`,
     type: "article",
   });
 }
