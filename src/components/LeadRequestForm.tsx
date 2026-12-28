@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useState, type FormEvent } from "react";
 
 type LeadFormMode = "sell" | "valuation" | "search";
@@ -36,12 +38,12 @@ export default function LeadRequestForm({ mode }: Props) {
     <main className="min-h-screen bg-[#f7f5f0] px-5 py-10 text-[#25372f] sm:px-8 lg:py-16">
       <div className="mx-auto max-w-6xl">
         <header className="mb-10 flex items-center justify-between border-b border-[#dedbd2] pb-5">
-          <a href="/" className="text-[17px] font-semibold tracking-[0.22em] text-[#173f34]">
+          <Link href="/" className="text-[17px] font-semibold tracking-[0.22em] text-[#173f34]">
             YESA REALTY
-          </a>
-          <a href="/" className="text-[15px] text-[#5d6a61] transition hover:text-[#173f34]">
+          </Link>
+          <Link href="/" className="text-[15px] text-[#5d6a61] transition hover:text-[#173f34]">
             ← Ana sayfaya dön
-          </a>
+          </Link>
         </header>
 
         <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
