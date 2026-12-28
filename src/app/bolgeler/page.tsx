@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { createSiteMetadata } from "@/lib/site-metadata";
 import { districts } from "./districts";
 
@@ -15,16 +16,16 @@ export default function RegionsPage() {
   return (
     <main className="region-page">
       <header className="region-header">
-        <a className="region-brand" href="/" aria-label="YESA Realty ana sayfa">
+        <Link className="region-brand" href="/" aria-label="YESA Realty ana sayfa">
           YESA <span>REALTY</span>
-        </a>
+        </Link>
         <nav aria-label="Bölge rehberi menüsü">
-          <a href="/">Ana sayfa</a>
-          <a href="/mulk-ariyorum">Mülk arıyorum</a>
-          <a href="/ucretsiz-degerleme">Ücretsiz değerlendirme</a>
-          <a href="/mahalle-rehberi">Mahalle Rehberi</a>
-          <a href="/site-yasam-rehberi">Site & Yaşam Rehberi</a>
-          <a href="/emlak-sozlugu">Türkiye Emlak Sözlüğü</a>
+          <Link href="/">Ana sayfa</Link>
+          <Link href="/mulk-ariyorum">Mülk arıyorum</Link>
+          <Link href="/ucretsiz-degerleme">Ücretsiz değerlendirme</Link>
+          <Link href="/mahalle-rehberi">Mahalle Rehberi</Link>
+          <Link href="/site-yasam-rehberi">Site & Yaşam Rehberi</Link>
+          <Link href="/emlak-sozlugu">Türkiye Emlak Sözlüğü</Link>
         </nav>
       </header>
 
@@ -47,9 +48,9 @@ export default function RegionsPage() {
               <a className="region-hero-link" href="#ilceler">
                 İlçeleri keşfedin <span>↘</span>
               </a>
-              <a className="region-index-text-link" href="/mulkumu-satmak-istiyorum">
+              <Link className="region-index-text-link" href="/mulkumu-satmak-istiyorum">
                 Mülkünüzü bize emanet edin <span>↗</span>
-              </a>
+              </Link>
             </div>
           </div>
 
@@ -128,20 +129,20 @@ export default function RegionsPage() {
             <p>Gayrimenkulünüzü tanıyalım, değerini birlikte değerlendirelim ve doğru alıcılarla buluşturalım.</p>
           </div>
           <div className="region-bottom-actions">
-            <a className="region-bottom-primary" href="/ucretsiz-degerleme">
+            <Link className="region-bottom-primary" href="/ucretsiz-degerleme">
               Ücretsiz değerlendirme <span>↗</span>
-            </a>
-            <a className="region-bottom-secondary" href="/mulk-ariyorum">
+            </Link>
+            <Link className="region-bottom-secondary" href="/mulk-ariyorum">
               Mülk arıyorum
-            </a>
+            </Link>
           </div>
         </div>
       </section>
 
       <footer className="region-footer">
-        <a className="region-brand" href="/">
+        <Link className="region-brand" href="/">
           YESA <span>REALTY</span>
-        </a>
+        </Link>
         <span>Gayrimenkulde zarif bir yaklaşım · Trabzon</span>
       </footer>
     </main>
