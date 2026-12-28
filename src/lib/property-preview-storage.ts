@@ -51,26 +51,6 @@ function removeLocalPreviewProperty(id: number): void {
   }
 }
 
-function combinePreviewProperties<T extends { id: number }>(indexed: T[], local: T[]): T[] {
-  const byId = new Map<number, T>();
-
-  for (const property of indexed) {
-    byId.set(property.id, property);
-  }
-
-  for (const metadata of local) {
-    const indexedProperty = byId.get(metadata.id);
-    byId.set(
-      metadata.id,
-      indexedProperty
-        ? { ...indexedProperty, ...metadata, photos: (indexedProperty as T & { photos?: string[] }).photos }
-        : metadata,
-    );
-  }
-
-  return [...byId.values()].sort((a, b) => b.id - a.id);
-}
-
 function openPreviewDatabase(): Promise<IDBDatabase> {
   if (typeof indexedDB === "undefined") {
     return Promise.reject(new Error("IndexedDB is not available in this browser."));
@@ -112,8 +92,6 @@ export async function savePreviewProperty<T extends { id: number }>(property: T)
 }
 
 export async function loadPreviewProperties<T extends { id: number }>(): Promise<T[]> {
-  const localProperties = readLocalPreviewProperties<T>();
-
   try {
     const database = await openPreviewDatabase();
 
@@ -132,13 +110,13 @@ export async function loadPreviewProperties<T extends { id: number }>(): Promise
         transaction.onabort = () => reject(transaction.error ?? new Error("Preview property loading was aborted."));
       });
 
-      return combinePreviewProperties(indexedProperties, localProperties);
+      return indexedProperties.sort((a, b) => b.id - a.id);
     } finally {
       database.close();
     }
   } catch (error) {
-    console.warn("YESA Realty: loading portfolio metadata from localStorage fallback.", error);
-    return localProperties;
+    console.warn("YESA Realty: IndexedDB unavailable; loading portfolio metadata from localStorage fallback.", error);
+    return readLocalPreviewProperties<T>().sort((a, b) => b.id - a.id);
   }
 }
 
@@ -163,13 +141,11 @@ export async function loadPreviewProperty<T extends { id: number }>(id: string |
   const numericId = Number(id);
   if (!Number.isFinite(numericId)) return null;
 
-  const localProperty = readLocalPreviewProperties<T>().find((property) => property.id === numericId) ?? null;
-
   try {
     const database = await openPreviewDatabase();
 
     try {
-      const indexedProperty = await new Promise<T | null>((resolve, reject) => {
+      return await new Promise<T | null>((resolve, reject) => {
         const transaction = database.transaction(STORE_NAME, "readonly");
         const request = transaction.objectStore(STORE_NAME).get(numericId);
         let result: T | null = null;
@@ -182,21 +158,12 @@ export async function loadPreviewProperty<T extends { id: number }>(id: string |
         transaction.onerror = () => reject(transaction.error ?? new Error("Preview property read failed."));
         transaction.onabort = () => reject(transaction.error ?? new Error("Preview property read was aborted."));
       });
-
-      if (!indexedProperty) return localProperty;
-      if (!localProperty) return indexedProperty;
-
-      return {
-        ...indexedProperty,
-        ...localProperty,
-        photos: (indexedProperty as T & { photos?: string[] }).photos,
-      };
     } finally {
       database.close();
     }
   } catch (error) {
-    console.warn("YESA Realty: loading portfolio preview from localStorage fallback.", error);
-    return localProperty;
+    console.warn("YESA Realty: IndexedDB unavailable; loading portfolio preview from localStorage fallback.", error);
+    return readLocalPreviewProperties<T>().find((property) => property.id === numericId) ?? null;
   }
 }
 
