@@ -216,6 +216,8 @@ export default function YonetimPage() {
   const [leadSearch, setLeadSearch] = useState("");
   const [selectedLead, setSelectedLead] = useState<PreviewLead | null>(null);
   const backupFileInputRef = useRef<HTMLInputElement | null>(null);
+  const photoSelectionInProgressRef = useRef(false);
+  const photoSelectionSessionRef = useRef(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -369,6 +371,7 @@ export default function YonetimPage() {
   }
 
   function resetDraft() {
+    photoSelectionSessionRef.current += 1;
     setDraft(emptyDraft);
     setPhotos([]);
     setCoverIndex(0);
@@ -392,6 +395,7 @@ export default function YonetimPage() {
 
   function startEdit(property: PreviewProperty) {
     if (property.status === "Tasarım örneği") return;
+    photoSelectionSessionRef.current += 1;
     setEditingId(property.id);
     setDraft({
       title: property.title,
@@ -413,46 +417,58 @@ export default function YonetimPage() {
   }
 
   async function handlePhotoSelect(event: ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(event.target.files ?? []);
-    const remaining = Math.max(0, MAX_PHOTO_COUNT - photos.length);
+    const input = event.currentTarget;
+    const files = Array.from(input.files ?? []);
 
+    if (photoSelectionInProgressRef.current) {
+      setNotice("Devam eden fotoğraf okuma işlemi tamamlandıktan sonra yeniden fotoğraf seçebilirsiniz.");
+      input.value = "";
+      return;
+    }
     if (!files.length) {
-      event.target.value = "";
-      return;
-    }
-    if (files.some((file) => !ALLOWED_PHOTO_TYPES.has(file.type))) {
-      setNotice("Yalnızca JPG, PNG veya WebP fotoğrafları yükleyebilirsiniz.");
-      event.target.value = "";
-      return;
-    }
-    if (files.some((file) => file.size > MAX_PHOTO_FILE_SIZE)) {
-      setNotice("Her fotoğraf en fazla 8 MB olabilir. Büyük görselleri küçültüp yeniden seçin.");
-      event.target.value = "";
-      return;
-    }
-    if (files.length > remaining) {
-      setNotice(`En fazla ${MAX_PHOTO_COUNT} fotoğraf ekleyebilirsiniz. Şu anda ${remaining} fotoğraf daha ekleyebilirsiniz.`);
-      event.target.value = "";
+      input.value = "";
       return;
     }
 
-    const currentBytes = photos.reduce((total, photo) => total + estimateStoredPhotoBytes(photo), 0);
-    const selectedBytes = files.reduce((total, file) => total + file.size, 0);
-    if (currentBytes + selectedBytes > MAX_TOTAL_PHOTO_SIZE) {
-      setNotice("Bir portföyün toplam fotoğraf boyutu 32 MB'ı aşamaz. Daha küçük görseller seçin.");
-      event.target.value = "";
-      return;
-    }
+    photoSelectionInProgressRef.current = true;
+    const selectionSession = photoSelectionSessionRef.current;
 
     try {
+      const remaining = Math.max(0, MAX_PHOTO_COUNT - photos.length);
+      if (files.some((file) => !ALLOWED_PHOTO_TYPES.has(file.type))) {
+        setNotice("Yalnızca JPG, PNG veya WebP fotoğrafları yükleyebilirsiniz.");
+        return;
+      }
+      if (files.some((file) => file.size > MAX_PHOTO_FILE_SIZE)) {
+        setNotice("Her fotoğraf en fazla 8 MB olabilir. Büyük görselleri küçültüp yeniden seçin.");
+        return;
+      }
+      if (files.length > remaining) {
+        setNotice(`En fazla ${MAX_PHOTO_COUNT} fotoğraf ekleyebilirsiniz. Şu anda ${remaining} fotoğraf daha ekleyebilirsiniz.`);
+        return;
+      }
+
+      const currentBytes = photos.reduce((total, photo) => total + estimateStoredPhotoBytes(photo), 0);
+      const selectedBytes = files.reduce((total, file) => total + file.size, 0);
+      if (currentBytes + selectedBytes > MAX_TOTAL_PHOTO_SIZE) {
+        setNotice("Bir portföyün toplam fotoğraf boyutu 32 MB'ı aşamaz. Daha küçük görseller seçin.");
+        return;
+      }
+
       const loaded = await Promise.all(files.map(readImage));
+      if (selectionSession !== photoSelectionSessionRef.current) {
+        setNotice("Form değiştiği için tamamlanmakta olan fotoğraf seçimi iptal edildi.");
+        return;
+      }
       setPhotos((current) => [...current, ...loaded]);
       if (photos.length === 0) setCoverIndex(0);
       setNotice(`${loaded.length} fotoğraf önizlemeye eklendi. Sunucuya yüklenmedi.`);
     } catch {
       setNotice("Fotoğraflardan biri okunamadı. Lütfen farklı görseller deneyin.");
+    } finally {
+      photoSelectionInProgressRef.current = false;
+      input.value = "";
     }
-    event.target.value = "";
   }
 
   function removePhoto(index: number) {
@@ -466,6 +482,16 @@ export default function YonetimPage() {
 
   async function savePreviewProperty(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (photoSelectionInProgressRef.current) {
+      setNotice("Fotoğraflar hâlâ hazırlanıyor. Tamamlandığında portföyü kaydedebilirsiniz.");
+      return;
+    }
+    const totalPhotoBytes = photos.reduce((total, photo) => total + estimateStoredPhotoBytes(photo), 0);
+    if (photos.length > MAX_PHOTO_COUNT || photos.some((photo) => estimateStoredPhotoBytes(photo) > MAX_PHOTO_FILE_SIZE)
+      || totalPhotoBytes > MAX_TOTAL_PHOTO_SIZE) {
+      setNotice("Fotoğraf sınırları aşıldı. En fazla 8 fotoğraf, her biri 8 MB ve toplam 32 MB olacak şekilde düzenleyin.");
+      return;
+    }
     if (!draft.title.trim()) {
       setNotice("Portföy başlığı boş bırakılamaz.");
       return;
