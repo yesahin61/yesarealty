@@ -3,10 +3,10 @@
 /* eslint-disable @next/next/no-img-element -- These gallery images are browser-local FileReader data URLs from the IndexedDB preview flow; they are rendered directly instead of being sent to the remote image optimizer. */
 
 import Link from "next/link";
-import { deletePreviewProperty as deletePreviewPropertyFromStorage, loadPreviewProperties as loadPreviewPropertiesFromStorage, savePreviewProperty as savePreviewPropertyToStorage } from "@/lib/property-preview-storage";
+import { deletePreviewProperty as deletePreviewPropertyFromStorage, loadPreviewProperties as loadPreviewPropertiesFromStorage, replacePreviewProperties as replacePreviewPropertiesInStorage, savePreviewProperty as savePreviewPropertyToStorage } from "@/lib/property-preview-storage";
 import type { Operation, PropertyDetails, PropertyListing, PropertyStatus, PropertyType } from "@/lib/property-listing";
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 
 const PropertyLocationMap = dynamic(() => import("@/components/map/MapCanvas"), {
   ssr: false,
@@ -134,6 +134,70 @@ function estimateStoredPhotoBytes(photo: string): number {
   return Math.ceil(photo.length * 0.75);
 }
 
+function isBackupRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function parsePortfolioBackup(value: unknown): PreviewProperty[] | null {
+  if (!isBackupRecord(value)
+    || value.format !== "yesa-realty-portfolio-backup"
+    || value.version !== 1
+    || !Array.isArray(value.properties)) return null;
+
+  const ids = new Set<number>();
+  const restored: PreviewProperty[] = [];
+
+  for (const item of value.properties) {
+    if (!isBackupRecord(item)) return null;
+    const { id, title, type, operation, location, district, neighborhood, price, area, status, description, details, photos, coverIndex, latitude, longitude } = item;
+    if (!Number.isSafeInteger(id) || (id as number) <= 0 || ids.has(id as number)) return null;
+    if (typeof title !== "string" || title.length < 1 || title.length > 90) return null;
+    if (!["Konut", "Müstakil", "Arsa", "Ticari"].includes(String(type))) return null;
+    if (operation !== "Satılık" && operation !== "Kiralık") return null;
+    if (typeof location !== "string" || location.length < 1 || location.length > 120) return null;
+    if (district !== undefined && (typeof district !== "string" || district.length > 120)) return null;
+    if (neighborhood !== undefined && (typeof neighborhood !== "string" || neighborhood.length > 120)) return null;
+    if (typeof price !== "string" || price.length > 80 || typeof area !== "string" || area.length > 80) return null;
+    if (status !== "Taslak" && status !== "Yayına hazır (önizleme)") return null;
+    if (description !== undefined && (typeof description !== "string" || description.length > 1500)) return null;
+    if (details !== undefined) {
+      if (!isBackupRecord(details) || Object.keys(details).length > 50
+        || Object.entries(details).some(([key, entry]) => key.length > 80 || typeof entry !== "string" || entry.length > 500)) return null;
+    }
+    if (photos !== undefined && (!Array.isArray(photos) || photos.length > MAX_PHOTO_COUNT
+      || photos.some((photo) => typeof photo !== "string"
+        || !/^data:image\/(jpeg|png|webp);base64,/i.test(photo)))) return null;
+    const photoList = (photos ?? []) as string[];
+    if (photoList.some((photo) => estimateStoredPhotoBytes(photo) > MAX_PHOTO_FILE_SIZE)
+      || photoList.reduce((total, photo) => total + estimateStoredPhotoBytes(photo), 0) > MAX_TOTAL_PHOTO_SIZE) return null;
+    if (coverIndex !== undefined && (!Number.isInteger(coverIndex) || (coverIndex as number) < 0
+      || (photoList.length === 0 ? coverIndex !== 0 : (coverIndex as number) >= photoList.length))) return null;
+    if (latitude !== undefined && (typeof latitude !== "number" || !Number.isFinite(latitude) || latitude < -90 || latitude > 90)) return null;
+    if (longitude !== undefined && (typeof longitude !== "number" || !Number.isFinite(longitude) || longitude < -180 || longitude > 180)) return null;
+
+    ids.add(id as number);
+    restored.push({
+      id: id as number,
+      title,
+      type: type as PropertyType,
+      operation,
+      location,
+      ...(district === undefined ? {} : { district }),
+      ...(neighborhood === undefined ? {} : { neighborhood }),
+      price,
+      area,
+      status,
+      ...(description === undefined ? {} : { description }),
+      ...(details === undefined ? {} : { details: details as PropertyDetails }),
+      ...(photoList.length === 0 ? {} : { photos: photoList, coverIndex: (coverIndex as number | undefined) ?? 0 }),
+      ...(latitude === undefined ? {} : { latitude }),
+      ...(longitude === undefined ? {} : { longitude }),
+    });
+  }
+
+  return restored;
+}
+
 export default function YonetimPage() {
   const [section, setSection] = useState<Section>("overview");
   const [properties, setProperties] = useState<PreviewProperty[]>(initialProperties);
@@ -151,6 +215,7 @@ export default function YonetimPage() {
   const [leadStatusFilter, setLeadStatusFilter] = useState<LeadStatus | "Tümü">("Tümü");
   const [leadSearch, setLeadSearch] = useState("");
   const [selectedLead, setSelectedLead] = useState<PreviewLead | null>(null);
+  const backupFileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -200,6 +265,67 @@ export default function YonetimPage() {
     setSelectedLead((current) => current?.id === id ? null : current);
     setNotice("Temsili başvuru yalnızca bu oturumun önizlemesinden kaldırıldı.");
   }
+
+  function exportPortfolioBackup() {
+    const exportable = properties.filter((property) => property.status !== "Tasarım örneği");
+    if (exportable.length === 0) {
+      setNotice("Yedeklenecek yerel portföy kaydı bulunamadı.");
+      return;
+    }
+
+    const backup = {
+      format: "yesa-realty-portfolio-backup",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      properties: exportable,
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `yesa-realty-portfoy-yedegi-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+    setNotice(`${exportable.length} yerel portföy kaydı fotoğrafları ve bilgileriyle JSON yedeğine aktarıldı.`);
+  }
+
+  async function handlePortfolioBackupImport(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    try {
+      if (file.size > 100 * 1024 * 1024) {
+        setNotice("Yedek dosyası 100 MB sınırını aşıyor.");
+        return;
+      }
+
+      const parsed: unknown = JSON.parse(await file.text());
+      const restored = parsePortfolioBackup(parsed);
+      if (!restored) {
+        setNotice("Yedek dosyası doğrulanamadı. Dosya biçimi veya portföy verileri geçersiz.");
+        return;
+      }
+
+      const confirmed = window.confirm(
+        `${restored.length} portföy kaydı geri yüklenecek. Bu işlem bu tarayıcıdaki mevcut yerel portföy kayıtlarının yerini alır. Devam edilsin mi?`,
+      );
+      if (!confirmed) return;
+
+      await replacePreviewPropertiesInStorage(restored);
+      setProperties([...restored, ...initialProperties]);
+      if (editingId !== null) resetDraft();
+      setNotice(`${restored.length} portföy kaydı fotoğraflarıyla birlikte bu tarayıcıya geri yüklendi.`);
+    } catch (error) {
+      console.error("YESA Realty portfolio backup restore error:", error);
+      setNotice("Yedek geri yüklenemedi. Tarayıcı depolama alanında yeterli yer olduğundan emin olun.");
+    } finally {
+      input.value = "";
+    }
+  }
+
   function exportPreviewProperties() {
     const exportable = visibleProperties.filter((property) => property.status !== "Tasarım örneği");
     if (exportable.length === 0) {
@@ -547,7 +673,11 @@ export default function YonetimPage() {
               <select value={filter} onChange={(event) => setFilter(event.target.value)} aria-label="Gayrimenkul türüne göre filtrele"><option>Tümü</option><option>Konut</option><option>Müstakil</option><option>Arsa</option><option>Ticari</option></select>
               <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Portföy durumuna göre filtrele"><option>Tüm durumlar</option><option>Tasarım örneği</option><option>Taslak</option><option>Yayına hazır (önizleme)</option></select>
               <button type="button" className="yd-export-button" onClick={exportPreviewProperties}>CSV dışa aktar ↓</button>
+              <button type="button" className="yd-export-button" onClick={exportPortfolioBackup}>JSON yedek indir ↓</button>
+              <button type="button" className="yd-export-button" onClick={() => backupFileInputRef.current?.click()}>Yedekten geri yükle ↑</button>
+              <input ref={backupFileInputRef} className="yd-backup-file-input" type="file" accept=".json,application/json" onChange={handlePortfolioBackupImport} aria-label="YESA Realty JSON portföy yedeği seç" />
             </div>
+            <p className="yd-backup-note">JSON yedeği fotoğrafları da içerir. Geri yükleme, bu tarayıcıdaki mevcut yerel portföy kayıtlarının yerini alır; işlem öncesinde onay istenir.</p>
             <div className="yd-table-wrap"><table className="yd-table"><thead><tr><th>PORTFÖY</th><th>TÜR</th><th>KONUM</th><th>FİYAT</th><th>DURUM</th><th>İŞLEM</th></tr></thead><tbody>
               {visibleProperties.map((property) => <tr key={property.id}>
                 <td><div className="yd-table-property">{property.photos?.[property.coverIndex ?? 0] && <img src={property.photos[property.coverIndex ?? 0]} alt="" />}<div><strong>{property.title}</strong><small>{property.operation} · {property.area}</small></div></div></td>
