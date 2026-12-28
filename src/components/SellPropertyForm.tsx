@@ -148,6 +148,13 @@ export default function SellPropertyForm({ initialDistrict }: { initialDistrict?
             </div>
           ) : (
             <form onSubmit={handleSubmit} className={styles.form}>
+              <div className={styles.formSectionHeading}>
+                <span>01</span>
+                <div>
+                  <strong>Mülk bilgileri</strong>
+                  <small>Satış veya kiralama talebinizi ve gayrimenkulünüzü tanıyalım.</small>
+                </div>
+              </div>
               <div className={styles.fieldGrid}>
                 <div className={styles.field}>
                   <label htmlFor="transaction">Talebiniz *</label>
@@ -186,6 +193,16 @@ export default function SellPropertyForm({ initialDistrict }: { initialDistrict?
                   <label htmlFor="expectedPrice">Beklenti fiyatı (TL)</label>
                   <input id="expectedPrice" name="expectedPrice" type="number" min="1" placeholder="İsteğe bağlı" />
                 </div>
+              </div>
+
+              <div className={styles.formSectionHeading}>
+                <span>02</span>
+                <div>
+                  <strong>İletişim bilgileriniz</strong>
+                  <small>Size ulaşabilmemiz için temel bilgilerinizi paylaşın.</small>
+                </div>
+              </div>
+              <div className={styles.fieldGrid}>
                 <div className={styles.field}>
                   <label htmlFor="name">Adınız soyadınız *</label>
                   <input id="name" name="name" autoComplete="name" maxLength={100} pattern={NON_WHITESPACE_PATTERN} title={NON_WHITESPACE_TITLE} required placeholder="Adınız soyadınız" />
