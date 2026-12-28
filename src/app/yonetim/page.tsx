@@ -199,6 +199,19 @@ function parsePortfolioBackup(value: unknown): PreviewProperty[] | null {
   return restored;
 }
 
+function getPortfolioReadinessIssues(property: PreviewProperty): string[] {
+  const issues: string[] = [];
+
+  if (!property.title.trim()) issues.push("portföy başlığı");
+  if (!property.location.trim()) issues.push("ilçe / konum");
+  if (!property.price.trim() || property.price.trim() === "Belirtilmedi") issues.push("fiyat bilgisi");
+  if (!property.area.trim() || property.area.trim() === "—") issues.push("alan bilgisi");
+  if (!property.description?.trim()) issues.push("portföy açıklaması");
+  if (!property.photos?.length) issues.push("en az bir fotoğraf");
+
+  return issues;
+}
+
 export default function YonetimPage() {
   const [section, setSection] = useState<Section>("overview");
   const [properties, setProperties] = useState<PreviewProperty[]>(initialProperties);
@@ -661,6 +674,17 @@ export default function YonetimPage() {
     const currentProperty = properties.find((property) => property.id === id);
     if (!currentProperty || currentProperty.status === "Tasarım örneği") return;
     const nextStatus: PropertyStatus = currentProperty.status === "Taslak" ? "Yayına hazır (önizleme)" : "Taslak";
+
+    if (nextStatus === "Yayına hazır (önizleme)") {
+      const missingFields = getPortfolioReadinessIssues(currentProperty);
+      if (missingFields.length > 0) {
+        setNotice(
+          `“${currentProperty.title}” henüz hazır değil. Önce şu alanları tamamlayın: ${missingFields.join(", ")}. Düzenle bölümünden eksikleri ekleyebilirsiniz.`,
+        );
+        return;
+      }
+    }
+
     const updatedProperty: PreviewProperty = { ...currentProperty, status: nextStatus };
 
     try {
