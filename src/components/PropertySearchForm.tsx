@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import styles from "./PropertySearchForm.module.css";
 
@@ -8,10 +9,39 @@ const districts = ["Ortahisar", "Akçaabat", "Yomra", "Arsin", "Maçka", "Çarş
 const types = ["Daire", "Villa / Müstakil", "Arsa", "Tarla / Arazi", "İş yeri", "Diğer"];
 
 export default function PropertySearchForm() {
+  const searchParams = useSearchParams();
+  const requestedDistrict = searchParams.get("district")?.trim() ?? "";
+  const selectedDistrict = districts.includes(requestedDistrict) ? requestedDistrict : "";
+  const requestedNeighborhood = searchParams.get("neighborhood")?.trim() ?? "";
   const [previewed, setPreviewed] = useState(false);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const minimumBudget = String(formData.get("budgetMin") ?? "").trim();
+    const maximumBudget = String(formData.get("budgetMax") ?? "").trim();
+    const maximumBudgetField = form.elements.namedItem("budgetMax");
+
+    if (maximumBudgetField instanceof HTMLInputElement) {
+      maximumBudgetField.setCustomValidity("");
+    }
+
+    if (
+      minimumBudget !== "" &&
+      maximumBudget !== "" &&
+      Number(minimumBudget) > Number(maximumBudget)
+    ) {
+      if (maximumBudgetField instanceof HTMLInputElement) {
+        maximumBudgetField.setCustomValidity(
+          "Maksimum bütçe, minimum bütçeden düşük olamaz.",
+        );
+        maximumBudgetField.reportValidity();
+      }
+      return;
+    }
+
     setPreviewed(true);
   }
 
@@ -71,6 +101,12 @@ export default function PropertySearchForm() {
             <span className={styles.previewTag}>FORM ÖNİZLEMESİ</span>
           </div>
 
+          {(selectedDistrict || requestedNeighborhood) && (
+            <p className={styles.formNotice}>
+              Bağlantı üzerinden gelen ilçe ve mahalle tercihiniz forma aktarıldı. Dilerseniz değiştirebilirsiniz.
+            </p>
+          )}
+
           {previewed ? (
             <div className={styles.successPanel} role="status">
               <span className={styles.successIcon}>✓</span>
@@ -83,12 +119,12 @@ export default function PropertySearchForm() {
               <div className={styles.fieldGrid}>
                 <div className={styles.field}><label htmlFor="search-intent">İşlem türü *</label><select id="search-intent" name="intent" required defaultValue="Satılık"><option>Satılık</option><option>Kiralık</option></select></div>
                 <div className={styles.field}><label htmlFor="search-type">Gayrimenkul türü *</label><select id="search-type" name="propertyType" required defaultValue=""><option value="" disabled>Seçiniz</option>{types.map((type) => <option key={type}>{type}</option>)}</select></div>
-                <div className={styles.field}><label htmlFor="search-district">Tercih ettiğiniz ilçe *</label><select id="search-district" name="district" required defaultValue=""><option value="" disabled>İlçe seçiniz</option>{districts.map((district) => <option key={district}>{district}</option>)}</select></div>
-                <div className={styles.field}><label htmlFor="search-neighborhood">Mahalle tercihi</label><input id="search-neighborhood" name="neighborhood" placeholder="Varsa mahalle adı" /></div>
+                <div className={styles.field}><label htmlFor="search-district">Tercih ettiğiniz ilçe *</label><select id="search-district" name="district" required defaultValue={selectedDistrict}><option value="" disabled>İlçe seçiniz</option>{districts.map((district) => <option key={district}>{district}</option>)}</select></div>
+                <div className={styles.field}><label htmlFor="search-neighborhood">Mahalle tercihi</label><input id="search-neighborhood" name="neighborhood" defaultValue={requestedNeighborhood} placeholder="Varsa mahalle adı" /></div>
                 <div className={styles.field}><label htmlFor="search-area">Minimum / yaklaşık alan (m²)</label><input id="search-area" name="area" type="number" min="1" placeholder="Örn. 100" /></div>
                 <div className={styles.field}><label htmlFor="search-rooms">Oda sayısı</label><select id="search-rooms" name="rooms" defaultValue=""><option value="">Fark etmez</option><option>1+1</option><option>2+1</option><option>3+1</option><option>4+1</option><option>5+1 ve üzeri</option></select></div>
-                <div className={styles.field}><label htmlFor="search-budget-min">Minimum bütçe (TL)</label><input id="search-budget-min" name="budgetMin" type="number" min="0" placeholder="İsteğe bağlı" /></div>
-                <div className={styles.field}><label htmlFor="search-budget-max">Maksimum bütçe (TL) *</label><input id="search-budget-max" name="budgetMax" type="number" min="0" required placeholder="Bütçe üst sınırınız" /></div>
+                <div className={styles.field}><label htmlFor="search-budget-min">Minimum bütçe (TL)</label><input id="search-budget-min" name="budgetMin" type="number" min="0" placeholder="İsteğe bağlı" onChange={(event) => event.currentTarget.setCustomValidity("")} /></div>
+                <div className={styles.field}><label htmlFor="search-budget-max">Maksimum bütçe (TL) *</label><input id="search-budget-max" name="budgetMax" type="number" min="0" required placeholder="Bütçe üst sınırınız" onChange={(event) => event.currentTarget.setCustomValidity("")} /></div>
                 <div className={styles.field}><label htmlFor="search-name">Adınız soyadınız *</label><input id="search-name" name="name" autoComplete="name" required placeholder="Adınız soyadınız" /></div>
                 <div className={styles.field}><label htmlFor="search-phone">Telefon numaranız *</label><input id="search-phone" name="phone" type="tel" autoComplete="tel" required placeholder="05XX XXX XX XX" /></div>
               </div>
