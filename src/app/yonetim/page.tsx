@@ -200,6 +200,48 @@ export default function YonetimPage() {
     setSelectedLead((current) => current?.id === id ? null : current);
     setNotice("Temsili başvuru yalnızca bu oturumun önizlemesinden kaldırıldı.");
   }
+  function exportPreviewProperties() {
+    const exportable = visibleProperties.filter((property) => property.status !== "Tasarım örneği");
+    if (exportable.length === 0) {
+      setNotice("Dışa aktarılacak yerel portföy kaydı bulunamadı. Tasarım örnekleri dışa aktarılmaz.");
+      return;
+    }
+
+    const columns = [
+      "Başlık", "İşlem türü", "Gayrimenkul türü", "İlçe", "Mahalle",
+      "Fiyat", "Alan", "Durum", "Açıklama", "Özellikler", "Enlem", "Boylam",
+    ];
+    const escapeCsv = (value: unknown) => {
+      const text = value == null ? "" : typeof value === "string" ? value : String(value);
+      return `"${text.replace(/"/g, '""')}"`;
+    };
+    const rows = exportable.map((property) => [
+      property.title,
+      property.operation,
+      property.type,
+      property.district ?? property.location,
+      property.neighborhood ?? "",
+      property.price,
+      property.area,
+      property.status,
+      property.description ?? "",
+      JSON.stringify(property.details ?? {}),
+      property.latitude ?? "",
+      property.longitude ?? "",
+    ]);
+    const csv = "\uFEFF" + [columns, ...rows].map((row) => row.map(escapeCsv).join(";")).join("\r\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `yesa-portfoy-onizleme-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+    setNotice(`${exportable.length} yerel portföy kaydı CSV olarak dışa aktarıldı. Fotoğraflar dosyaya dahil değildir.`);
+  }
+
   function resetDraft() {
     setDraft(emptyDraft);
     setPhotos([]);
@@ -504,6 +546,7 @@ export default function YonetimPage() {
               <label className="yd-search"><span>⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Portföy veya konum ara" /></label>
               <select value={filter} onChange={(event) => setFilter(event.target.value)} aria-label="Gayrimenkul türüne göre filtrele"><option>Tümü</option><option>Konut</option><option>Müstakil</option><option>Arsa</option><option>Ticari</option></select>
               <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Portföy durumuna göre filtrele"><option>Tüm durumlar</option><option>Tasarım örneği</option><option>Taslak</option><option>Yayına hazır (önizleme)</option></select>
+              <button type="button" className="yd-export-button" onClick={exportPreviewProperties}>CSV dışa aktar ↓</button>
             </div>
             <div className="yd-table-wrap"><table className="yd-table"><thead><tr><th>PORTFÖY</th><th>TÜR</th><th>KONUM</th><th>FİYAT</th><th>DURUM</th><th>İŞLEM</th></tr></thead><tbody>
               {visibleProperties.map((property) => <tr key={property.id}>
