@@ -185,7 +185,7 @@ export default function ValuationRequestForm({ initialDistrict }: { initialDistr
                 </div>
                 <div className={styles.field}>
                   <label htmlFor="valuation-price">Aklınızdaki fiyat (TL)</label>
-                  <input id="valuation-price" name="expectedPrice" type="number" min="0" placeholder="İsteğe bağlı" />
+                  <input id="valuation-price" name="expectedPrice" type="number" min="1" placeholder="İsteğe bağlı" />
                 </div>
               </div>
 
