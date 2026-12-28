@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { createSiteMetadata } from "@/lib/site-metadata";
 import ValuationRequestForm from "../../components/ValuationRequestForm";
 
@@ -10,7 +11,15 @@ type ValuationPageProps = {
   searchParams: Promise<{ district?: string | string[] }>;
 };
 
-export default async function ValuationPage({ searchParams }: ValuationPageProps) {
+export default function ValuationPage({ searchParams }: ValuationPageProps) {
+  return (
+    <Suspense fallback={<main aria-busy="true"><p>Değerleme formu hazırlanıyor…</p></main>}>
+      <ValuationPageContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function ValuationPageContent({ searchParams }: ValuationPageProps) {
   const params = await searchParams;
   const initialDistrict = Array.isArray(params.district) ? params.district[0] : params.district;
   return <ValuationRequestForm initialDistrict={initialDistrict} />;
