@@ -92,31 +92,30 @@ export async function savePreviewProperty<T extends { id: number }>(property: T)
 }
 
 export async function loadPreviewProperties<T extends { id: number }>(): Promise<T[]> {
+  let database: IDBDatabase;
   try {
-    const database = await openPreviewDatabase();
-
-    try {
-      const indexedProperties = await new Promise<T[]>((resolve, reject) => {
-        const transaction = database.transaction(STORE_NAME, "readonly");
-        const request = transaction.objectStore(STORE_NAME).getAll();
-        let rows: T[] = [];
-
-        request.onsuccess = () => {
-          rows = (request.result as T[] | undefined) ?? [];
-        };
-        request.onerror = () => reject(request.error ?? new Error("Could not load preview properties."));
-        transaction.oncomplete = () => resolve(rows);
-        transaction.onerror = () => reject(transaction.error ?? new Error("Preview property loading failed."));
-        transaction.onabort = () => reject(transaction.error ?? new Error("Preview property loading was aborted."));
-      });
-
-      return indexedProperties.sort((a, b) => b.id - a.id);
-    } finally {
-      database.close();
-    }
+    database = await openPreviewDatabase();
   } catch (error) {
     console.warn("YESA Realty: IndexedDB unavailable; loading portfolio metadata from localStorage fallback.", error);
     return readLocalPreviewProperties<T>().sort((a, b) => b.id - a.id);
+  }
+
+  try {
+    return await new Promise<T[]>((resolve, reject) => {
+      const transaction = database.transaction(STORE_NAME, "readonly");
+      const request = transaction.objectStore(STORE_NAME).getAll();
+      let rows: T[] = [];
+
+      request.onsuccess = () => {
+        rows = (request.result as T[] | undefined) ?? [];
+      };
+      request.onerror = () => reject(request.error ?? new Error("Could not load preview properties."));
+      transaction.oncomplete = () => resolve(rows.sort((a, b) => b.id - a.id));
+      transaction.onerror = () => reject(transaction.error ?? new Error("Preview property loading failed."));
+      transaction.onabort = () => reject(transaction.error ?? new Error("Preview property loading was aborted."));
+    });
+  } finally {
+    database.close();
   }
 }
 
@@ -141,29 +140,30 @@ export async function loadPreviewProperty<T extends { id: number }>(id: string |
   const numericId = Number(id);
   if (!Number.isFinite(numericId)) return null;
 
+  let database: IDBDatabase;
   try {
-    const database = await openPreviewDatabase();
-
-    try {
-      return await new Promise<T | null>((resolve, reject) => {
-        const transaction = database.transaction(STORE_NAME, "readonly");
-        const request = transaction.objectStore(STORE_NAME).get(numericId);
-        let result: T | null = null;
-
-        request.onsuccess = () => {
-          result = (request.result as T | undefined) ?? null;
-        };
-        request.onerror = () => reject(request.error ?? new Error("Could not read preview property."));
-        transaction.oncomplete = () => resolve(result);
-        transaction.onerror = () => reject(transaction.error ?? new Error("Preview property read failed."));
-        transaction.onabort = () => reject(transaction.error ?? new Error("Preview property read was aborted."));
-      });
-    } finally {
-      database.close();
-    }
+    database = await openPreviewDatabase();
   } catch (error) {
     console.warn("YESA Realty: IndexedDB unavailable; loading portfolio preview from localStorage fallback.", error);
     return readLocalPreviewProperties<T>().find((property) => property.id === numericId) ?? null;
+  }
+
+  try {
+    return await new Promise<T | null>((resolve, reject) => {
+      const transaction = database.transaction(STORE_NAME, "readonly");
+      const request = transaction.objectStore(STORE_NAME).get(numericId);
+      let result: T | null = null;
+
+      request.onsuccess = () => {
+        result = (request.result as T | undefined) ?? null;
+      };
+      request.onerror = () => reject(request.error ?? new Error("Could not read preview property."));
+      transaction.oncomplete = () => resolve(result);
+      transaction.onerror = () => reject(transaction.error ?? new Error("Preview property read failed."));
+      transaction.onabort = () => reject(transaction.error ?? new Error("Preview property read was aborted."));
+    });
+  } finally {
+    database.close();
   }
 }
 
