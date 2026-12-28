@@ -8,7 +8,7 @@ import { useMemo, useState } from "react";
 type Listing = {
   slug: string;
   title: string;
-  category: "Konut" | "Müstakil" | "Arsa";
+  category: "Konut" | "Müstakil" | "Arsa" | "Ticari";
   operation: "Satılık" | "Kiralık";
   location: string;
   image: string;
@@ -43,9 +43,18 @@ const listings: Listing[] = [
     image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=2400&q=94",
     description: "Konum ve imar bilgilerinin doğrulanarak sunulacağı örnek arsa portföyü.",
   },
+  {
+    slug: "ornek-ticari",
+    title: "İşiniz için doğru konumda bir ticari alan",
+    category: "Ticari",
+    operation: "Kiralık",
+    location: "Trabzon",
+    image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=2400&q=94",
+    description: "Ofis, mağaza ve ticari kullanım seçenekleri için hazırlanmış örnek portföy sunumu.",
+  },
 ];
 
-const categories = ["Tümü", "Konut", "Müstakil", "Arsa"] as const;
+const categories = ["Tümü", "Konut", "Müstakil", "Arsa", "Ticari"] as const;
 const operations = ["Tümü", "Satılık", "Kiralık"] as const;
 
 function Arrow() {
@@ -119,7 +128,7 @@ export default function PortfolioCatalogClient({
           <p className="portfolio-catalogue-eyebrow">YESA REALTY · TRABZON</p>
           <h1>Gayrimenkulde<br /><em>doğru yaşam alanı.</em></h1>
           <p>
-            Konut, müstakil yaşam ve arsa seçeneklerini inceleyin.
+            Konut, müstakil yaşam, arsa ve ticari gayrimenkul seçeneklerini inceleyin.
             Her gayrimenkulü özellikleri ve konumuyla tanımak için doğru yerdesiniz.
           </p>
           <div className="portfolio-catalogue-hero-actions">
@@ -195,7 +204,7 @@ export default function PortfolioCatalogClient({
         {filteredListings.length > 0 ? (
           <div className="portfolio-catalogue-grid">
             {filteredListings.map((listing, index) => (
-              <article className={index === 0 ? "portfolio-catalogue-card is-featured" : "portfolio-catalogue-card"} key={listing.slug}>
+              <article className={index === 0 || (filteredListings.length >= 4 && index === filteredListings.length - 1) ? "portfolio-catalogue-card is-featured" : "portfolio-catalogue-card"} key={listing.slug}>
                 <Link href={"/portfoy/" + listing.slug} className="portfolio-catalogue-image" aria-label={listing.title + " detay tasarım örneğini incele"}>
                   <Image src={listing.image} alt={listing.title} fill sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 40vw" loading="lazy" />
                   <span className="portfolio-catalogue-demo">TASARIM ÖRNEĞİ</span>
@@ -228,7 +237,7 @@ export default function PortfolioCatalogClient({
         <div className="portfolio-catalogue-disclaimer">
           <span className="portfolio-catalogue-disclaimer-mark">i</span>
           <p>
-            Bu sayfadaki üç kayıt, katalog tasarımını ve filtreleme deneyimini göstermek için
+            Bu sayfadaki dört kayıt, katalog tasarımını ve filtreleme deneyimini göstermek için
             hazırlanmış örnek sunumlardır. Gerçek satılık veya kiralık ilan değildir.
             Doğrulanmış YESA Realty portföyleri yayına hazır olduğunda burada listelenecektir.
           </p>
