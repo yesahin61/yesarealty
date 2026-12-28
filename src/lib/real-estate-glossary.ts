@@ -498,7 +498,7 @@ export const glossaryTerms: GlossaryTerm[] = [
     sources: ["TBK"],
   },
   {
-    slug: "mulk-edinme-degeri",
+    slug: "edinme-maliyeti",
     term: "Edinme Maliyeti",
     category: "Yatırım ve Değerleme",
     summary: "Bir gayrimenkulü satın almak veya devralmak için katlanılan toplam maliyet.",
@@ -648,7 +648,7 @@ export const glossaryTerms: GlossaryTerm[] = [
       "Harç yükümlülüğünü taraflar arasında önceden açıkça konuşun.",
       "Harç dışında döner sermaye ve diğer işlem giderleri olup olmadığını kontrol edin.",
     ],
-    related: ["tapu-sicili", "rayic-bedel", "ekspertiz", "mulk-edinme-degeri"],
+    related: ["tapu-sicili", "rayic-bedel", "ekspertiz", "edinme-maliyeti"],
     sources: ["TKGM", "GIB"],
   },
   {
