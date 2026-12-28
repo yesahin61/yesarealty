@@ -230,6 +230,7 @@ export default function YonetimPage() {
 
     const modal = leadModalRef.current;
     if (!modal) return;
+    const modalElement: HTMLElement = modal;
 
     leadModalCloseButtonRef.current?.focus();
 
@@ -242,20 +243,20 @@ export default function YonetimPage() {
       if (event.key !== "Tab") return;
 
       const focusable = Array.from(
-        modal.querySelectorAll<HTMLElement>(
+        modalElement.querySelectorAll<HTMLElement>(
           'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
         ),
       );
 
       if (focusable.length === 0) {
         event.preventDefault();
-        modal.focus();
+        modalElement.focus();
         return;
       }
 
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
-      const focusIsOutside = !modal.contains(document.activeElement);
+      const focusIsOutside = !modalElement.contains(document.activeElement);
 
       if (focusIsOutside) {
         event.preventDefault();
@@ -269,9 +270,9 @@ export default function YonetimPage() {
       }
     }
 
-    modal.addEventListener("keydown", keepLeadModalFocus);
+    modalElement.addEventListener("keydown", keepLeadModalFocus);
     return () => {
-      modal.removeEventListener("keydown", keepLeadModalFocus);
+      modalElement.removeEventListener("keydown", keepLeadModalFocus);
       leadModalTriggerRef.current?.focus();
     };
   }, [leadModalIsOpen]);
