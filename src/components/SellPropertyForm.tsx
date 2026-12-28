@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import styles from "./SellPropertyForm.module.css";
+import { TURKISH_MOBILE_PHONE_PATTERN, TURKISH_MOBILE_PHONE_TITLE } from "@/lib/form-validation";
 
 const districts = [
   "Ortahisar",
@@ -184,7 +185,7 @@ export default function SellPropertyForm() {
                 </div>
                 <div className={styles.field}>
                   <label htmlFor="phone">Telefon numaranız *</label>
-                  <input id="phone" name="phone" type="tel" autoComplete="tel" required placeholder="05XX XXX XX XX" />
+                  <input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" pattern={TURKISH_MOBILE_PHONE_PATTERN} title={TURKISH_MOBILE_PHONE_TITLE} maxLength={20} required placeholder="05XX XXX XX XX" />
                 </div>
               </div>
 
