@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import styles from "./SellPropertyForm.module.css";
@@ -35,9 +37,11 @@ export default function SellPropertyForm() {
     <main className={styles.page}>
       <header className={styles.header}>
         <Link href="/" className={styles.brand} aria-label="YESA Realty ana sayfa">
-          <img
+          <Image
             src="/yesa-realty-logo.webp"
             alt="YESA Realty logosu"
+            width={64}
+            height={64}
             className={styles.logo}
           />
           <span className={styles.brandText}>

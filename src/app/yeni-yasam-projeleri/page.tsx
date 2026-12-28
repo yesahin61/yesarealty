@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { createSiteMetadata } from "@/lib/site-metadata";
 import Link from "next/link";
 
@@ -62,7 +63,7 @@ function Arrow() {
 function Brand({ light = false }: { light?: boolean }) {
   return (
     <Link href="/" className="yl-brand" aria-label="YESA Realty ana sayfa">
-      <img src={light ? "/yesa-logo-ivory.png" : "/yesa-logo-petrol.png"} alt="" />
+      <Image src={light ? "/yesa-logo-ivory.png" : "/yesa-logo-petrol.png"} alt="" width={64} height={64} />
       <span>YESA <small>REALTY</small></span>
     </Link>
   );
