@@ -1,4 +1,11 @@
 import { Suspense } from "react";
+import { createSiteMetadata } from "@/lib/site-metadata";
+
+export const metadata = createSiteMetadata({
+  title: "Trabzon Gayrimenkul Portföyü | YESA Realty",
+  description:
+    "YESA Realty portföy kataloğunda Trabzon için konut, müstakil yaşam, arsa ve ticari gayrimenkul sunumlarını inceleyin. Örnek tasarımlar ile gerçek ilanları birbirinden ayıran açık bilgiler ve mülk arama seçenekleri.",
+});
 import PortfolioCatalogClient from "./PortfolioCatalogClient";
 
 type SearchValue = string | string[] | undefined;
