@@ -10,7 +10,12 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const district = districts.find((item) => item.slug === slug);
-  if (!district) return { title: "Bölge bulunamadı | YESA Realty" };
+  if (!district) {
+    return {
+      title: "Bölge bulunamadı | YESA Realty",
+      robots: { index: false, follow: false },
+    };
+  }
   return {
     title: `${district.name} Bölge Rehberi | YESA Realty`,
     description: district.shortDescription,
