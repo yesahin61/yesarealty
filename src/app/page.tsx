@@ -262,6 +262,53 @@ export default function Home() {
         </div>
       </section>
 
+      <section className={styles.decisionTools} aria-labelledby="decision-tools-title">
+        <div className={styles.decisionToolsInner}>
+          <div className={styles.decisionToolsHeading}>
+            <div>
+              <p className={styles.eyebrowDark}>YESA REALTY · KARAR DESTEK ARAÇLARI</p>
+              <h2 id="decision-tools-title">Kararınızı <em>bilgiyle destekleyin.</em></h2>
+            </div>
+            <p>
+              Gayrimenkul seçeneklerini değerlendirirken ihtiyaç duyacağınız hesaplama,
+              karşılaştırma ve konum araçlarını tek yerde keşfedin.
+            </p>
+          </div>
+
+          <div className={styles.decisionToolsGrid}>
+            <a className={styles.decisionToolCard} href="/hesaplama-merkezi">
+              <span className={styles.decisionToolNumber}>01</span>
+              <div className={styles.decisionToolCopy}>
+                <p>HESAPLAMA MERKEZİ</p>
+                <h3>Rakamları netleştirin.</h3>
+                <span>Konut kredisi, tapu masrafı, kira getirisi ve komisyon hesapları.</span>
+              </div>
+              <span className={styles.decisionToolArrow}><Arrow /></span>
+            </a>
+
+            <a className={styles.decisionToolCard} href="/ilan-karsilastirma">
+              <span className={styles.decisionToolNumber}>02</span>
+              <div className={styles.decisionToolCopy}>
+                <p>İLAN KARŞILAŞTIRMA</p>
+                <h3>Seçenekleri yan yana görün.</h3>
+                <span>İki veya üç gayrimenkulün fiyatını, alanını ve özelliklerini değerlendirin.</span>
+              </div>
+              <span className={styles.decisionToolArrow}><Arrow /></span>
+            </a>
+
+            <a className={styles.decisionToolCard} href="/harita">
+              <span className={styles.decisionToolNumber}>03</span>
+              <div className={styles.decisionToolCopy}>
+                <p>HARİTA VE YAKIN ÇEVRE</p>
+                <h3>Konumun çevresini tanıyın.</h3>
+                <span>Seçtiğiniz noktanın yakınındaki sağlık, eğitim, alışveriş ve ulaşım kayıtlarını inceleyin.</span>
+              </div>
+              <span className={styles.decisionToolArrow}><Arrow /></span>
+            </a>
+          </div>
+        </div>
+      </section>
+
       <section className={styles.about} id="yesa-realty">
         <div className={styles.aboutVisual}>
           <div className={styles.aboutBrandStamp} aria-hidden="true"><img src="/yesa-logo-ivory.png" alt="" /></div>
