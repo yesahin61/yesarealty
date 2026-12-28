@@ -60,8 +60,8 @@
 /* Hero — Trabzon gün batımı ile mimari görsel tek kompozisyonda */
 .hero {
   position: relative;
-  min-height: 720px;
-  height: min(850px, 94svh);
+  min-height: 760px;
+  height: min(900px, 100svh);
   overflow: hidden;
   isolation: isolate;
   background: #05261f;
@@ -76,24 +76,26 @@
 }
 .heroCoastPhoto {
   z-index: -3;
-  background-image: url("https://images.pexels.com/photos/33819082/pexels-photo-33819082.jpeg?auto=compress&cs=tinysrgb&w=2560");
-  background-position: center 52%;
+  background-image: url("https://images.pexels.com/photos/14143776/pexels-photo-14143776.jpeg?auto=compress&cs=tinysrgb&w=3200&q=96");
+  background-position: center 48%;
   background-size: cover;
-  opacity: .72;
+  filter: saturate(.76) contrast(1.08) brightness(.72);
+  transform: scale(1.015);
 }
 .heroArchitecturePhoto {
   z-index: -2;
-  left: 40%;
-  background-image: url("https://images.unsplash.com/photo-1600585154340-be6161a56c0a?auto=format&fit=crop&w=2400&q=92");
-  background-position: center 50%;
+  left: 43%;
+  background-image: url("https://images.pexels.com/photos/13752348/pexels-photo-13752348.jpeg?auto=compress&cs=tinysrgb&w=3000&q=96");
+  background-position: center 52%;
   background-size: cover;
+  filter: saturate(.9) contrast(1.08);
   clip-path: polygon(13% 0, 100% 0, 100% 100%, 0 100%);
 }
 .heroShade {
   z-index: -1;
   background:
-    linear-gradient(90deg, #05291f 0%, rgba(5,41,31,.97) 24%, rgba(5,41,31,.88) 40%, rgba(5,41,31,.55) 58%, rgba(5,41,31,.12) 83%, rgba(5,41,31,.08) 100%),
-    linear-gradient(0deg, rgba(2,24,19,.58), transparent 34%, rgba(2,24,19,.22));
+    linear-gradient(90deg, #05291f 0%, rgba(5,41,31,.98) 23%, rgba(5,41,31,.9) 41%, rgba(5,41,31,.58) 59%, rgba(5,41,31,.18) 82%, rgba(5,41,31,.11) 100%),
+    linear-gradient(0deg, rgba(2,24,19,.56), transparent 39%, rgba(2,24,19,.15));
 }
 .header {
   position: absolute;
@@ -304,105 +306,78 @@
 
 /* Üç temel hizmet kartı */
 .services {
-  padding: 39px 0 96px;
-  background: var(--ivory);
+  padding: 52px 0 58px;
+  background: #eae6dc;
 }
-.sectionIntro {
-  width: min(1280px, calc(100% - 88px));
-  margin: 0 auto 24px;
+.serviceRailHeading {
+  width: min(1280px, calc(100% - 96px));
+  margin: 0 auto 23px;
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 25px;
 }
-.sectionIntro > span {
-  color: #75796f;
-  font-size: 16px;
+.serviceRailHeading .eyebrowDark { font-size: 10px; }
+.serviceRailHeading > span {
+  color: #72776d;
+  font-size: 15px;
 }
-.serviceGrid {
-  width: min(1280px, calc(100% - 88px));
+.serviceRail {
+  width: min(1280px, calc(100% - 96px));
   margin: 0 auto;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 19px;
+  border-top: 1px solid #cbc6b9;
+  border-bottom: 1px solid #cbc6b9;
 }
-.serviceCard {
+.serviceRailItem {
   min-width: 0;
-  display: block;
-  overflow: hidden;
-  background: var(--ivory-bright);
-  border: 1px solid rgba(144,128,96,.24);
-  transition: transform .25s ease, box-shadow .25s ease;
-}
-.serviceCard:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 18px 40px rgba(35,48,39,.1);
-}
-.serviceImage {
-  position: relative;
-  height: clamp(220px, 22vw, 300px);
-  overflow: hidden;
-  background: #d9d7cf;
-}
-.serviceImage img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform .65s cubic-bezier(.2,.7,.2,1);
-}
-.serviceCard:hover .serviceImage img { transform: scale(1.045); }
-.serviceImageShade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(0deg, rgba(4,25,19,.28), transparent 47%);
-}
-.serviceNumber {
-  position: absolute;
-  top: 17px;
-  left: 18px;
-  color: #fff;
-  font-family: var(--didot, "GFS Didot", Georgia, serif);
-  font-size: 14px;
-  text-shadow: 0 1px 9px rgba(0,0,0,.45);
-}
-.serviceArrow {
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
-  width: 36px;
-  height: 36px;
   display: grid;
-  place-items: center;
-  border: 1px solid rgba(255,255,255,.85);
-  border-radius: 50%;
-  color: #fff;
+  grid-template-columns: 30px minmax(0,1fr) 20px;
+  align-items: start;
+  gap: 14px;
+  padding: 24px 24px 25px 18px;
+  border-right: 1px solid #cbc6b9;
+  transition: background .2s ease;
 }
-.serviceArrow .arrow { width: 16px; height: 16px; }
-.serviceText { padding: 22px 23px 25px; }
-.serviceText > p {
-  margin: 0 0 9px;
-  color: #96815e;
+.serviceRailItem:first-child { padding-left: 4px; }
+.serviceRailItem:last-child { border-right: 0; padding-right: 4px; }
+.serviceRailItem:hover { background: rgba(255,255,255,.38); }
+.serviceRailNumber {
+  padding-top: 1px;
+  color: #9b8662;
+  font-family: var(--didot, "GFS Didot", Georgia, serif);
+  font-size: 13px;
+}
+.serviceRailCopy > p {
+  margin: 0 0 7px;
+  color: #927d59;
   font-family: var(--sans, Arial, Helvetica, sans-serif);
   font-size: 9px;
   letter-spacing: .14em;
 }
-.serviceText h2 {
-  margin: 0 0 9px;
-  color: #293a30;
+.serviceRailCopy h2 {
+  margin: 0 0 7px;
+  color: #2b3b31;
   font-family: var(--didot, "GFS Didot", Georgia, serif);
-  font-size: clamp(23px, 2.1vw, 29px);
+  font-size: clamp(20px, 1.8vw, 25px);
+  font-weight: 400;
   line-height: 1.13;
-  letter-spacing: -.015em;
 }
-.serviceText > span {
+.serviceRailCopy > span {
   display: block;
-  max-width: 360px;
-  color: #6f776e;
-  font-size: 16px;
-  line-height: 1.48;
+  max-width: 340px;
+  color: #6c756c;
+  font-size: 14px;
+  line-height: 1.46;
 }
+.serviceRailArrow {
+  align-self: center;
+  color: #8c7756;
+}
+.serviceRailArrow .arrow { width: 17px; height: 17px; }
 
-/* YESA Realty marka anlatımı */
+
 .about {
   width: 100%;
   margin: 0;
@@ -415,7 +390,7 @@
 }
 .aboutVisual {
   position: relative;
-  min-height: 590px;
+  min-height: 640px;
   overflow: hidden;
   background: #d8d5ca;
 }
@@ -477,10 +452,10 @@
   margin: 18px 0 24px;
   color: #293a30;
   font-family: var(--serif, "Playfair Display", Georgia, serif);
-  font-size: clamp(43px, 4.2vw, 59px);
+  font-size: clamp(48px, 4.8vw, 66px);
   font-weight: 400;
-  line-height: 1.06;
-  letter-spacing: -.045em;
+  line-height: .99;
+  letter-spacing: -.05em;
 }
 .aboutCopy h2 em {
   color: #8b7654;
@@ -489,8 +464,8 @@
 .aboutCopy > p:not(.eyebrowDark) {
   margin: 0 0 16px;
   color: #687168;
-  font-size: 17px;
-  line-height: 1.68;
+  font-size: 18px;
+  line-height: 1.66;
 }
 .aboutPrinciples {
   margin: 28px 0 26px;
@@ -570,9 +545,9 @@
   z-index: 0;
   top: 51%;
   right: max(4%, calc((100% - 1420px) / 2));
-  width: clamp(230px, 25vw, 365px);
+  width: clamp(270px, 29vw, 420px);
   transform: translateY(-50%);
-  opacity: .075;
+  opacity: .09;
   pointer-events: none;
 }
 .whyWatermark img {
@@ -597,7 +572,7 @@
   margin: 17px 0 0;
   color: #f8f4e9;
   font-family: var(--serif, "Playfair Display", Georgia, serif);
-  font-size: clamp(54px, 5.25vw, 73px);
+  font-size: clamp(64px, 6vw, 84px);
   font-weight: 400;
   line-height: 1.035;
   letter-spacing: -.045em;
@@ -670,7 +645,7 @@
 
 /* Ana sayfa portföy seçkisi — kategori bazlı doğrudan yönlendirme */
 .portfolioHub {
-  padding: 100px 0 105px;
+  padding: 108px 0 112px;
   background: #fbfaf6;
 }
 .portfolioHubInner {
@@ -688,7 +663,7 @@
   margin: 17px 0 0;
   color: #293a30;
   font-family: var(--serif, "Playfair Display", Georgia, serif);
-  font-size: clamp(44px, 4.6vw, 62px);
+  font-size: clamp(50px, 5.15vw, 70px);
   font-weight: 400;
   line-height: 1.06;
   letter-spacing: -.045em;
@@ -710,21 +685,22 @@
   gap: 19px;
 }
 .portfolioTypeCard {
+  position: relative;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
+  height: clamp(390px, 38vw, 485px);
+  display: block;
   overflow: hidden;
-  border: 1px solid #e6e2d8;
-  background: #f4f1e9;
-  transition: transform .25s ease, box-shadow .25s ease;
+  background: #263b30;
+  box-shadow: 0 15px 35px rgba(34,48,38,.08);
+  transition: transform .3s ease, box-shadow .3s ease;
 }
 .portfolioTypeCard:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 18px 38px rgba(34, 48, 38, .1);
+  transform: translateY(-5px);
+  box-shadow: 0 24px 48px rgba(34,48,38,.16);
 }
 .portfolioTypeImage {
-  position: relative;
-  height: clamp(220px, 23vw, 310px);
+  position: absolute;
+  inset: 0;
   overflow: hidden;
   background: #d8d8cf;
 }
@@ -732,49 +708,61 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform .65s cubic-bezier(.2,.7,.2,1);
+  transition: transform .8s cubic-bezier(.2,.7,.2,1);
 }
-.portfolioTypeCard:hover .portfolioTypeImage img { transform: scale(1.045); }
+.portfolioTypeCard:hover .portfolioTypeImage img { transform: scale(1.055); }
 .portfolioTypeShade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(0deg, rgba(5,26,20,.42), transparent 58%);
+  background: linear-gradient(0deg, rgba(3,25,19,.93) 0%, rgba(3,25,19,.55) 27%, rgba(3,25,19,.08) 70%, rgba(3,25,19,.06) 100%);
 }
 .portfolioTypeArrow {
   position: absolute;
-  right: 17px;
-  bottom: 17px;
-  width: 38px;
-  height: 38px;
+  top: 22px;
+  right: 22px;
+  width: 42px;
+  height: 42px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(255,255,255,.88);
+  border: 1px solid rgba(255,255,255,.82);
   border-radius: 50%;
   color: #fff;
+  background: rgba(5,33,26,.12);
 }
-.portfolioTypeArrow .arrow { width: 17px; height: 17px; }
-.portfolioTypeCopy { padding: 20px 22px 23px; }
+.portfolioTypeArrow .arrow { width: 18px; height: 18px; }
+.portfolioTypeCopy {
+  position: absolute;
+  z-index: 2;
+  right: 25px;
+  bottom: 26px;
+  left: 25px;
+  padding: 0;
+  color: #fff;
+}
 .portfolioTypeCopy > span {
-  color: #957f5c;
+  color: #e1cda5;
   font-family: var(--sans, Arial, Helvetica, sans-serif);
-  font-size: 9px;
-  letter-spacing: .15em;
+  font-size: 10px;
+  letter-spacing: .16em;
 }
 .portfolioTypeCopy h3 {
-  margin: 9px 0 7px;
-  color: #2c3a31;
+  margin: 10px 0 8px;
+  color: #fff;
   font-family: var(--didot, "GFS Didot", Georgia, serif);
-  font-size: clamp(24px, 2.2vw, 30px);
+  font-size: clamp(29px, 2.45vw, 36px);
   font-weight: 400;
-  line-height: 1.13;
+  line-height: 1.08;
 }
 .portfolioTypeCopy p {
-  max-width: 360px;
+  max-width: 340px;
   margin: 0;
-  color: #70776e;
-  font-size: 15px;
-  line-height: 1.48;
+  color: rgba(250,248,241,.84);
+  font-size: 16px;
+  line-height: 1.45;
 }
+
+
+
 .portfolioHubFooter {
   display: flex;
   align-items: center;
@@ -820,7 +808,7 @@
 .projects {
   display: grid;
   grid-template-columns: minmax(390px, .88fr) minmax(0, 1.12fr);
-  min-height: 570px;
+  min-height: 630px;
   background: var(--forest-deep);
   color: #fff;
 }
@@ -895,8 +883,15 @@
 }
 .projectVisual {
   position: relative;
-  min-height: 570px;
+  min-height: 630px;
   overflow: hidden;
+}
+.projectVisual::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(4,24,18,.36), transparent 48%);
+  content: "";
+  pointer-events: none;
 }
 .projectVisual img {
   position: absolute;
@@ -907,6 +902,7 @@
 }
 .projectVisual > span {
   position: absolute;
+  z-index: 1;
   right: 24px;
   bottom: 23px;
   color: rgba(255,255,255,.9);
@@ -1122,22 +1118,23 @@
   .headerCta { display: none; }
   .mobileMenu { display: block; }
   .headerInner { min-height: 104px; }
-  .heroArchitecturePhoto { left: 34%; opacity: .82; }
+  .heroArchitecturePhoto { left: 37%; opacity: .9; }
   .heroShade {
     background:
       linear-gradient(90deg, #05291f 0%, rgba(5,41,31,.96) 30%, rgba(5,41,31,.74) 58%, rgba(5,41,31,.24) 100%),
       linear-gradient(0deg, rgba(2,24,19,.56), transparent 40%);
   }
-  .serviceGrid { gap: 14px; }
-  .serviceText { padding: 19px 18px 22px; }
-  .serviceText h2 { font-size: 23px; }
+  .serviceRail { width: calc(100% - 76px); }
+  .serviceRailItem { padding-right: 16px; padding-left: 15px; }
+  .serviceRailCopy h2 { font-size: 21px; }
   .about { gap: 36px; }
   .portfolioHubInner { width: calc(100% - 76px); }
   .portfolioHubHeading { gap: 38px; }
-  .aboutVisual { min-height: 470px; }
+  .aboutVisual { min-height: 500px; }
   .whyHeading { grid-template-columns: 1fr .8fr; }
   .reasonCard { min-height: 245px; padding: 19px 16px 21px; }
   .projectCopy { padding-left: 38px; }
+  .projectVisual { min-height: 630px; }
   .regions { gap: 6%; }
 }
 
@@ -1148,12 +1145,12 @@
     min-height: 790px;
   }
   .heroCoastPhoto {
-    background-position: 58% center;
-    opacity: .68;
+    background-position: 56% center;
+    opacity: .9;
   }
   .heroArchitecturePhoto {
     left: 0;
-    opacity: .56;
+    opacity: .52;
     clip-path: none;
     background-position: 60% center;
   }
@@ -1184,31 +1181,30 @@
   .heroSignature { font-size: 8px; }
   .scrollCue { font-size: 9px; }
 
-  .services { padding: 31px 0 72px; }
-  .sectionIntro {
-    width: calc(100% - 40px);
+  .services { padding: 34px 0 42px; }
+  .serviceRailHeading {
+    width: calc(100% - 42px);
     align-items: flex-start;
     flex-direction: column;
     gap: 7px;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
   }
-  .sectionIntro > span { font-size: 15px; }
-  .serviceGrid {
-    width: calc(100% - 40px);
+  .serviceRailHeading > span { font-size: 14px; }
+  .serviceRail {
+    width: calc(100% - 42px);
     grid-template-columns: 1fr;
-    gap: 15px;
   }
-  .serviceCard { display: grid; grid-template-columns: .92fr 1.08fr; }
-  .serviceImage { height: 100%; min-height: 205px; }
-  .serviceText {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 20px 18px;
+  .serviceRailItem {
+    grid-template-columns: 28px minmax(0,1fr) 20px;
+    gap: 10px;
+    padding: 18px 9px;
+    border-right: 0;
+    border-bottom: 1px solid #cbc6b9;
   }
-  .serviceText > p { font-size: 8px; }
-  .serviceText h2 { font-size: 22px; }
-  .serviceText > span { font-size: 14px; }
+  .serviceRailItem:first-child { padding-left: 9px; }
+  .serviceRailItem:last-child { border-bottom: 0; padding-right: 9px; }
+  .serviceRailCopy h2 { font-size: 23px; }
+  .serviceRailCopy > span { font-size: 14px; }
 
   .about {
     padding: 78px 21px 82px;
@@ -1226,7 +1222,7 @@
     gap: 16px;
     margin-bottom: 30px;
   }
-  .whyHeading h2 { font-size: 49px; }
+  .whyHeading h2 { font-size: 58px; }
   .whyHeading .eyebrowLight { font-size: 12px; }
   .whyWatermark { right: -22px; width: 230px; opacity: .055; }
   .whyHeading > p { max-width: 560px; font-size: 16px; }
@@ -1244,11 +1240,10 @@
   .portfolioHubHeading h2 { font-size: 46px; }
   .portfolioHubHeading > p { font-size: 16px; }
   .portfolioTypeGrid { grid-template-columns: 1fr; gap: 14px; }
-  .portfolioTypeCard { display: grid; grid-template-columns: .92fr 1.08fr; }
-  .portfolioTypeImage { height: 100%; min-height: 205px; }
-  .portfolioTypeCopy { display: flex; flex-direction: column; justify-content: center; padding: 18px; }
-  .portfolioTypeCopy h3 { font-size: 23px; }
-  .portfolioTypeCopy p { font-size: 14px; }
+  .portfolioTypeCard { height: 350px; }
+  .portfolioTypeCopy { right: 21px; bottom: 22px; left: 21px; }
+  .portfolioTypeCopy h3 { font-size: 29px; }
+  .portfolioTypeCopy p { font-size: 15px; }
   .portfolioHubFooter { align-items: flex-start; flex-direction: column; gap: 15px; margin-top: 24px; }
   .portfolioHubFooter > div { align-items: flex-start; flex-direction: column; gap: 15px; }
 
@@ -1288,22 +1283,16 @@
   .heroLead { font-size: 18px; }
   .heroSignature { font-size: 7px; letter-spacing: .09em; }
   .scrollCue { font-size: 8px; }
-  .serviceGrid,
-  .sectionIntro { width: calc(100% - 32px); }
-  .serviceCard { grid-template-columns: 1fr; }
-  .serviceImage { height: 210px; min-height: 210px; }
-  .serviceText { padding: 18px 19px 21px; }
   .aboutVisual { min-height: 320px; }
   .about { padding-right: 17px; padding-left: 17px; }
   .why { padding-right: 17px; padding-left: 17px; }
-  .whyHeading h2 { font-size: 43px; }
+  .whyHeading h2 { font-size: 49px; }
   .reasonGrid { grid-template-columns: 1fr; }
   .reasonCard { min-height: 0; }
   .reasonCard p { max-width: 390px; }
   .portfolioHubInner { width: calc(100% - 34px); }
-  .portfolioTypeCard { grid-template-columns: 1fr; }
-  .portfolioTypeImage { height: 190px; min-height: 190px; }
-  .portfolioTypeCopy { padding: 17px 19px 20px; }
+  .portfolioTypeCard { height: 315px; }
+  .portfolioTypeCopy { right: 19px; bottom: 19px; left: 19px; }
   .portfolioHubHeading h2 { font-size: 41px; }
   .whyWatermark { right: -55px; width: 205px; opacity: .045; }
   .projectCopy { padding: 59px 20px; }

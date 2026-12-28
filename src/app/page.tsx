@@ -12,30 +12,24 @@ const regions = [
 const services = [
   {
     number: "01",
-    label: "MÜLK SAHİPLERİNE ÖZEL",
+    label: "MÜLK SAHİPLERİ",
     title: "Mülkünüzü Bize Emanet Edin",
-    description: "Satış veya kiralama süreciniz için mülkünüzü tanıyalım, doğru yol haritasını birlikte oluşturalım.",
+    description: "Satış veya kiralama süreciniz için doğru hazırlık ve pazarlama yaklaşımını birlikte belirleyelim.",
     href: "/mulkumu-satmak-istiyorum",
-    image: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1500&q=92",
-    alt: "Aydınlık ve özenle tasarlanmış profesyonel görüşme alanı",
   },
   {
     number: "02",
-    label: "ALICI ADAYLARINA ÖZEL",
+    label: "ALICI ADAYLARI",
     title: "Aradığınız Mülkü Birlikte Bulalım",
-    description: "İhtiyaçlarınızı ve beklentilerinizi paylaşın; aradığınız gayrimenkul için araştırmaya başlayalım.",
+    description: "İhtiyaçlarınızı ve beklentilerinizi paylaşın; size uygun gayrimenkulü birlikte araştıralım.",
     href: "/mulk-ariyorum",
-    image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1500&q=92",
-    alt: "Geniş pencereli, doğal ışık alan çağdaş konut iç mekânı",
   },
   {
     number: "03",
     label: "ÜCRETSİZ ÖN DEĞERLENDİRME",
-    title: "Gayrimenkulünüzün Değerini Öğrenin",
-    description: "Konum ve mülk özellikleri üzerinden ilk değerlendirme talebinizi bize iletin.",
+    title: "Mülkünüzün Değerini Öğrenin",
+    description: "Konum ve gayrimenkul özelliklerinizi dikkate alan bir ön değerlendirme talebi oluşturun.",
     href: "/ucretsiz-degerleme",
-    image: "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1500&q=92",
-    alt: "Modern ve doğal malzemelerle tasarlanmış yaşam alanı",
   },
 ];
 
@@ -46,7 +40,7 @@ const portfolioTypes = [
     label: "DAİRE VE KONUT",
     description: "Farklı yaşam ihtiyaçlarına uygun konut seçenekleri.",
     href: "/portfoy?category=Konut",
-    image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1500&q=92",
+    image: "https://images.pexels.com/photos/36601409/pexels-photo-36601409.jpeg?auto=compress&cs=tinysrgb&w=2400&q=96",
     alt: "Aydınlık, modern ve ferah konut iç mekânı",
   },
   {
@@ -54,7 +48,7 @@ const portfolioTypes = [
     label: "BAĞIMSIZ YAŞAM",
     description: "Daha özel ve bağımsız yaşam alanlarını inceleyin.",
     href: "/portfoy?category=M%C3%BCstakil",
-    image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1500&q=92",
+    image: "https://images.pexels.com/photos/8082328/pexels-photo-8082328.jpeg?auto=compress&cs=tinysrgb&w=2400&q=96",
     alt: "Çağdaş mimariye sahip müstakil konut",
   },
   {
@@ -62,7 +56,7 @@ const portfolioTypes = [
     label: "YATIRIM VE GELİŞİM",
     description: "Arsa ve arazi seçeneklerini ayrı kategoride keşfedin.",
     href: "/portfoy?category=Arsa",
-    image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1500&q=92",
+    image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=2600&q=96",
     alt: "Doğal peyzaj içinde geniş arazi görünümü",
   },
 ];
@@ -241,24 +235,20 @@ export default function Home() {
       </section>
 
       <section className={styles.services} id="hizmetler" aria-label="YESA Realty hizmetleri">
-        <div className={styles.sectionIntro}>
-          <p className={styles.eyebrowDark}>YESA REALTY HİZMETLERİ</p>
-          <span>Gayrimenkul yolculuğunuz için üç temel hizmet alanı.</span>
+        <div className={styles.serviceRailHeading}>
+          <p className={styles.eyebrowDark}>YESA REALTY İLE ÇALIŞMAK</p>
+          <span>Alıcı ve mülk sahipleri için açık, planlı, kişisel bir danışmanlık.</span>
         </div>
-        <div className={styles.serviceGrid}>
+        <div className={styles.serviceRail}>
           {services.map((service) => (
-            <a className={styles.serviceCard} href={service.href} key={service.number}>
-              <div className={styles.serviceImage}>
-                <img src={service.image} alt={service.alt} loading="lazy" decoding="async" />
-                <span className={styles.serviceImageShade} />
-                <span className={styles.serviceNumber}>{service.number}</span>
-                <span className={styles.serviceArrow}><Arrow /></span>
-              </div>
-              <div className={styles.serviceText}>
+            <a className={styles.serviceRailItem} href={service.href} key={service.number}>
+              <span className={styles.serviceRailNumber}>{service.number}</span>
+              <div className={styles.serviceRailCopy}>
                 <p>{service.label}</p>
                 <h2>{service.title}</h2>
                 <span>{service.description}</span>
               </div>
+              <span className={styles.serviceRailArrow}><Arrow /></span>
             </a>
           ))}
         </div>
@@ -268,7 +258,7 @@ export default function Home() {
         <div className={styles.aboutVisual}>
           <div className={styles.aboutBrandStamp} aria-hidden="true"><img src="/yesa-logo-ivory.png" alt="" /></div>
           <img
-            src="https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1800&q=92"
+            src="https://images.pexels.com/photos/7045703/pexels-photo-7045703.jpeg?auto=compress&cs=tinysrgb&w=2400&q=96"
             alt="Doğal malzemeler ve geniş pencerelerle tasarlanmış modern yaşam alanı"
             loading="lazy"
             decoding="async"
@@ -333,9 +323,9 @@ export default function Home() {
           <p className={styles.eyebrowLight}>YESA REALTY · YENİ YAŞAM PROJELERİ</p>
           <h2>Yeni bir yaşamın<br /><em>ilk adımı.</em></h2>
           <p>
-            Yeni inşa edilen konut projelerini; mimari özellikleri, daire tipleri, konumları
-            ve yaşam olanaklarıyla tanıtmayı amaçlıyoruz. İnşaat firmaları ve müteahhitlerle
-            geliştirilecek pazarlama iş birlikleriyle projeleri doğru alıcılarla buluşturmayı amaçlıyoruz.
+            Müteahhitler ve inşaat firmalarıyla geliştirilecek iş birlikleri kapsamında,
+            yeni konut projelerini mimarisi, daire tipleri, konumu ve teslim bilgileriyle
+            alıcılarla buluşturmayı hedefliyoruz.
           </p>
           <ul>
             <li>Proje ve konum tanıtımı</li>
@@ -346,7 +336,7 @@ export default function Home() {
         </div>
         <div className={styles.projectVisual}>
           <img
-            src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=2200&q=92"
+            src="https://images.pexels.com/photos/34360409/pexels-photo-34360409.jpeg?auto=compress&cs=tinysrgb&w=2600&q=96"
             alt="Çağdaş mimari çizgilere sahip yeni konut ve çevre düzenlemesi"
             loading="lazy"
             decoding="async"
