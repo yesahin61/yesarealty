@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { glossaryTerms, type GlossaryCategory } from "../lib/real-estate-glossary";
@@ -35,7 +37,7 @@ function Arrow() {
 function Brand() {
   return (
     <Link href="/" className={styles.brand} aria-label="YESA Realty ana sayfa">
-      <img src="/yesa-logo-petrol.png" alt="" />
+      <Image src="/yesa-logo-petrol.png" alt="" width={64} height={64} />
       <span>YESA <small>REALTY</small></span>
     </Link>
   );
