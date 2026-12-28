@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { createSiteMetadata } from "@/lib/site-metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -165,7 +166,7 @@ export default async function PropertyDetailPage({
       <div className="property-showcase-shell">
         <header className="property-showcase-header">
           <Link href="/" className="property-showcase-brand" aria-label="YESA Realty ana sayfa">
-            <img src="/yesa-logo-petrol.png" alt="" />
+            <Image src="/yesa-logo-petrol.png" alt="" width={64} height={64} />
             <span>YESA <small>REALTY</small></span>
           </Link>
           <nav className="property-showcase-nav" aria-label="Portföy menüsü">
@@ -292,7 +293,7 @@ export default async function PropertyDetailPage({
 
         <footer className="property-showcase-footer">
           <Link href="/" className="property-showcase-footer-brand">
-            <img src="/yesa-logo-ivory.png" alt="" />
+            <Image src="/yesa-logo-ivory.png" alt="" width={64} height={64} />
             <span>YESA <small>REALTY</small></span>
           </Link>
           <p>Gayrimenkulde zarif bir yaklaşım. Trabzon, Türkiye.</p>
