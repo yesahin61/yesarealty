@@ -1,27 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { Metadata } from "next";
+import { createSiteMetadata } from "@/lib/site-metadata";
 import styles from "./Homepage.module.css";
 
-export const metadata: Metadata = {
+export const metadata = createSiteMetadata({
   title: "Trabzon Gayrimenkul Danışmanlığı | YESA Realty",
   description:
     "Trabzon'da satılık ve kiralık konut, villa, arsa ve ticari gayrimenkul danışmanlığı; mülk sahipleri için satış, kiralama ve ücretsiz ön değerlendirme hizmetlerini keşfedin.",
-  openGraph: {
-    type: "website",
-    locale: "tr_TR",
-    siteName: "YESA Realty",
-    title: "Trabzon Gayrimenkul Danışmanlığı | YESA Realty",
-    description:
-      "Trabzon'da satılık ve kiralık konut, villa, arsa ve ticari gayrimenkul danışmanlığı; mülk sahipleri için satış, kiralama ve ücretsiz ön değerlendirme hizmetlerini keşfedin.",
-  },
-  twitter: {
-    card: "summary",
-    title: "Trabzon Gayrimenkul Danışmanlığı | YESA Realty",
-    description:
-      "Trabzon'da satılık ve kiralık konut, villa, arsa ve ticari gayrimenkul danışmanlığı; mülk sahipleri için satış, kiralama ve ücretsiz ön değerlendirme hizmetlerini keşfedin.",
-  },
-};
+  canonicalPath: "/",
+});
 
 const regions = [
   { name: "Ortahisar", slug: "ortahisar", note: "Şehrin merkezinde yaşam" },
