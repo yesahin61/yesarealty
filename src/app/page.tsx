@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import styles from "./Homepage.module.css";
@@ -130,7 +131,7 @@ function Brand({ tone = "light" }: { tone?: "light" | "dark" }) {
   const logo = tone === "light" ? "/yesa-logo-ivory.png" : "/yesa-logo-petrol.png";
   return (
     <Link className={styles.brand} href="/" aria-label="YESA Realty ana sayfa">
-      <img src={logo} alt="YESA özgün parmak izi logosu" />
+      <Image src={logo} alt="YESA özgün parmak izi logosu" width={82} height={82} />
     </Link>
   );
 }
@@ -333,7 +334,7 @@ export default function Home() {
 
       <section className={styles.about} id="yesa-realty">
         <div className={styles.aboutVisual}>
-          <div className={styles.aboutBrandStamp} aria-hidden="true"><img src="/yesa-logo-ivory.png" alt="" /></div>
+          <div className={styles.aboutBrandStamp} aria-hidden="true"><Image src="/yesa-logo-ivory.png" alt="" width={512} height={512} /></div>
           <img
             src="https://images.pexels.com/photos/7045703/pexels-photo-7045703.jpeg?auto=compress&cs=tinysrgb&w=2400&q=96"
             alt="Doğal malzemeler ve geniş pencerelerle tasarlanmış modern yaşam alanı"
@@ -370,7 +371,7 @@ export default function Home() {
       </section>
 
       <section className={styles.why} id="neden-biz">
-        <div className={styles.whyWatermark} aria-hidden="true"><img src="/yesa-logo-ivory.png" alt="" /></div>
+        <div className={styles.whyWatermark} aria-hidden="true"><Image src="/yesa-logo-ivory.png" alt="" width={512} height={512} /></div>
         <div className={styles.whyHeading}>
           <div>
             <p className={styles.eyebrowLight}>BİZİ FARKLI KILAN YAKLAŞIM</p>
