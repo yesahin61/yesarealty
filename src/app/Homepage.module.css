@@ -1275,11 +1275,6 @@
   .heroLead { font-size: 18px; }
   .heroSignature { font-size: 7px; letter-spacing: .09em; }
   .scrollCue { font-size: 8px; }
-  .serviceGrid,
-  .sectionIntro { width: calc(100% - 32px); }
-  .serviceCard { grid-template-columns: 1fr; }
-  .serviceImage { height: 210px; min-height: 210px; }
-  .serviceText { padding: 18px 19px 21px; }
   .aboutVisual { min-height: 320px; }
   .about { padding-right: 17px; padding-left: 17px; }
   .why { padding-right: 17px; padding-left: 17px; }
