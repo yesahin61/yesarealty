@@ -6,12 +6,12 @@ type ToolId = "mortgage" | "deed" | "yield" | "rent" | "commission";
 type CommissionMode = "sale" | "lease";
 type Values = Record<string, string>;
 
-const tools: { id: ToolId; number: string; title: string; short: string }[] = [
-  { id: "mortgage", number: "01", title: "Konut kredisi", short: "Aylık taksit ve toplam geri ödeme" },
-  { id: "deed", number: "02", title: "Tapu masrafı", short: "Alıcı ve satıcı harç hesabı" },
-  { id: "yield", number: "03", title: "Kira getirisi", short: "Brüt ve net yıllık getiri" },
-  { id: "rent", number: "04", title: "Kira artışı", short: "Yeni kira ve artış tutarı" },
-  { id: "commission", number: "05", title: "Emlak komisyonu", short: "Satış veya kiralama hizmet bedeli" },
+const tools: { id: ToolId; title: string; short: string }[] = [
+  { id: "mortgage", title: "Konut kredisi", short: "Aylık taksit ve toplam geri ödeme" },
+  { id: "deed", title: "Tapu masrafı", short: "Alıcı ve satıcı harç hesabı" },
+  { id: "yield", title: "Kira getirisi", short: "Brüt ve net yıllık getiri" },
+  { id: "rent", title: "Kira artışı", short: "Yeni kira ve artış tutarı" },
+  { id: "commission", title: "Emlak komisyonu", short: "Satış veya kiralama hizmet bedeli" },
 ];
 
 const initialValues: Values = {
@@ -140,7 +140,7 @@ export default function CalculatorCenter() {
             <h1>Gayrimenkul kararlarınızı<br /><em>rakamlarla netleştirin.</em></h1>
             <p className="yc-hero-copy">Alım, satım, kiralama ve yatırım süreçleriniz için hazırlanan hesaplama araçlarını ücretsiz kullanın.</p>
           </div>
-          <div className="yc-hero-aside"><strong>05</strong><span>HESAPLAMA ARACI</span><i>Trabzon · Türkiye</i></div>
+          <div className="yc-hero-aside"><span>HESAPLAMA ARAÇLARI</span><i>Alım · Satım · Kiralama · Yatırım</i></div>
         </div>
       </section>
 
@@ -153,7 +153,7 @@ export default function CalculatorCenter() {
         <nav className="yc-tool-nav" aria-label="Hesaplama araçları">
           {tools.map((tool) => (
             <button key={tool.id} type="button" className={activeTool === tool.id ? "is-active" : ""} onClick={() => setActiveTool(tool.id)} aria-pressed={activeTool === tool.id}>
-              <span className="yc-tool-number">{tool.number}</span>
+              
               <strong>{tool.title}</strong>
               <small>{tool.short}</small>
               <i>↗</i>
@@ -164,7 +164,7 @@ export default function CalculatorCenter() {
         <div className="yc-workspace">
           <section className="yc-form-panel">
             <div className="yc-panel-heading">
-              <p className="yc-eyebrow">{currentTool.number} / HESAPLAMA</p>
+              <p className="yc-eyebrow">HESAPLAMA ARACI</p>
               <h3>{currentTool.title}</h3>
               <p>{currentTool.short}</p>
             </div>

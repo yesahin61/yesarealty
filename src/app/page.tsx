@@ -26,12 +26,12 @@ const featuredCategories = [
 ];
 
 const guideCards = [
-  { title: "Ortahisar", text: "Trabzon'un merkez ilçesini ve yaşam çevrelerini keşfedin.", number: "01", slug: "ortahisar" },
-  { title: "Akçaabat", text: "Sahil hattını, yerel yaşamı ve gayrimenkul seçeneklerini tanıyın.", number: "02", slug: "akcaabat" },
-  { title: "Yomra", text: "Trabzon'un doğu sahilindeki mahalleleri ve yaşam alanlarını inceleyin.", number: "03", slug: "yomra" },
-  { title: "Çarşıbaşı", text: "Batı sahilindeki yerleşimi ve çevresini yakından tanıyın.", number: "04", slug: "carsibasi" },
-  { title: "Vakfıkebir", text: "Büyükliman çevresindeki yaşam ve konum özelliklerini keşfedin.", number: "05", slug: "vakfikebir" },
-  { title: "Beşikdüzü", text: "Trabzon'un batı yakasındaki mahalleleri ve seçenekleri inceleyin.", number: "06", slug: "besikduzu" },
+  { title: "Ortahisar", text: "Trabzon'un merkez ilçesini ve yaşam çevrelerini keşfedin.", slug: "ortahisar" },
+  { title: "Akçaabat", text: "Sahil hattını, yerel yaşamı ve gayrimenkul seçeneklerini tanıyın.", slug: "akcaabat" },
+  { title: "Yomra", text: "Trabzon'un doğu sahilindeki mahalleleri ve yaşam alanlarını inceleyin.", slug: "yomra" },
+  { title: "Çarşıbaşı", text: "Batı sahilindeki yerleşimi ve çevresini yakından tanıyın.", slug: "carsibasi" },
+  { title: "Vakfıkebir", text: "Büyükliman çevresindeki yaşam ve konum özelliklerini keşfedin.", slug: "vakfikebir" },
+  { title: "Beşikdüzü", text: "Trabzon'un batı yakasındaki mahalleleri ve seçenekleri inceleyin.", slug: "besikduzu" },
 ];
 
 function ArrowIcon() {
@@ -64,6 +64,7 @@ export default function Home() {
             <a href="#anasayfa">Ana Sayfa</a>
             <a href="#portfoyler">Portföyler</a>
             <a href="/bolgeler">Bölgeler</a>
+            <a href="/hesaplama-merkezi">Hesaplama aracı</a>
             <a href="#hizmetler">Hizmetler</a>
             <a href="#hakkimizda">Hakkımızda</a>
           </nav>
@@ -76,6 +77,7 @@ export default function Home() {
               <a href="#anasayfa">Ana Sayfa</a>
               <a href="#portfoyler">Portföyler</a>
               <a href="/bolgeler">Bölgeler</a>
+              <a href="/hesaplama-merkezi">Hesaplama aracı</a>
               <a href="#hizmetler">Hizmetler</a>
               <a href="#hakkimizda">Hakkımızda</a>
               <a href="#iletisim">İletişim</a>
@@ -119,7 +121,6 @@ export default function Home() {
 
     <div className="hero-type-footer">
       <span>{"YEREL UZMANLIK \u00b7 G\u00dcVEN \u00b7 DE\u011eER"}</span>
-      <span>01 / TRABZON</span>
     </div>
   </div>
 </section>
@@ -289,14 +290,12 @@ export default function Home() {
           </div>
           <div className="path-grid">
             <a className="path-card path-card-buy" href="/mulk-ariyorum">
-              <span className="path-number">01 / ALICI ADAYLARI</span>
               <div>
                 <h3>Aradığınız<br /><em>mülkü bulalım.</em></h3>
                 <span className="path-link">Mülk arıyorum <ArrowIcon /></span>
               </div>
             </a>
             <a className="path-card path-card-sell" href="/mulkumu-satmak-istiyorum">
-              <span className="path-number">02 / MÜLK SAHİPLERİ</span>
               <div>
                 <h3>Mülkünüz için<br /><em>doğru alıcıyı bulalım.</em></h3>
                 <span className="path-link">Mülkümü satmak istiyorum <ArrowIcon /></span>
@@ -317,7 +316,7 @@ export default function Home() {
           <div className="discover-list">
             {guideCards.map((card) => (
               <a className="discover-item region-home-link" href={`/bolgeler/${card.slug}`} key={card.number}>
-                <span className="discover-number">{card.number}</span>
+                
                 <div>
                   <h3>{card.title}</h3>
                   <p>{card.text}</p>
