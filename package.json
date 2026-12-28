@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint --config eslint.config.mjs src next.config.ts"
   },
   "dependencies": {
     "leaflet": "^1.9.4",
