@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Gayrimenkul Portföyü | YESA Realty",
+  title: "Trabzon Gayrimenkul Portföyü | YESA Realty",
   description:
-    "YESA Realty gayrimenkul portföyünü konut, müstakil yaşam ve arsa seçenekleriyle keşfedin. Trabzon satılık ve kiralık portföy sunumları.",
+    "Trabzon'da konut, müstakil yaşam ve arsa alanlarındaki portföy sunum yaklaşımımızı keşfedin. Satış veya kiralama danışmanlığı için YESA Realty'ye ulaşın.",
 };
 
 export default function PortfolioLayout({
