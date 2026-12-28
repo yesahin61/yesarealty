@@ -157,6 +157,7 @@ export default function Home() {
               <a href="#neden-biz">Neden Biz?</a>
               <a href="#yesa-realty">YESA Realty</a>
               <a href="/bolgeler">Bölge Rehberi</a>
+              <a href="/mahalle-rehberi">Mahalle Rehberi</a>
               <a href="/emlak-sozlugu">Emlak Sözlüğü</a>
             </nav>
             <a className={styles.headerCta} href="/mulkumu-satmak-istiyorum">
@@ -170,6 +171,7 @@ export default function Home() {
                 <a href="#neden-biz">Neden YESA Realty?</a>
                 <a href="#yesa-realty">Hakkımızda</a>
                 <a href="/bolgeler">Bölge Rehberi</a>
+                <a href="/mahalle-rehberi">Mahalle Rehberi</a>
                 <a href="/emlak-sozlugu">Türkiye Emlak Sözlüğü</a>
                 <a href="/mulkumu-satmak-istiyorum">Mülkünüzü Bize Emanet Edin</a>
               </nav>
@@ -396,6 +398,7 @@ export default function Home() {
             <a href="#neden-biz">Neden YESA Realty?</a>
             <a href="#yesa-realty">Hakkımızda</a>
             <a href="/bolgeler">Bölge Rehberi</a>
+            <a href="/mahalle-rehberi">Mahalle Rehberi</a>
             <a href="/emlak-sozlugu">Türkiye Emlak Sözlüğü</a>
           </nav>
         </div>
