@@ -84,7 +84,7 @@
 .projectContent h2{margin:17px 0 14px;color:#f8f3e8;font-family:var(--serif,"Playfair Display",Georgia,serif);font-size:clamp(44px,4.8vw,64px);font-weight:400;line-height:1.02;letter-spacing:-.045em}
 .projectContent h2 em{color:#ddc99f;font-family:var(--display,"Cormorant Garamond",Georgia,serif)}
 .projectContent>p:not(.eyebrowLight){max-width:415px;margin:0 0 22px;color:#f7f4ebd1;font-family:var(--display,"Cormorant Garamond",Georgia,serif);font-size:18px;line-height:1.48}
-.projectButton{min-height:43px;display:inline-flex;align-items:center;gap:13px;padding:0 17px;border:1px solid #e5d8bd d6;border-radius:24px;color:#f7f1e4!important;font-family:var(--sans,Arial,sans-serif);font-size:9px;letter-spacing:.035em;transition:color .2s,background .2s}
+.projectButton{min-height:43px;display:inline-flex;align-items:center;gap:13px;padding:0 17px;border:1px solid rgba(229,216,188,.84);border-radius:24px;color:#f7f1e4!important;font-family:var(--sans,Arial,sans-serif);font-size:9px;letter-spacing:.035em;transition:color .2s,background .2s}
 .projectButton .arrow{width:16px;height:16px}.projectButton:hover{background:var(--ivory);color:var(--forest)!important}
 .projectImage{min-height:385px;background:linear-gradient(90deg,rgba(6,43,36,.14),transparent 20%),url("/images/homepage/projects-banner.webp") center/cover no-repeat}
 
