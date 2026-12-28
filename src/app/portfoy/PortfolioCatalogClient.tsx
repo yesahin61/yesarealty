@@ -197,7 +197,7 @@ export default function PortfolioCatalogClient({
             {filteredListings.map((listing, index) => (
               <article className={index === 0 ? "portfolio-catalogue-card is-featured" : "portfolio-catalogue-card"} key={listing.slug}>
                 <Link href={"/portfoy/" + listing.slug} className="portfolio-catalogue-image" aria-label={listing.title + " detay tasarım örneğini incele"}>
-                  <img src={listing.image} alt={listing.title} loading="lazy" decoding="async" />
+                  <Image src={listing.image} alt={listing.title} fill sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 40vw" loading="lazy" />
                   <span className="portfolio-catalogue-demo">TASARIM ÖRNEĞİ</span>
                   <span className="portfolio-catalogue-image-arrow"><Arrow /></span>
                   <span className="portfolio-catalogue-image-title">{listing.title}</span>
