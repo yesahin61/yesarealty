@@ -86,44 +86,39 @@ export default function Home() {
         </div>
       </header>
 
-      <section className="hero hero-type-only" id="anasayfa">
-  <div className="hero-type-layout page-shell">
-    <div className="hero-type-copy">
-      <p className="eyebrow eyebrow-light">{"TRABZON \u00b7 GAYR\u0130MENKUL DANI\u015eMANLI\u011eI"}</p>
-      <h1>Gayrimenkulde<br /><em>{"do\u011fru karar."}</em></h1>
-      <p className="hero-description">
-        {"Trabzon\u2019da m\u00fcl\u00fcn\u00fcz\u00fc do\u011fru de\u011ferle sunmak ve arad\u0131\u011f\u0131n\u0131z m\u00fclk\u00fc g\u00fcvenle bulmak i\u00e7in yan\u0131n\u0131zday\u0131z."}
-      </p>
-      <div className="hero-actions">
-        <a className="button button-light" href="/ucretsiz-degerleme">
-          {"M\u00fclk\u00fcn\u00fcz\u00fc de\u011ferlendirelim"} <ArrowIcon />
-        </a>
-        <a className="text-link text-link-light" href="#portfoyler">
-          {"Portf\u00f6yleri inceleyin"} <span>{"\u2197"}</span>
-        </a>
-      </div>
-    </div>
-
-    <div className="hero-type-signature hero-type-brand-panel" aria-label="YESA Realty marka imzası">
-      <span className="hero-type-overline">TRABZON · TÜRKİYE</span>
-      <div className="hero-type-logo-frame">
-        <img
-          src="/yesa-realty-logo.webp"
-          alt="YESA Realty özgün parmak izi monogramı"
-          className="hero-type-logo"
-          width="320"
-          height="320"
-        />
-      </div>
-      <span className="hero-type-divider" aria-hidden="true" />
-      <p>Yerel uzmanlık · Güven · Değer</p>
-    </div>
-
-    <div className="hero-type-footer">
-      <span>{"YEREL UZMANLIK \u00b7 G\u00dcVEN \u00b7 DE\u011eER"}</span>
-    </div>
-  </div>
-</section>
+      <section className="hero hero-cinematic" id="anasayfa">
+        <div className="hero-image" aria-hidden="true" />
+        <div className="hero-shade" aria-hidden="true" />
+        <div className="hero-cinematic-inner page-shell">
+          <div className="hero-cinematic-copy">
+            <p className="eyebrow eyebrow-light">TRABZON · GAYRİMENKUL DANIŞMANLIĞI</p>
+            <h1>Gayrimenkulde<br /><em>doğru karar.</em></h1>
+            <p className="hero-description">
+              Trabzon’da mülkünüzü doğru değerle sunmak ve aradığınız mülkü güvenle bulmak için yanınızdayız.
+            </p>
+            <div className="hero-actions">
+              <a className="button button-light" href="/ucretsiz-degerleme">
+                Mülkünüzü değerlendirelim <ArrowIcon />
+              </a>
+              <a className="text-link text-link-light" href="#portfoyler">
+                Portföyleri inceleyin <span>↗</span>
+              </a>
+            </div>
+          </div>
+          <aside className="hero-cinematic-signature" aria-label="YESA Realty marka imzası">
+            <span className="hero-cinematic-location">TRABZON <i /> TÜRKİYE</span>
+            <div className="hero-cinematic-monogram">
+              <img src="/yesa-realty-logo.webp" alt="YESA Realty özgün parmak izi monogramı" width="320" height="320" />
+            </div>
+            <span className="hero-cinematic-rule" />
+            <p>Yerel uzmanlık<br />Güvenle sunulan değer.</p>
+          </aside>
+          <div className="hero-cinematic-footer">
+            <span>YAŞAMINIZA VE YATIRIMINIZA DEĞER KATAN GAYRİMENKULLER</span>
+            <a href="#portfoyler">Portföy seçkisini keşfedin <b>↓</b></a>
+          </div>
+        </div>
+      </section>
 
       <section className="owner-intent-bar" aria-labelledby="owner-intent-title">
         <div className="page-shell owner-intent-inner">
