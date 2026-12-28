@@ -681,13 +681,13 @@
 }
 .portfolioTypeGrid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 19px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
 }
 .portfolioTypeCard {
   position: relative;
   min-width: 0;
-  height: clamp(390px, 38vw, 485px);
+  height: clamp(360px, 32vw, 430px);
   display: block;
   overflow: hidden;
   background: #263b30;
@@ -1095,6 +1095,12 @@
   font-size: 10px;
 }
 
+/* Keep four category cards spacious on smaller desktop screens. */
+@media (min-width: 1121px) and (max-width: 1280px) {
+  .portfolioTypeGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .portfolioTypeCard { height: clamp(390px, 34vw, 430px); }
+}
+
 /* Tablet */
 @media (max-width: 1120px) {
   .headerInner { width: calc(100% - 60px); gap: 17px; }
@@ -1130,6 +1136,8 @@
   .about { gap: 36px; }
   .portfolioHubInner { width: calc(100% - 76px); }
   .portfolioHubHeading { gap: 38px; }
+  .portfolioTypeGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .portfolioTypeCard { height: clamp(360px, 42vw, 430px); }
   .aboutVisual { min-height: 500px; }
   .whyHeading { grid-template-columns: 1fr .8fr; }
   .reasonCard { min-height: 245px; padding: 19px 16px 21px; }
