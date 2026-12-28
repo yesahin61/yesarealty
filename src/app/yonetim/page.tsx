@@ -219,6 +219,7 @@ export default function YonetimPage() {
   const backupFileInputRef = useRef<HTMLInputElement | null>(null);
   const photoSelectionInProgressRef = useRef(false);
   const photoSelectionSessionRef = useRef(0);
+  const saveInProgressRef = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -487,6 +488,10 @@ export default function YonetimPage() {
 
   async function savePreviewProperty(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (saveInProgressRef.current) {
+      setNotice("Portföy kayıt işlemi devam ediyor. Lütfen tamamlanmasını bekleyin.");
+      return;
+    }
     if (photoSelectionInProgressRef.current) {
       setNotice("Fotoğraflar hâlâ hazırlanıyor. Tamamlandığında portföyü kaydedebilirsiniz.");
       return;
@@ -541,11 +546,13 @@ export default function YonetimPage() {
       coverIndex: Math.min(coverIndex, Math.max(photos.length - 1, 0)),
     };
 
+    saveInProgressRef.current = true;
     try {
       await savePreviewPropertyToStorage(nextProperty);
     } catch (error) {
       console.error("YESA Realty portfolio save error:", error);
       setNotice("Portföy bu tarayıcıya kaydedilemedi. Depolama alanını kontrol edin ve yeniden deneyin.");
+      saveInProgressRef.current = false;
       return;
     }
 
@@ -561,6 +568,7 @@ export default function YonetimPage() {
     resetDraft();
     setSection("properties");
     setNotice(message);
+    saveInProgressRef.current = false;
   }
 
   async function openPropertyPreview(property: PreviewProperty) {
@@ -614,6 +622,11 @@ export default function YonetimPage() {
       setNotice("Tasarım örneği kayıtları bu ekrandan kaldırılamaz.");
       return;
     }
+
+    const confirmed = window.confirm(
+      `“${property.title}” portföyü bu tarayıcının yerel kayıtlarından kaldırılacak. Devam etmek istiyor musunuz?`,
+    );
+    if (!confirmed) return;
 
     try {
       await deletePreviewPropertyFromStorage(id);
