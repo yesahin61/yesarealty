@@ -239,7 +239,7 @@ export default function Home() {
 
           <div className={styles.portfolioTypeGrid}>
             {portfolioTypes.map((item) => (
-              <a className={styles.portfolioTypeCard} href={item.href} key={item.title}>
+              <Link className={styles.portfolioTypeCard} href={item.href} key={item.title}>
                 <div className={styles.portfolioTypeImage}>
                   <img src={item.image} alt={item.alt} loading="lazy" decoding="async" />
                   <span className={styles.portfolioTypeShade} />
@@ -250,7 +250,7 @@ export default function Home() {
                   <h3>{item.title}</h3>
                   <p>{item.description}</p>
                 </div>
-              </a>
+              </Link>
             ))}
           </div>
 
