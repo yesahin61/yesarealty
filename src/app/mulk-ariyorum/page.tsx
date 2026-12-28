@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import PropertySearchForm from "../../components/PropertySearchForm";
 
 export const metadata: Metadata = {
@@ -7,5 +8,9 @@ export const metadata: Metadata = {
 };
 
 export default function PropertySearchPage() {
-  return <PropertySearchForm />;
+  return (
+    <Suspense fallback={<main aria-busy="true"><p>Arama formu hazırlanıyor…</p></main>}>
+      <PropertySearchForm />
+    </Suspense>
+  );
 }
