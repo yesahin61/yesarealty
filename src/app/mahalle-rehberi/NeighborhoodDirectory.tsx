@@ -38,6 +38,7 @@ export default function NeighborhoodDirectory({ districts }: NeighborhoodDirecto
         <nav aria-label="Mahalle rehberi menüsü">
           <a href="/bolgeler">Bölge Rehberi</a>
           <a href="/portfoy">Portföyümüz</a>
+          <a href="/site-yasam-rehberi">Site & Yaşam Rehberi</a>
           <a href="/emlak-sozlugu">Emlak Sözlüğü</a>
           <a href="/mulkumu-satmak-istiyorum">Mülkünüzü Bize Emanet Edin</a>
         </nav>
