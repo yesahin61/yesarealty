@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import styles from "./ValuationRequestForm.module.css";
-import { TURKISH_MOBILE_PHONE_PATTERN, TURKISH_MOBILE_PHONE_TITLE } from "@/lib/form-validation";
+import { NON_WHITESPACE_PATTERN, NON_WHITESPACE_TITLE, TURKISH_MOBILE_PHONE_PATTERN, TURKISH_MOBILE_PHONE_TITLE } from "@/lib/form-validation";
 
 const districts = [
   "Ortahisar",
@@ -153,7 +153,7 @@ export default function ValuationRequestForm({ initialDistrict }: { initialDistr
                 </div>
                 <div className={styles.field}>
                   <label htmlFor="valuation-neighborhood">Mahalle *</label>
-                  <input id="valuation-neighborhood" name="neighborhood" required placeholder="Mahalle adı" />
+                  <input id="valuation-neighborhood" name="neighborhood" maxLength={120} pattern={NON_WHITESPACE_PATTERN} title={NON_WHITESPACE_TITLE} required placeholder="Mahalle adı" />
                 </div>
                 <div className={styles.field}>
                   <label htmlFor="valuation-area">Brüt / yaklaşık alan (m²) *</label>
@@ -175,7 +175,7 @@ export default function ValuationRequestForm({ initialDistrict }: { initialDistr
                 </div>
                 <div className={styles.field}>
                   <label htmlFor="valuation-floor">Bulunduğu kat</label>
-                  <input id="valuation-floor" name="floor" placeholder="Örn. 3. kat / Müstakil" />
+                  <input id="valuation-floor" name="floor" maxLength={80} placeholder="Örn. 3. kat / Müstakil" />
                 </div>
                 <div className={styles.field}>
                   <label htmlFor="valuation-condition">Genel durumu</label>
@@ -192,14 +192,14 @@ export default function ValuationRequestForm({ initialDistrict }: { initialDistr
               <div className={styles.sectionLabel}>EK DETAYLAR</div>
               <div className={styles.field}>
                 <label htmlFor="valuation-notes">Mülkünüzün özellikleri</label>
-                <textarea id="valuation-notes" name="notes" rows={4} placeholder="Manzara, cephe, otopark, asansör, site özellikleri, imar bilgisi veya eklemek istediğiniz diğer ayrıntılar..." />
+                <textarea id="valuation-notes" name="notes" rows={4} maxLength={1500} placeholder="Manzara, cephe, otopark, asansör, site özellikleri, imar bilgisi veya eklemek istediğiniz diğer ayrıntılar..." />
               </div>
 
               <div className={styles.sectionLabel}>İLETİŞİM BİLGİLERİNİZ</div>
               <div className={styles.fieldGrid}>
                 <div className={styles.field}>
                   <label htmlFor="valuation-name">Adınız soyadınız *</label>
-                  <input id="valuation-name" name="name" autoComplete="name" required placeholder="Adınız soyadınız" />
+                  <input id="valuation-name" name="name" autoComplete="name" maxLength={100} pattern={NON_WHITESPACE_PATTERN} title={NON_WHITESPACE_TITLE} required placeholder="Adınız soyadınız" />
                 </div>
                 <div className={styles.field}>
                   <label htmlFor="valuation-phone">Telefon numaranız *</label>
