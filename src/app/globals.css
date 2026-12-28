@@ -3439,3 +3439,176 @@ h2,
 .service-card-link:hover{background:#f5f3ec;transform:translateY(-3px)}
 @media(max-width:1050px){.main-nav{gap:16px}.main-nav a{font-size:13px}.hero-type-layout{column-gap:42px}}
 @media(max-width:700px){.hero-type-layout{width:calc(100% - 42px);min-height:0;padding-top:58px;padding-bottom:30px;row-gap:32px}.hero-type-copy h1{font-size:clamp(53px,12vw,72px)}.hero-type-brand-panel{min-height:0}.intro-image{min-height:260px;box-shadow:10px 10px 0 #eeece5}.listing-card-featured .listing-image-link,.listing-image-link{aspect-ratio:1.3/1}}
+
+
+/* YESA REALTY — CINEMATIC ARCHITECTURAL HOMEPAGE HERO */
+.hero-cinematic {
+  isolation: isolate;
+  min-height: min(820px, calc(100svh - 91px));
+  height: min(820px, calc(100svh - 91px));
+  background: #102b24;
+}
+.hero-cinematic .hero-image {
+  background-image: url('https://images.unsplash.com/photo-1658795619256-b80cc474e22a?auto=format&fit=crop&w=2400&q=90');
+  background-position: center 52%;
+  filter: saturate(.72) contrast(1.08);
+  transform: scale(1.015);
+}
+.hero-cinematic .hero-shade {
+  background:
+    linear-gradient(90deg, rgba(8,24,19,.88) 0%, rgba(12,31,25,.72) 39%, rgba(12,31,25,.22) 75%, rgba(12,31,25,.34) 100%),
+    linear-gradient(0deg, rgba(8,22,18,.62) 0%, transparent 32%, rgba(8,22,18,.08) 100%);
+}
+.hero-cinematic-inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 330px;
+  align-items: center;
+  column-gap: clamp(45px,8vw,120px);
+  height: 100%;
+  min-height: inherit;
+  padding-top: 70px;
+  padding-bottom: 105px;
+}
+.hero-cinematic-copy { max-width: 720px; padding-bottom: 22px; }
+.hero-cinematic-copy > .eyebrow {
+  color: #d5c5a1;
+  font-size: 11px;
+  letter-spacing: .24em;
+}
+.hero-cinematic-copy h1 {
+  margin: 29px 0 25px;
+  color: #f8f6ef;
+  font-family: var(--didot), Georgia, serif;
+  font-size: clamp(72px,8.2vw,116px);
+  line-height: .96;
+  letter-spacing: -.055em;
+}
+.hero-cinematic-copy h1 em { color: #d9c8a5; font-family: var(--display); }
+.hero-cinematic-copy .hero-description {
+  max-width: 490px;
+  margin-bottom: 38px;
+  color: rgba(249,247,239,.83);
+  font-size: 20px;
+  line-height: 1.75;
+}
+.hero-cinematic-copy .hero-actions { gap: 30px; }
+.hero-cinematic-copy .button-light {
+  min-height: 59px;
+  padding: 0 25px;
+  background: #eee9dc;
+  color: #18382d;
+  font-size: 11px;
+  letter-spacing: .045em;
+}
+.hero-cinematic-copy .button-light:hover { background: #fffdf6; }
+.hero-cinematic-signature {
+  position: relative;
+  display: flex;
+  min-height: 440px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 42px 34px 35px;
+  border: 1px solid rgba(226,214,184,.48);
+  background: linear-gradient(145deg,rgba(245,241,228,.12),rgba(12,34,27,.3));
+  box-shadow: 0 28px 85px rgba(0,0,0,.2);
+  backdrop-filter: blur(5px);
+}
+.hero-cinematic-signature::before {
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgba(226,214,184,.17);
+  content: "";
+  pointer-events: none;
+}
+.hero-cinematic-location {
+  color: #e1d6bd;
+  font-family: var(--sans);
+  font-size: 9px;
+  letter-spacing: .25em;
+}
+.hero-cinematic-location i {
+  display: inline-block;
+  width: 22px;
+  height: 1px;
+  margin: 0 9px 3px;
+  background: #b8a27d;
+}
+.hero-cinematic-monogram {
+  display: grid;
+  width: min(100%,238px);
+  aspect-ratio: 1;
+  place-items: center;
+  margin: 30px 0 25px;
+  overflow: hidden;
+  border: 1px solid rgba(225,213,184,.28);
+  background: rgba(7,25,20,.28);
+}
+.hero-cinematic-monogram img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.hero-cinematic-rule { width: 48px; height: 1px; background: #c7b48b; }
+.hero-cinematic-signature p {
+  margin: 17px 0 0;
+  color: rgba(245,241,230,.8);
+  font-family: var(--display);
+  font-size: 19px;
+  line-height: 1.45;
+  text-align: center;
+}
+.hero-cinematic-footer {
+  position: absolute;
+  right: 0;
+  bottom: 34px;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(240,235,220,.24);
+  color: rgba(244,240,229,.7);
+  font-family: var(--sans);
+  font-size: 9px;
+  letter-spacing: .17em;
+}
+.hero-cinematic-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
+  color: #e8ddc4;
+  font-size: 10px;
+  letter-spacing: .04em;
+}
+.hero-cinematic-footer b { font-size: 17px; font-weight: 400; }
+@media (max-width: 980px) {
+  .hero-cinematic-inner { grid-template-columns: minmax(0,1fr) 270px; column-gap: 35px; }
+  .hero-cinematic-signature { min-height: 385px; padding: 32px 22px; }
+  .hero-cinematic-monogram { width: 195px; }
+  .hero-cinematic-copy h1 { font-size: clamp(62px,8vw,90px); }
+}
+@media (max-width: 700px) {
+  .hero-cinematic { height: auto; min-height: 0; }
+  .hero-cinematic .hero-image { background-position: 61% center; }
+  .hero-cinematic .hero-shade {
+    background: linear-gradient(90deg,rgba(8,24,19,.88),rgba(8,24,19,.58)),linear-gradient(0deg,rgba(8,22,18,.7),transparent 50%);
+  }
+  .hero-cinematic-inner {
+    width: calc(100% - 42px);
+    min-height: 0;
+    grid-template-columns: 1fr;
+    gap: 38px;
+    padding-top: 76px;
+    padding-bottom: 110px;
+  }
+  .hero-cinematic-copy { padding: 0; }
+  .hero-cinematic-copy > .eyebrow { font-size: 9px; letter-spacing: .17em; }
+  .hero-cinematic-copy h1 { margin: 23px 0 19px; font-size: clamp(58px,13vw,82px); }
+  .hero-cinematic-copy .hero-description { max-width: 390px; margin-bottom: 28px; font-size: 17px; line-height: 1.65; }
+  .hero-cinematic-copy .hero-actions { align-items: flex-start; flex-direction: column; gap: 20px; }
+  .hero-cinematic-copy .button-light { width: auto; min-height: 54px; }
+  .hero-cinematic-signature { min-height: 0; width: min(100%,310px); justify-self: end; padding: 25px 22px 22px; }
+  .hero-cinematic-monogram { width: 142px; margin: 18px 0 15px; }
+  .hero-cinematic-signature p { margin-top: 12px; font-size: 16px; }
+  .hero-cinematic-footer { bottom: 28px; align-items: flex-start; flex-direction: column; gap: 10px; font-size: 7px; letter-spacing: .12em; }
+}
