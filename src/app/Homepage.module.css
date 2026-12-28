@@ -886,6 +886,13 @@
   min-height: 630px;
   overflow: hidden;
 }
+.projectVisual::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(4,24,18,.36), transparent 48%);
+  content: "";
+  pointer-events: none;
+}
 .projectVisual img {
   position: absolute;
   inset: 0;
@@ -895,6 +902,7 @@
 }
 .projectVisual > span {
   position: absolute;
+  z-index: 1;
   right: 24px;
   bottom: 23px;
   color: rgba(255,255,255,.9);
