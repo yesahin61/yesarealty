@@ -78,6 +78,7 @@ export default function NewLivingProjectsPage() {
           <Link href="/">Ana Sayfa</Link>
           <Link href="/portfoy">Portföyümüz</Link>
           <Link href="/bolgeler">Bölge Rehberi</Link>
+          <Link href="/emlak-sozlugu">Emlak Sözlüğü</Link>
         </nav>
         <Link className="yl-header-cta" href="/#iletisim">
           Proje iş birliği <Arrow />
