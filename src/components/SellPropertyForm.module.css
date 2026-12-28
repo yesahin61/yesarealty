@@ -153,3 +153,181 @@
   .fieldGrid { grid-template-columns: 1fr; gap: 17px; }
   .footer { align-items: flex-start; flex-direction: column; padding: 23px 22px; }
 }
+
+
+/* Form experience refinement */
+.formCard {
+  padding: clamp(30px, 4.2vw, 50px);
+  border-color: #e6e1d6;
+  box-shadow: 0 22px 70px rgba(36, 50, 42, .055);
+}
+
+.formHeader {
+  margin-bottom: 34px;
+  padding-bottom: 28px;
+}
+
+.formHeader h2 {
+  font-size: 31px;
+  letter-spacing: -.025em;
+}
+
+.form {
+  gap: 25px;
+}
+
+.formSectionHeading {
+  gap: 16px;
+  padding-bottom: 16px;
+}
+
+.formSectionHeading > span {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid #e4dece;
+  border-radius: 50%;
+  background: #faf8f2;
+}
+
+.formSectionHeading strong {
+  font-size: 19px;
+}
+
+.formSectionHeading small {
+  font-size: 14px;
+}
+
+.fieldGrid {
+  column-gap: 19px;
+  row-gap: 21px;
+}
+
+.field {
+  gap: 9px;
+}
+
+.field label {
+  color: #48594e;
+  font-size: 11px;
+  letter-spacing: .035em;
+}
+
+.field input,
+.field select,
+.field textarea {
+  min-height: 52px;
+  padding: 13px 15px;
+  border-color: #e1ddd3;
+  background: #fffefa;
+  font-size: 18px;
+}
+
+.field textarea {
+  min-height: 124px;
+  line-height: 1.5;
+}
+
+.field input:hover,
+.field select:hover,
+.field textarea:hover {
+  border-color: #b9b5a8;
+}
+
+.formNotice {
+  padding: 13px 15px;
+  border-left: 2px solid #b7a77f;
+  background: #f7f5ef;
+  color: #727b71;
+  font-size: 14px;
+}
+
+.submitButton {
+  min-height: 58px;
+  padding: 0 23px;
+  letter-spacing: .12em;
+}
+
+.submitButton:focus-visible,
+.resetButton:focus-visible,
+.heroCta:focus-visible,
+.secondaryLink:focus-visible,
+.header a:focus-visible,
+.footer a:focus-visible {
+  outline: 2px solid #a18b62;
+  outline-offset: 4px;
+}
+
+.successPanel {
+  padding: 34px;
+}
+
+@media (max-width: 900px) {
+  .formCard {
+    padding: 28px 24px;
+  }
+}
+
+@media (max-width: 680px) {
+  .content {
+    gap: 30px;
+    padding-top: 58px;
+  }
+
+  .formCard {
+    padding: 25px 19px;
+  }
+
+  .formHeader {
+    gap: 15px;
+    margin-bottom: 27px;
+    padding-bottom: 22px;
+  }
+
+  .formHeader h2 {
+    font-size: 28px;
+  }
+
+  .form {
+    gap: 22px;
+  }
+
+  .formSectionHeading {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .formSectionHeading > span {
+    width: 30px;
+    height: 30px;
+    font-size: 13px;
+  }
+
+  .formSectionHeading small {
+    font-size: 13px;
+  }
+
+  .fieldGrid {
+    row-gap: 18px;
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    min-height: 50px;
+    font-size: 17px;
+  }
+
+  .field textarea {
+    min-height: 116px;
+  }
+
+  .submitButton {
+    min-height: 56px;
+  }
+
+  .successPanel {
+    padding: 25px 20px;
+  }
+}
