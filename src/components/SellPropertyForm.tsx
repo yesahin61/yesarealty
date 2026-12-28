@@ -26,7 +26,8 @@ const propertyTypes = [
   "Diğer",
 ];
 
-export default function SellPropertyForm() {
+export default function SellPropertyForm({ initialDistrict }: { initialDistrict?: string }) {
+  const selectedDistrict = districts.find((district) => district === initialDistrict) ?? "";
   const [previewed, setPreviewed] = useState(false);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -126,6 +127,12 @@ export default function SellPropertyForm() {
             <span className={styles.previewTag}>FORM ÖNİZLEMESİ</span>
           </div>
 
+          {selectedDistrict && (
+            <p className={styles.formNotice}>
+              Bölge rehberinden geldiğiniz için {selectedDistrict} ilçesi seçildi. Dilerseniz değiştirebilirsiniz.
+            </p>
+          )}
+
           {previewed ? (
             <div className={styles.successPanel} role="status">
               <span className={styles.successIcon}>✓</span>
@@ -158,7 +165,7 @@ export default function SellPropertyForm() {
                 </div>
                 <div className={styles.field}>
                   <label htmlFor="district">İlçe *</label>
-                  <select id="district" name="district" required defaultValue="">
+                  <select id="district" name="district" required defaultValue={selectedDistrict}>
                     <option value="" disabled>İlçe seçiniz</option>
                     {districts.map((district) => <option key={district}>{district}</option>)}
                   </select>
