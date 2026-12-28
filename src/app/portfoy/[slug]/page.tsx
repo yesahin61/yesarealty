@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { createSiteMetadata } from "@/lib/site-metadata";
 import Link from "next/link";
+import PortfolioShowcaseGallery from "../PortfolioShowcaseGallery";
 import { notFound } from "next/navigation";
 
 type PropertySpec = {
@@ -229,29 +230,7 @@ export default async function PropertyDetailPage({
             <span className="property-showcase-demo"><i /> TASARIM ÖRNEĞİ</span>
           </section>
 
-          <section className="property-showcase-gallery" aria-label="Gayrimenkul fotoğraf galerisi">
-            <div
-              className="property-showcase-gallery-main"
-              role="img"
-              aria-label={property.gallery[0].alt}
-              style={{ backgroundImage: `url("${property.gallery[0].url}")` }}
-            >
-              <span className="property-showcase-photo-count">01 <i>/</i> 03</span>
-            </div>
-            <div className="property-showcase-gallery-side">
-              {property.gallery.slice(1).map((photo, index) => (
-                <div
-                  className="property-showcase-gallery-tile"
-                  key={photo.url}
-                  role="img"
-                  aria-label={photo.alt}
-                  style={{ backgroundImage: `url("${photo.url}")` }}
-                >
-                  <span>0{index + 2}</span>
-                </div>
-              ))}
-            </div>
-          </section>
+          <PortfolioShowcaseGallery photos={property.gallery} title={property.title} />
           <p className="property-showcase-gallery-caption">GÖRSEL SUNUMU <span>·</span> BU SAYFA BİR TASARIM ÖRNEĞİDİR</p>
 
           <div className="property-showcase-layout">
