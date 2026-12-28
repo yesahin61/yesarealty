@@ -33,13 +33,15 @@ export default async function DistrictDetailPage({
   const district = districts.find((item) => item.slug === slug);
   if (!district) notFound();
 
+  const districtQuery = `?district=${encodeURIComponent(district.name)}`;
+
   return (
     <main className="region-page">
       <header className="region-header">
         <Link className="region-brand" href="/">YESA <span>REALTY</span></Link>
         <nav aria-label="Bölge rehberi menüsü">
           <Link href="/bolgeler">Tüm bölgeler</Link>
-          <Link href="/mulk-ariyorum">Mülk arıyorum</Link>
+          <Link href={`/mulk-ariyorum${districtQuery}`}>Mülk arıyorum</Link>
           <Link href="/">Ana sayfa</Link>
         </nav>
       </header>
@@ -106,9 +108,9 @@ export default async function DistrictDetailPage({
           <p className="region-eyebrow">YESA REALTY İLE</p>
           <h2>Bu bölgede doğru adresi <em>birlikte bulalım.</em></h2>
           <p>Aradığınız gayrimenkulün özelliklerini ve tercihlerinizi bize iletin. Size uygun portföyleri birlikte değerlendirelim.</p>
-          <Link className="region-primary-link" href="/mulk-ariyorum">Mülk arıyorum <span>↗</span></Link>
-          <Link className="region-secondary-link" href="/mulkumu-satmak-istiyorum">Mülkümü satmak istiyorum</Link>
-          <Link className="region-secondary-link" href="/ucretsiz-degerleme">Ücretsiz değerlendirme</Link>
+          <Link className="region-primary-link" href={`/mulk-ariyorum${districtQuery}`}>Mülk arıyorum <span>↗</span></Link>
+          <Link className="region-secondary-link" href={`/mulkumu-satmak-istiyorum${districtQuery}`}>Mülkümü satmak istiyorum</Link>
+          <Link className="region-secondary-link" href={`/ucretsiz-degerleme${districtQuery}`}>Ücretsiz değerlendirme</Link>
         </aside>
       </section>
 
