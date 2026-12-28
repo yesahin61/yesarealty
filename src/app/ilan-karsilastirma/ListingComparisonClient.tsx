@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 type ComparisonProperty = {
   id: number;
@@ -19,6 +19,46 @@ type ComparisonProperty = {
 };
 
 type EditableKey = Exclude<keyof ComparisonProperty, "id">;
+
+const COMPARISON_STORAGE_KEY = "yesa-realty-listing-comparison-v1";
+
+function isComparisonProperty(value: unknown): value is ComparisonProperty {
+  if (typeof value !== "object" || value === null) return false;
+
+  const record = value as Record<string, unknown>;
+  return (
+    Number.isSafeInteger(record.id) &&
+    typeof record.title === "string" &&
+    (record.operation === "Satılık" || record.operation === "Kiralık") &&
+    (record.type === "Konut" || record.type === "Müstakil" || record.type === "Arsa" || record.type === "Ticari") &&
+    typeof record.location === "string" &&
+    typeof record.price === "string" &&
+    typeof record.area === "string" &&
+    typeof record.rooms === "string" &&
+    typeof record.age === "string" &&
+    typeof record.heating === "string" &&
+    typeof record.notes === "string"
+  );
+}
+
+function loadSavedComparison(): ComparisonProperty[] | null {
+  try {
+    const saved = window.localStorage.getItem(COMPARISON_STORAGE_KEY);
+    if (!saved) return null;
+
+    const parsed: unknown = JSON.parse(saved);
+    if (!Array.isArray(parsed) || parsed.length < 2 || parsed.length > 3 || !parsed.every(isComparisonProperty)) {
+      return null;
+    }
+
+    const ids = parsed.map((entry) => entry.id);
+    if (new Set(ids).size !== ids.length) return null;
+
+    return parsed;
+  } catch {
+    return null;
+  }
+}
 
 function emptyProperty(id: number): ComparisonProperty {
   return {
@@ -69,6 +109,28 @@ function unitPrice(property: ComparisonProperty): string {
 export default function ListingComparisonPage() {
   const [entries, setEntries] = useState<ComparisonProperty[]>([emptyProperty(1), emptyProperty(2)]);
   const [notice, setNotice] = useState("");
+  const [storageReady, setStorageReady] = useState(false);
+  const [storageStatus, setStorageStatus] = useState<"saving" | "saved" | "unavailable">("saving");
+
+  useEffect(() => {
+    const savedEntries = loadSavedComparison();
+    if (savedEntries) {
+      setEntries(savedEntries);
+      setNotice("Önceki karşılaştırmanız bu tarayıcıdan geri yüklendi.");
+    }
+    setStorageReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!storageReady) return;
+
+    try {
+      window.localStorage.setItem(COMPARISON_STORAGE_KEY, JSON.stringify(entries));
+      setStorageStatus("saved");
+    } catch {
+      setStorageStatus("unavailable");
+    }
+  }, [entries, storageReady]);
 
   const completedCount = useMemo(
     () => entries.filter((entry) => entry.title.trim() || entry.location.trim() || entry.price.trim()).length,
@@ -180,7 +242,15 @@ export default function ListingComparisonPage() {
           <p className="yc-table-note">Satılık mülklerde m² fiyatı, kiralık mülklerde aylık m² kira bedeli fiyat ve alan bilgilerine göre otomatik hesaplanır. Sonuçlar girilen bilgilere dayanır; ilan verileri YESA Realty tarafından doğrulanmış değildir.</p>
         </section>
 
-        <div className="yc-privacy-note"><span>i</span><p><strong>Gizlilik notu</strong>Bu sayfaya girdiğiniz bilgiler herhangi bir sunucuya gönderilmez veya kaydedilmez. Sayfayı kapattığınızda karşılaştırma silinir.</p></div>
+        <div className="yc-privacy-note">
+          <span>i</span>
+          <p>
+            <strong>Gizlilik ve kayıt</strong>
+            {storageStatus === "unavailable"
+              ? "Tarayıcının yerel saklama alanına erişilemedi. Bu durumda sayfayı kapatırsanız karşılaştırma kaybolabilir."
+              : "Karşılaştırmanız bu cihazdaki tarayıcı profilinde saklanır; YESA Realty sunucusuna gönderilmez. Aynı tarayıcıdan yeniden açtığınızda kaldığınız yerden devam edebilirsiniz. Tarayıcı verilerini temizlemek kayıtları silebilir."}
+          </p>
+        </div>
       </section>
 
       <footer className="yc-footer"><Link href="/" className="yc-brand"><span>YESA</span><small>REALTY</small></Link><span>Gayrimenkulde özenli yaklaşım · Trabzon</span><Link href="/">Ana sayfaya dön ↗</Link></footer>
