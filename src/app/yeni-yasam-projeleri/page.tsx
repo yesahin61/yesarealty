@@ -180,11 +180,12 @@ export default function NewLivingProjectsPage() {
 
       <section className="yl-collaboration" id="isbirligi">
         <div className="yl-collaboration-visual">
-          <img
+          <Image
             src="https://images.pexels.com/photos/7045703/pexels-photo-7045703.jpeg?auto=compress&cs=tinysrgb&w=2200&q=94"
             alt="Modern mimari detayları ve doğal malzemelerle tasarlanmış yaşam alanı"
+            fill
+            sizes="(max-width: 900px) 100vw, 50vw"
             loading="lazy"
-            decoding="async"
           />
           <span>İNŞAAT FİRMALARI VE PROJE GELİŞTİRİCİLERİNE</span>
         </div>
