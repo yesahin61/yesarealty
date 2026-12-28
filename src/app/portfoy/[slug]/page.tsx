@@ -155,8 +155,8 @@ export default async function PropertyDetailPage({
       <div className="property-showcase-shell">
         <header className="property-showcase-header">
           <Link href="/" className="property-showcase-brand" aria-label="YESA Realty ana sayfa">
-            <span>YESA</span>
-            <small>REALTY</small>
+            <img src="/yesa-logo-petrol.png" alt="" />
+            <span>YESA <small>REALTY</small></span>
           </Link>
           <nav className="property-showcase-nav" aria-label="Portföy menüsü">
             <Link href="/portfoy">Portföyler</Link>
@@ -281,7 +281,10 @@ export default async function PropertyDetailPage({
         </div>
 
         <footer className="property-showcase-footer">
-          <Link href="/" className="property-showcase-footer-brand">YESA <span>REALTY</span></Link>
+          <Link href="/" className="property-showcase-footer-brand">
+            <img src="/yesa-logo-ivory.png" alt="" />
+            <span>YESA <small>REALTY</small></span>
+          </Link>
           <p>Gayrimenkulde zarif bir yaklaşım. Trabzon, Türkiye.</p>
           <Link href="/portfoy">Diğer portföyler <span>↗</span></Link>
         </footer>
