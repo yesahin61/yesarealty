@@ -115,6 +115,11 @@ const emptyDraft = {
   details: {} as PropertyDetails,
 };
 
+const MAX_PHOTO_COUNT = 8;
+const MAX_PHOTO_FILE_SIZE = 8 * 1024 * 1024;
+const MAX_TOTAL_PHOTO_SIZE = 32 * 1024 * 1024;
+const ALLOWED_PHOTO_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+
 async function readImage(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -122,6 +127,10 @@ async function readImage(file: File): Promise<string> {
     reader.onerror = () => reject(new Error("Görsel okunamadı."));
     reader.readAsDataURL(file);
   });
+}
+
+function estimateStoredPhotoBytes(photo: string): number {
+  return Math.ceil(photo.length * 0.75);
 }
 
 export default function YonetimPage() {
@@ -235,16 +244,40 @@ export default function YonetimPage() {
   }
 
   async function handlePhotoSelect(event: ChangeEvent<HTMLInputElement>) {
-    const remaining = Math.max(0, 8 - photos.length);
-    const files = Array.from(event.target.files ?? []).filter((file) => file.type.startsWith("image/")).slice(0, remaining);
+    const files = Array.from(event.target.files ?? []);
+    const remaining = Math.max(0, MAX_PHOTO_COUNT - photos.length);
+
     if (!files.length) {
-      setNotice(remaining === 0 ? "En fazla 8 fotoğraf seçebilirsiniz. Yeni fotoğraf eklemek için önce birini kaldırın." : "Lütfen geçerli bir görsel seçin.");
       event.target.value = "";
       return;
     }
+    if (files.some((file) => !ALLOWED_PHOTO_TYPES.has(file.type))) {
+      setNotice("Yalnızca JPG, PNG veya WebP fotoğrafları yükleyebilirsiniz.");
+      event.target.value = "";
+      return;
+    }
+    if (files.some((file) => file.size > MAX_PHOTO_FILE_SIZE)) {
+      setNotice("Her fotoğraf en fazla 8 MB olabilir. Büyük görselleri küçültüp yeniden seçin.");
+      event.target.value = "";
+      return;
+    }
+    if (files.length > remaining) {
+      setNotice(`En fazla ${MAX_PHOTO_COUNT} fotoğraf ekleyebilirsiniz. Şu anda ${remaining} fotoğraf daha ekleyebilirsiniz.`);
+      event.target.value = "";
+      return;
+    }
+
+    const currentBytes = photos.reduce((total, photo) => total + estimateStoredPhotoBytes(photo), 0);
+    const selectedBytes = files.reduce((total, file) => total + file.size, 0);
+    if (currentBytes + selectedBytes > MAX_TOTAL_PHOTO_SIZE) {
+      setNotice("Bir portföyün toplam fotoğraf boyutu 32 MB'ı aşamaz. Daha küçük görseller seçin.");
+      event.target.value = "";
+      return;
+    }
+
     try {
       const loaded = await Promise.all(files.map(readImage));
-      setPhotos((current) => [...current, ...loaded].slice(0, 8));
+      setPhotos((current) => [...current, ...loaded]);
       if (photos.length === 0) setCoverIndex(0);
       setNotice(`${loaded.length} fotoğraf önizlemeye eklendi. Sunucuya yüklenmedi.`);
     } catch {
@@ -537,7 +570,7 @@ export default function YonetimPage() {
 
               <div className="yd-form-section-title yd-form-section-spaced"><span>04</span><div><strong>Fotoğraf galerisi</strong><small>En fazla 8 fotoğraf seçin ve kapak görselini belirleyin</small></div></div>
               <div className="yd-photo-upload">
-                <label className="yd-photo-picker"><input type="file" accept="image/*" multiple onChange={handlePhotoSelect} /><span className="yd-photo-picker-icon">＋</span><strong>Fotoğraf seçin</strong><small>JPG, PNG veya WebP · En fazla 8 görsel</small></label>
+                <label className="yd-photo-picker"><input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={handlePhotoSelect} /><span className="yd-photo-picker-icon">＋</span><strong>Fotoğraf seçin</strong><small>JPG, PNG veya WebP · En fazla 8 görsel · Her biri 8 MB · Toplam 32 MB</small></label>
                 <p className="yd-photo-local-note">Fotoğraflar yalnızca bu tarayıcı oturumunun önizlemesinde tutulur; sunucuya yüklenmez.</p>
               </div>
               {photos.length > 0 && <div className="yd-photo-grid">{photos.map((photo, index) => <article className={`yd-photo-item ${coverIndex === index ? "is-cover" : ""}`} key={`${index}-${photo.slice(0, 24)}`}><img src={photo} alt={`Seçilen portföy fotoğrafı ${index + 1}`} /><div className="yd-photo-actions"><button type="button" className="yd-cover-button" onClick={() => setCoverIndex(index)}>{coverIndex === index ? "Kapak fotoğrafı" : "Kapak yap"}</button><button type="button" className="yd-remove-photo" onClick={() => removePhoto(index)} aria-label={`${index + 1}. fotoğrafı kaldır`}>×</button></div></article>)}</div>}
