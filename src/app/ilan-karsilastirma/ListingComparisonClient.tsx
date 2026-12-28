@@ -167,7 +167,7 @@ export default function ListingComparisonPage() {
   const storageUnavailable = comparisonSnapshot.startsWith("unavailable:");
 
   const completedCount = useMemo(
-    () => entries.filter((entry) => entry.title.trim() || entry.location.trim() || entry.price.trim()).length,
+    () => entries.filter((entry) => [entry.title, entry.location, entry.price, entry.area, entry.rooms, entry.age, entry.heating, entry.notes].some((value) => value.trim().length > 0)).length,
     [entries],
   );
 
