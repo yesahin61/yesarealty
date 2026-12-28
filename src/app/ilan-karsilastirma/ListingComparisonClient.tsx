@@ -76,16 +76,16 @@ function isComparisonProperty(value: unknown): value is ComparisonProperty {
   const record = value as Record<string, unknown>;
   return (
     Number.isSafeInteger(record.id) &&
-    typeof record.title === "string" &&
+    typeof record.title === "string" && record.title.length <= 120 &&
     (record.operation === "Satılık" || record.operation === "Kiralık") &&
     (record.type === "Konut" || record.type === "Müstakil" || record.type === "Arsa" || record.type === "Ticari") &&
-    typeof record.location === "string" &&
-    typeof record.price === "string" &&
-    typeof record.area === "string" &&
-    typeof record.rooms === "string" &&
-    typeof record.age === "string" &&
-    typeof record.heating === "string" &&
-    typeof record.notes === "string"
+    typeof record.location === "string" && record.location.length <= 160 &&
+    typeof record.price === "string" && record.price.length <= 40 &&
+    typeof record.area === "string" && record.area.length <= 20 &&
+    typeof record.rooms === "string" && record.rooms.length <= 20 &&
+    typeof record.age === "string" && record.age.length <= 20 &&
+    typeof record.heating === "string" && record.heating.length <= 80 &&
+    typeof record.notes === "string" && record.notes.length <= 1000
   );
 }
 
@@ -249,16 +249,16 @@ export default function ListingComparisonPage() {
                 {entries.length > 2 && <button type="button" className="yc-remove-entry" onClick={() => removeEntry(entry.id)} aria-label={`${index + 1}. seçeneği kaldır`}>×</button>}
               </div>
               <div className="yc-fields">
-                <label className="yc-field yc-field-full"><span>İlan başlığı</span><input value={entry.title} onChange={(event) => updateEntry(entry.id, "title", event.target.value)} placeholder="Örn. Deniz manzaralı daire" /></label>
+                <label className="yc-field yc-field-full"><span>İlan başlığı</span><input value={entry.title} maxLength={120} onChange={(event) => updateEntry(entry.id, "title", event.target.value)} placeholder="Örn. Deniz manzaralı daire" /></label>
                 <label className="yc-field"><span>İşlem türü</span><select value={entry.operation} onChange={(event) => updateEntry(entry.id, "operation", event.target.value)}><option>Satılık</option><option>Kiralık</option></select></label>
                 <label className="yc-field"><span>Gayrimenkul türü</span><select value={entry.type} onChange={(event) => updateEntry(entry.id, "type", event.target.value)}><option>Konut</option><option>Müstakil</option><option>Arsa</option><option>Ticari</option></select></label>
-                <label className="yc-field yc-field-full"><span>İlçe / mahalle</span><input value={entry.location} onChange={(event) => updateEntry(entry.id, "location", event.target.value)} placeholder="Örn. Ortahisar, Çukurçayır" /></label>
-                <label className="yc-field"><span>Fiyat (TL)</span><input inputMode="decimal" value={entry.price} onChange={(event) => updateEntry(entry.id, "price", event.target.value)} placeholder="Örn. 5.500.000" /></label>
-                <label className="yc-field"><span>Alan (m²)</span><input inputMode="decimal" value={entry.area} onChange={(event) => updateEntry(entry.id, "area", event.target.value)} placeholder="Örn. 145" /></label>
-                <label className="yc-field"><span>Oda sayısı</span><input value={entry.rooms} onChange={(event) => updateEntry(entry.id, "rooms", event.target.value)} placeholder="Örn. 3+1" /></label>
-                <label className="yc-field"><span>Bina yaşı</span><input value={entry.age} onChange={(event) => updateEntry(entry.id, "age", event.target.value)} placeholder="Örn. 5" /></label>
-                <label className="yc-field yc-field-full"><span>Isıtma</span><input value={entry.heating} onChange={(event) => updateEntry(entry.id, "heating", event.target.value)} placeholder="Örn. Doğalgaz kombi" /></label>
-                <label className="yc-field yc-field-full"><span>Ek notlar</span><textarea rows={2} value={entry.notes} onChange={(event) => updateEntry(entry.id, "notes", event.target.value)} placeholder="Manzara, otopark, ulaşım, imar veya diğer önemli ayrıntılar..." /></label>
+                <label className="yc-field yc-field-full"><span>İlçe / mahalle</span><input value={entry.location} maxLength={160} onChange={(event) => updateEntry(entry.id, "location", event.target.value)} placeholder="Örn. Ortahisar, Çukurçayır" /></label>
+                <label className="yc-field"><span>Fiyat (TL)</span><input inputMode="decimal" value={entry.price} maxLength={40} onChange={(event) => updateEntry(entry.id, "price", event.target.value)} placeholder="Örn. 5.500.000" /></label>
+                <label className="yc-field"><span>Alan (m²)</span><input inputMode="decimal" value={entry.area} maxLength={20} onChange={(event) => updateEntry(entry.id, "area", event.target.value)} placeholder="Örn. 145" /></label>
+                <label className="yc-field"><span>Oda sayısı</span><input value={entry.rooms} maxLength={20} onChange={(event) => updateEntry(entry.id, "rooms", event.target.value)} placeholder="Örn. 3+1" /></label>
+                <label className="yc-field"><span>Bina yaşı</span><input value={entry.age} maxLength={20} onChange={(event) => updateEntry(entry.id, "age", event.target.value)} placeholder="Örn. 5" /></label>
+                <label className="yc-field yc-field-full"><span>Isıtma</span><input value={entry.heating} maxLength={80} onChange={(event) => updateEntry(entry.id, "heating", event.target.value)} placeholder="Örn. Doğalgaz kombi" /></label>
+                <label className="yc-field yc-field-full"><span>Ek notlar</span><textarea rows={2} value={entry.notes} maxLength={1000} onChange={(event) => updateEntry(entry.id, "notes", event.target.value)} placeholder="Manzara, otopark, ulaşım, imar veya diğer önemli ayrıntılar..." /></label>
               </div>
             </article>
           ))}
