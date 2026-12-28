@@ -25,7 +25,7 @@ const services = [
     title: "Yeni Yaşam Projeleri",
     description: "Yeni inşa edilen konut projelerini, mimari özellikleri ve seçenekleriyle keşfedin.",
     href: "#yeni-yasam-projeleri",
-    image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1500&q=92",
+    image: "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1500&q=92",
     alt: "Çağdaş mimariye sahip müstakil konut ve peyzaj",
   },
   {
