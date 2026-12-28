@@ -275,7 +275,7 @@ export default function Home() {
             göre inceleyin. Size uygun seçenekleri değerlendirmek için portföy alanımıza geçin.
           </p>
           <a className={styles.textLink} href="/portfoy">Satılık & kiralık portföyü inceleyin <Arrow /></a>
-          <span className={styles.portfolioNote}>Portföydeki her gayrimenkul için güncel bilgi ve görseller esas alınır.</span>
+          <span className={styles.portfolioNote}>Bu alan, gerçek portföyler doğrulandıkça güncel ilanlarla zenginleştirilecektir.</span>
         </div>
       </section>
 
@@ -286,7 +286,7 @@ export default function Home() {
           <p>
             Yeni inşa edilen konut projelerini; mimari özellikleri, daire tipleri, konumları
             ve yaşam olanaklarıyla tanıtmayı amaçlıyoruz. İnşaat firmaları ve müteahhitlerle
-            kurulan pazarlama iş birlikleriyle projeleri doğru alıcılarla buluşturuyoruz.
+            geliştirilecek pazarlama iş birlikleriyle projeleri doğru alıcılarla buluşturmayı amaçlıyoruz.
           </p>
           <ul>
             <li>Proje ve konum tanıtımı</li>
