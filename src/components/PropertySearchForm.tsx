@@ -8,7 +8,7 @@ import Link from "next/link";
 import styles from "./PropertySearchForm.module.css";
 import { TURKISH_MOBILE_PHONE_PATTERN, TURKISH_MOBILE_PHONE_TITLE } from "@/lib/form-validation";
 
-const districts = ["Ortahisar", "Akçaabat", "Yomra", "Arsin", "Maçka", "Çarşıbaşı", "Vakfıkebir", "Beşikdüzü", "Diğer"];
+const districts = ["Ortahisar", "Akçaabat", "Yomra", "Çarşıbaşı", "Vakfıkebir", "Beşikdüzü", "Diğer"];
 const types = ["Daire", "Villa / Müstakil", "Arsa", "Tarla / Arazi", "İş yeri", "Diğer"];
 const operations = ["Satılık", "Kiralık"];
 
