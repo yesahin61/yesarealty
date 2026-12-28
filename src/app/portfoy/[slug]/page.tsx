@@ -132,11 +132,18 @@ export async function generateMetadata({
 }) {
   const { slug } = await params;
   const property = properties[slug];
-  if (!property) return { title: "Portföy bulunamadı | YESA Realty" };
+  if (!property) {
+    return {
+      title: "Portföy bulunamadı | YESA Realty",
+      robots: { index: false, follow: false },
+    };
+  }
 
   return {
     title: `${property.title} | YESA Realty`,
     description: `${property.type} · ${property.location}. ${property.summary}`,
+    // These routes currently contain presentation-only sample listings, not live properties.
+    robots: { index: false, follow: true },
   };
 }
 
