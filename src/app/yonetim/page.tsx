@@ -154,7 +154,7 @@ function parsePortfolioBackup(value: unknown): PreviewProperty[] | null {
     if (typeof title !== "string" || title.length < 1 || title.length > 90) return null;
     if (!["Konut", "Müstakil", "Arsa", "Ticari"].includes(String(type))) return null;
     if (operation !== "Satılık" && operation !== "Kiralık") return null;
-    if (typeof location !== "string" || location.length < 1 || location.length > 120) return null;
+    if (typeof location !== "string" || location.length < 1 || location.length > 242) return null;
     if (district !== undefined && (typeof district !== "string" || district.length > 120)) return null;
     if (neighborhood !== undefined && (typeof neighborhood !== "string" || neighborhood.length > 120)) return null;
     if (typeof price !== "string" || price.length > 80 || typeof area !== "string" || area.length > 80) return null;
