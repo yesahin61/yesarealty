@@ -232,7 +232,7 @@ export default function CalculatorCenter() {
               <div className="yc-fields">
                 <NumberField id="yc-current-rent" label="Mevcut aylık kira" value={values.currentRent} onChange={(v) => update("currentRent", v)} placeholder="Örn. 15.000" suffix="TL" />
                 <NumberField id="yc-increase-rate" label="Uygulanacak artış oranı" value={values.increaseRate} onChange={(v) => update("increaseRate", v)} placeholder="Örn. güncel oran" suffix="%" step="0.01" max="1000" />
-                <div className="yc-field-note">Konut ve çatılı işyeri kira artışında sözleşme yenileme dönemi için geçerli yasal sınırı kontrol ederek oranı girin. Araç güncel oranı otomatik çekmez.</div>
+                <div className="yc-field-note">Konut ve çatılı işyeri kiralarında genel kural, TBK m.344 uyarınca yenilenen kira dönemindeki artışın bir önceki kira yılının TÜFE on iki aylık ortalama değişim oranını aşmamasıdır. Beş yılı aşan kira ilişkilerinde kira bedeli ayrıca emsal ve hakkaniyet ölçütleriyle değerlendirilebilir. Oranı kontrol ederek girin; araç güncel yasal oranı otomatik çekmez.</div>
               </div>
             )}
 
@@ -369,6 +369,7 @@ export default function CalculatorCenter() {
           <strong>Bilgilendirme</strong>
           <p>Bu araçlar ön hesaplama içindir; resmî belge, hukuki görüş, banka teklifi veya vergi danışmanlığı yerine geçmez. Tapu harcı hesabında beyan edilen bedelin emlak vergisi değerinden düşük olmaması gerekir. Komisyon ve kira artışında yürürlükteki mevzuat ile taraflar arasındaki sözleşme ayrıca kontrol edilmelidir.</p>
           <div className="yc-source-links">
+            <a href="https://www.mevzuat.gov.tr/MevzuatMetin/1.5.6098.htm" target="_blank" rel="noreferrer">Mevzuat · Türk Borçlar Kanunu m.344 ↗</a>
             <a href="https://www.gib.gov.tr/yardim-ve-kaynaklar/yararli-bilgiler/tapu-harci" target="_blank" rel="noreferrer">GİB · Tapu harcı bilgisi ↗</a>
             <a href="https://www.mevzuat.gov.tr/anasayfa/MevzuatFihristDetayIframe?MevzuatNo=24645&MevzuatTertip=5&MevzuatTur=7" target="_blank" rel="noreferrer">Mevzuat · Taşınmaz Ticareti Yönetmeliği ↗</a>
             <a href="https://www.gib.gov.tr/yardim-ve-kaynaklar/yararli-bilgiler/kdv-oranlari" target="_blank" rel="noreferrer">GİB · KDV oranları ↗</a>
