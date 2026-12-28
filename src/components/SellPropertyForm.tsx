@@ -195,6 +195,11 @@ export default function SellPropertyForm({ initialDistrict }: { initialDistrict?
                 </div>
               </div>
 
+              <div className={styles.field}>
+                <label htmlFor="notes">Mülkünüz hakkında eklemek istedikleriniz</label>
+                <textarea id="notes" name="notes" rows={4} maxLength={1500} placeholder="Mülkünüzün özellikleri veya sizin için önemli ayrıntılar..." />
+              </div>
+
               <div className={styles.formSectionHeading}>
                 <span>02</span>
                 <div>
@@ -211,11 +216,6 @@ export default function SellPropertyForm({ initialDistrict }: { initialDistrict?
                   <label htmlFor="phone">Telefon numaranız *</label>
                   <input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" pattern={TURKISH_MOBILE_PHONE_PATTERN} title={TURKISH_MOBILE_PHONE_TITLE} maxLength={20} required placeholder="05XX XXX XX XX" />
                 </div>
-              </div>
-
-              <div className={styles.field}>
-                <label htmlFor="notes">Mülkünüz hakkında eklemek istedikleriniz</label>
-                <textarea id="notes" name="notes" rows={4} maxLength={1500} placeholder="Mülkünüzün özellikleri veya sizin için önemli ayrıntılar..." />
               </div>
 
               <p className={styles.formNotice}>
