@@ -374,6 +374,10 @@
   transition: color .2s ease, border-color .2s ease, background .2s ease;
 }
 .secondaryButton:hover { color: #e3cda3 !important; border-color: #e3cda3; }
+.secondaryButton:focus-visible {
+  outline: 2px solid #e3cda3;
+  outline-offset: 4px;
+}
 .heroBottom {
   position: absolute;
   right: 0;
