@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 
 type ComparisonProperty = {
   id: number;
@@ -19,6 +19,96 @@ type ComparisonProperty = {
 };
 
 type EditableKey = Exclude<keyof ComparisonProperty, "id">;
+
+const COMPARISON_STORAGE_KEY = "yesa-realty-listing-comparison-v1";
+const COMPARISON_STORAGE_EVENT = "yesa-realty:comparison-storage";
+let fallbackComparisonSnapshot = "";
+let comparisonStorageUnavailable = false;
+
+function subscribeToComparison(callback: () => void) {
+  const handleStorage = () => {
+    comparisonStorageUnavailable = false;
+    callback();
+  };
+  window.addEventListener("storage", handleStorage);
+  window.addEventListener(COMPARISON_STORAGE_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", handleStorage);
+    window.removeEventListener(COMPARISON_STORAGE_EVENT, callback);
+  };
+}
+
+function getComparisonSnapshot(): string {
+  if (comparisonStorageUnavailable) return `unavailable:${fallbackComparisonSnapshot}`;
+
+  try {
+    return `available:${window.localStorage.getItem(COMPARISON_STORAGE_KEY) ?? ""}`;
+  } catch {
+    comparisonStorageUnavailable = true;
+    return `unavailable:${fallbackComparisonSnapshot}`;
+  }
+}
+
+function getServerComparisonSnapshot(): string {
+  return "available:";
+}
+
+function saveComparison(entries: ComparisonProperty[]): boolean {
+  const serialized = JSON.stringify(entries);
+  fallbackComparisonSnapshot = serialized;
+
+  let saved = true;
+  try {
+    window.localStorage.setItem(COMPARISON_STORAGE_KEY, serialized);
+    comparisonStorageUnavailable = false;
+  } catch {
+    comparisonStorageUnavailable = true;
+    saved = false;
+  }
+
+  window.dispatchEvent(new Event(COMPARISON_STORAGE_EVENT));
+  return saved;
+}
+
+function isComparisonProperty(value: unknown): value is ComparisonProperty {
+  if (typeof value !== "object" || value === null) return false;
+
+  const record = value as Record<string, unknown>;
+  return (
+    Number.isSafeInteger(record.id) &&
+    typeof record.title === "string" &&
+    (record.operation === "Satılık" || record.operation === "Kiralık") &&
+    (record.type === "Konut" || record.type === "Müstakil" || record.type === "Arsa" || record.type === "Ticari") &&
+    typeof record.location === "string" &&
+    typeof record.price === "string" &&
+    typeof record.area === "string" &&
+    typeof record.rooms === "string" &&
+    typeof record.age === "string" &&
+    typeof record.heating === "string" &&
+    typeof record.notes === "string"
+  );
+}
+
+function getSavedComparison(snapshot: string): ComparisonProperty[] {
+  const serialized = snapshot.startsWith("unavailable:")
+    ? snapshot.slice("unavailable:".length)
+    : snapshot.slice("available:".length);
+  if (!serialized) return [emptyProperty(1), emptyProperty(2)];
+
+  try {
+    const parsed: unknown = JSON.parse(serialized);
+    if (!Array.isArray(parsed) || parsed.length < 2 || parsed.length > 3 || !parsed.every(isComparisonProperty)) {
+      return [emptyProperty(1), emptyProperty(2)];
+    }
+
+    const ids = parsed.map((entry) => entry.id);
+    if (new Set(ids).size !== ids.length) return [emptyProperty(1), emptyProperty(2)];
+
+    return parsed;
+  } catch {
+    return [emptyProperty(1), emptyProperty(2)];
+  }
+}
 
 function emptyProperty(id: number): ComparisonProperty {
   return {
@@ -67,32 +157,47 @@ function unitPrice(property: ComparisonProperty): string {
 }
 
 export default function ListingComparisonPage() {
-  const [entries, setEntries] = useState<ComparisonProperty[]>([emptyProperty(1), emptyProperty(2)]);
+  const comparisonSnapshot = useSyncExternalStore(
+    subscribeToComparison,
+    getComparisonSnapshot,
+    getServerComparisonSnapshot,
+  );
+  const entries = useMemo(() => getSavedComparison(comparisonSnapshot), [comparisonSnapshot]);
   const [notice, setNotice] = useState("");
+  const storageUnavailable = comparisonSnapshot.startsWith("unavailable:");
 
   const completedCount = useMemo(
     () => entries.filter((entry) => entry.title.trim() || entry.location.trim() || entry.price.trim()).length,
     [entries],
   );
 
+  function saveEntries(nextEntries: ComparisonProperty[]) {
+    const saved = saveComparison(nextEntries);
+    if (!saved) {
+      setNotice("Tarayıcı yerel saklama alanına erişemedi. Bu sekme açıkken karşılaştırmaya devam edebilirsiniz; sayfayı kapatırsanız bilgiler kaybolabilir.");
+    }
+  }
+
   function updateEntry(id: number, key: EditableKey, value: string) {
-    setEntries((current) => current.map((entry) => entry.id === id ? ({ ...entry, [key]: value } as ComparisonProperty) : entry));
+    saveEntries(entries.map((entry) => entry.id === id ? ({ ...entry, [key]: value } as ComparisonProperty) : entry));
   }
 
   function addEntry() {
     if (entries.length >= 3) return;
-    setEntries((current) => [...current, emptyProperty(Date.now())]);
+    const nextId = Math.max(Date.now(), ...entries.map((entry) => entry.id + 1));
+    saveEntries([...entries, emptyProperty(nextId)]);
     setNotice("Yeni karşılaştırma sütunu eklendi.");
   }
 
   function removeEntry(id: number) {
     if (entries.length <= 2) return;
-    setEntries((current) => current.filter((entry) => entry.id !== id));
+    saveEntries(entries.filter((entry) => entry.id !== id));
     setNotice("Karşılaştırma seçeneği kaldırıldı.");
   }
 
   function resetEntries() {
-    setEntries([emptyProperty(Date.now()), emptyProperty(Date.now() + 1)]);
+    const resetId = Date.now();
+    saveEntries([emptyProperty(resetId), emptyProperty(resetId + 1)]);
     setNotice("Karşılaştırma alanları temizlendi.");
   }
 
@@ -180,7 +285,15 @@ export default function ListingComparisonPage() {
           <p className="yc-table-note">Satılık mülklerde m² fiyatı, kiralık mülklerde aylık m² kira bedeli fiyat ve alan bilgilerine göre otomatik hesaplanır. Sonuçlar girilen bilgilere dayanır; ilan verileri YESA Realty tarafından doğrulanmış değildir.</p>
         </section>
 
-        <div className="yc-privacy-note"><span>i</span><p><strong>Gizlilik notu</strong>Bu sayfaya girdiğiniz bilgiler herhangi bir sunucuya gönderilmez veya kaydedilmez. Sayfayı kapattığınızda karşılaştırma silinir.</p></div>
+        <div className="yc-privacy-note">
+          <span>i</span>
+          <p>
+            <strong>Gizlilik ve kayıt</strong>
+            {storageUnavailable
+              ? "Tarayıcının yerel saklama alanına erişilemedi. Bu durumda sayfayı kapatırsanız karşılaştırma kaybolabilir."
+              : "Karşılaştırmanız bu cihazdaki tarayıcı profilinde saklanır; YESA Realty sunucusuna gönderilmez. Aynı tarayıcıdan yeniden açtığınızda kaldığınız yerden devam edebilirsiniz. Tarayıcı verilerini temizlemek kayıtları silebilir."}
+          </p>
+        </div>
       </section>
 
       <footer className="yc-footer"><Link href="/" className="yc-brand"><span>YESA</span><small>REALTY</small></Link><span>Gayrimenkulde özenli yaklaşım · Trabzon</span><Link href="/">Ana sayfaya dön ↗</Link></footer>
