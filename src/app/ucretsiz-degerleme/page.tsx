@@ -5,6 +5,7 @@ import ValuationRequestForm from "../../components/ValuationRequestForm";
 export const metadata = createSiteMetadata({
   title: "Ücretsiz Gayrimenkul Değerlendirme | YESA Realty",
   description: "Trabzon'daki gayrimenkulünüz için konum ve piyasa koşulları dikkate alınarak ücretsiz ön değerlendirme talep edin.",
+  canonicalPath: "/ucretsiz-degerleme",
 });
 
 type ValuationPageProps = {

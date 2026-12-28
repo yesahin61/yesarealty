@@ -5,6 +5,7 @@ import SellPropertyForm from "../../components/SellPropertyForm";
 export const metadata = createSiteMetadata({
   title: "Trabzon’da Mülk Satışı ve Kiralama | YESA Realty",
   description: "Trabzon’da daire, villa, arsa veya iş yerinizi satmak ya da kiralamak için YESA Realty ile tanışın. Mülkünüzün konumunu ve özelliklerini birlikte değerlendirelim.",
+  canonicalPath: "/mulkumu-satmak-istiyorum",
 });
 
 type SellPropertyPageProps = {
