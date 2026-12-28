@@ -82,6 +82,14 @@ const portfolioTypes = [
     image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=2600&q=96",
     alt: "Doğal peyzaj içinde geniş arazi görünümü",
   },
+  {
+    title: "Ticari Gayrimenkul",
+    label: "İŞ YERİ VE TİCARİ ALANLAR",
+    description: "Ofis, mağaza ve iş yeri seçeneklerini keşfedin.",
+    href: "/portfoy?category=Ticari",
+    image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=2400&q=94",
+    alt: "Modern mimariye sahip ticari ofis binası",
+  },
 ];
 
 type ReasonIconName = "pin" | "chart" | "camera" | "target" | "route" | "building";
@@ -233,7 +241,7 @@ export default function Home() {
               <h2>Size uygun gayrimenkulü<br /><em>birlikte keşfedelim.</em></h2>
             </div>
             <p>
-              Trabzon’da konut, villa ve arsa seçeneklerini kategorilerine göre inceleyin.
+              Trabzon’da konut, villa, arsa ve ticari gayrimenkul seçeneklerini kategorilerine göre inceleyin.
               Aradığınız mülkü bulamadıysanız talebinizi bize iletin.
             </p>
           </div>
@@ -242,7 +250,7 @@ export default function Home() {
             {portfolioTypes.map((item) => (
               <Link className={styles.portfolioTypeCard} href={item.href} key={item.title}>
                 <div className={styles.portfolioTypeImage}>
-                  <Image src={item.image} alt={item.alt} fill sizes="(max-width: 760px) 100vw, 33vw" loading="lazy" />
+                  <Image src={item.image} alt={item.alt} fill sizes="(max-width: 760px) 100vw, (max-width: 1120px) 50vw, 25vw" loading="lazy" />
                   <span className={styles.portfolioTypeShade} />
                   <span className={styles.portfolioTypeArrow}><Arrow /></span>
                 </div>
