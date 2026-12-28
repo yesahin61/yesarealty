@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import styles from "./Homepage.module.css";
 
@@ -128,9 +129,9 @@ function Arrow() {
 function Brand({ tone = "light" }: { tone?: "light" | "dark" }) {
   const logo = tone === "light" ? "/yesa-logo-ivory.png" : "/yesa-logo-petrol.png";
   return (
-    <a className={styles.brand} href="/" aria-label="YESA Realty ana sayfa">
+    <Link className={styles.brand} href="/" aria-label="YESA Realty ana sayfa">
       <img src={logo} alt="YESA özgün parmak izi logosu" />
-    </a>
+    </Link>
   );
 }
 
@@ -173,32 +174,32 @@ export default function Home() {
           <div className={styles.headerInner}>
             <Brand />
             <nav className={styles.navigation} aria-label="Ana menü">
-              <a href="/portfoy">Portföyümüz</a>
-              <a href="/yeni-yasam-projeleri">Yeni Yaşam Projeleri</a>
+              <Link href="/portfoy">Portföyümüz</Link>
+              <Link href="/yeni-yasam-projeleri">Yeni Yaşam Projeleri</Link>
               <a href="#neden-biz">Neden Biz?</a>
               <a href="#yesa-realty">YESA Realty</a>
-              <a href="/bolgeler">Bölge Rehberi</a>
-              <a href="/mahalle-rehberi">Mahalle Rehberi</a>
-              <a href="/site-yasam-rehberi">Site & Yaşam Rehberi</a>
-              <a href="/ekibimize-katilin">Ekibimize Katılın</a>
-              <a href="/emlak-sozlugu">Emlak Sözlüğü</a>
+              <Link href="/bolgeler">Bölge Rehberi</Link>
+              <Link href="/mahalle-rehberi">Mahalle Rehberi</Link>
+              <Link href="/site-yasam-rehberi">Site & Yaşam Rehberi</Link>
+              <Link href="/ekibimize-katilin">Ekibimize Katılın</Link>
+              <Link href="/emlak-sozlugu">Emlak Sözlüğü</Link>
             </nav>
-            <a className={styles.headerCta} href="/mulkumu-satmak-istiyorum">
+            <Link className={styles.headerCta} href="/mulkumu-satmak-istiyorum">
               Mülkünüzü Bize Emanet Edin <Arrow />
-            </a>
+            </Link>
             <details className={styles.mobileMenu}>
               <summary>MENÜ <span>＋</span></summary>
               <nav aria-label="Mobil menü">
-                <a href="/portfoy">Satılık & Kiralık Portföy</a>
-                <a href="/yeni-yasam-projeleri">Yeni Yaşam Projeleri</a>
+                <Link href="/portfoy">Satılık & Kiralık Portföy</Link>
+                <Link href="/yeni-yasam-projeleri">Yeni Yaşam Projeleri</Link>
                 <a href="#neden-biz">Neden YESA Realty?</a>
                 <a href="#yesa-realty">Hakkımızda</a>
-                <a href="/bolgeler">Bölge Rehberi</a>
-                <a href="/mahalle-rehberi">Mahalle Rehberi</a>
-                <a href="/site-yasam-rehberi">Site & Yaşam Rehberi</a>
-                <a href="/ekibimize-katilin">Ekibimize Katılın</a>
-                <a href="/emlak-sozlugu">Türkiye Emlak Sözlüğü</a>
-                <a href="/mulkumu-satmak-istiyorum">Mülkünüzü Bize Emanet Edin</a>
+                <Link href="/bolgeler">Bölge Rehberi</Link>
+                <Link href="/mahalle-rehberi">Mahalle Rehberi</Link>
+                <Link href="/site-yasam-rehberi">Site & Yaşam Rehberi</Link>
+                <Link href="/ekibimize-katilin">Ekibimize Katılın</Link>
+                <Link href="/emlak-sozlugu">Türkiye Emlak Sözlüğü</Link>
+                <Link href="/mulkumu-satmak-istiyorum">Mülkünüzü Bize Emanet Edin</Link>
               </nav>
             </details>
           </div>
@@ -212,8 +213,8 @@ export default function Home() {
               Satılık ve kiralık gayrimenkuller, yeni konut projeleri ve mülk sahiplerine özel danışmanlık.
             </p>
             <div className={styles.heroActions}>
-              <a className={styles.primaryButton} href="/portfoy">Portföyü Keşfet <Arrow /></a>
-              <a className={styles.secondaryButton} href="/mulkumu-satmak-istiyorum">Mülkünüzü Satmak İstiyorum</a>
+              <Link className={styles.primaryButton} href="/portfoy">Portföyü Keşfet <Arrow /></Link>
+              <Link className={styles.secondaryButton} href="/mulkumu-satmak-istiyorum">Mülkünüzü Satmak İstiyorum</Link>
             </div>
           </div>
           <div className={styles.heroBottom}>
@@ -256,8 +257,8 @@ export default function Home() {
           <div className={styles.portfolioHubFooter}>
             <p>Gayrimenkul türünü seçerek portföy kataloğuna geçebilirsiniz.</p>
             <div>
-              <a className={styles.portfolioAllLink} href="/portfoy">Tüm portföyleri inceleyin <Arrow /></a>
-              <a className={styles.portfolioOwnerLink} href="/mulkumu-satmak-istiyorum">Mülkünüzü portföyümüze ekleyin</a>
+              <Link className={styles.portfolioAllLink} href="/portfoy">Tüm portföyleri inceleyin <Arrow /></Link>
+              <Link className={styles.portfolioOwnerLink} href="/mulkumu-satmak-istiyorum">Mülkünüzü portföyümüze ekleyin</Link>
             </div>
           </div>
         </div>
@@ -297,7 +298,7 @@ export default function Home() {
           </div>
 
           <div className={styles.decisionToolsGrid}>
-            <a className={styles.decisionToolCard} href="/hesaplama-merkezi">
+            <Link className={styles.decisionToolCard} href="/hesaplama-merkezi">
               <span className={styles.decisionToolNumber}>01</span>
               <div className={styles.decisionToolCopy}>
                 <p>HESAPLAMA MERKEZİ</p>
@@ -305,9 +306,9 @@ export default function Home() {
                 <span>Konut kredisi, tapu masrafı, kira getirisi ve komisyon hesapları.</span>
               </div>
               <span className={styles.decisionToolArrow}><Arrow /></span>
-            </a>
+            </Link>
 
-            <a className={styles.decisionToolCard} href="/ilan-karsilastirma">
+            <Link className={styles.decisionToolCard} href="/ilan-karsilastirma">
               <span className={styles.decisionToolNumber}>02</span>
               <div className={styles.decisionToolCopy}>
                 <p>İLAN KARŞILAŞTIRMA</p>
@@ -315,9 +316,9 @@ export default function Home() {
                 <span>İki veya üç gayrimenkulün fiyatını, alanını ve özelliklerini değerlendirin.</span>
               </div>
               <span className={styles.decisionToolArrow}><Arrow /></span>
-            </a>
+            </Link>
 
-            <a className={styles.decisionToolCard} href="/harita">
+            <Link className={styles.decisionToolCard} href="/harita">
               <span className={styles.decisionToolNumber}>03</span>
               <div className={styles.decisionToolCopy}>
                 <p>HARİTA VE YAKIN ÇEVRE</p>
@@ -325,7 +326,7 @@ export default function Home() {
                 <span>Seçtiğiniz noktanın yakınındaki sağlık, eğitim, alışveriş ve ulaşım kayıtlarını inceleyin.</span>
               </div>
               <span className={styles.decisionToolArrow}><Arrow /></span>
-            </a>
+            </Link>
           </div>
         </div>
       </section>
@@ -364,7 +365,7 @@ export default function Home() {
             <div><span>02</span><strong>Özenli mülk sunumu</strong></div>
             <div><span>03</span><strong>Şeffaf süreç takibi</strong></div>
           </div>
-          <a className={styles.textLink} href="/mulkumu-satmak-istiyorum">YESA Realty ile çalışın <Arrow /></a>
+          <Link className={styles.textLink} href="/mulkumu-satmak-istiyorum">YESA Realty ile çalışın <Arrow /></Link>
         </div>
       </section>
 
@@ -408,7 +409,7 @@ export default function Home() {
             <li>Daire tipleri ve özellikleri</li>
             <li>Fiyat, ödeme ve teslim bilgileri</li>
           </ul>
-          <a className={styles.projectButton} href="/yeni-yasam-projeleri#isbirligi">Proje iş birliğini görüşelim <Arrow /></a>
+          <Link className={styles.projectButton} href="/yeni-yasam-projeleri#isbirligi">Proje iş birliğini görüşelim <Arrow /></Link>
         </div>
         <div className={styles.projectVisual}>
           <img
@@ -429,7 +430,7 @@ export default function Home() {
             Trabzon’un farklı ilçelerini tanıyın; yaşam alanlarını ve gayrimenkul
             seçeneklerini değerlendirirken bölgenin özelliklerini de göz önünde bulundurun.
           </p>
-          <a className={styles.textLink} href="/bolgeler">Bölge rehberinin tamamı <Arrow /></a>
+          <Link className={styles.textLink} href="/bolgeler">Bölge rehberinin tamamı <Arrow /></Link>
         </div>
         <div className={styles.regionList}>
           {regions.map((region) => (
@@ -453,8 +454,8 @@ export default function Home() {
           bulmak için YESA Realty ile iletişime geçin.
         </p>
         <div className={styles.closingActions}>
-          <a href="/mulkumu-satmak-istiyorum" className={styles.closingPrimary}>Mülkünüzü bize emanet edin <Arrow /></a>
-          <a href="/ucretsiz-degerleme" className={styles.closingSecondary}>Ücretsiz ön değerlendirme</a>
+          <Link href="/mulkumu-satmak-istiyorum" className={styles.closingPrimary}>Mülkünüzü bize emanet edin <Arrow /></Link>
+          <Link href="/ucretsiz-degerleme" className={styles.closingSecondary}>Ücretsiz ön değerlendirme</Link>
         </div>
       </section>
 
@@ -465,15 +466,15 @@ export default function Home() {
             <span>Gayrimenkulde özenli bir yaklaşım.</span>
           </div>
           <nav aria-label="Alt menü">
-            <a href="/portfoy">Portföy</a>
-            <a href="/yeni-yasam-projeleri">Yeni Yaşam Projeleri</a>
+            <Link href="/portfoy">Portföy</Link>
+            <Link href="/yeni-yasam-projeleri">Yeni Yaşam Projeleri</Link>
             <a href="#neden-biz">Neden YESA Realty?</a>
             <a href="#yesa-realty">Hakkımızda</a>
-            <a href="/bolgeler">Bölge Rehberi</a>
-            <a href="/mahalle-rehberi">Mahalle Rehberi</a>
-            <a href="/site-yasam-rehberi">Site & Yaşam Rehberi</a>
-            <a href="/ekibimize-katilin">Ekibimize Katılın</a>
-            <a href="/emlak-sozlugu">Türkiye Emlak Sözlüğü</a>
+            <Link href="/bolgeler">Bölge Rehberi</Link>
+            <Link href="/mahalle-rehberi">Mahalle Rehberi</Link>
+            <Link href="/site-yasam-rehberi">Site & Yaşam Rehberi</Link>
+            <Link href="/ekibimize-katilin">Ekibimize Katılın</Link>
+            <Link href="/emlak-sozlugu">Türkiye Emlak Sözlüğü</Link>
           </nav>
         </div>
         <div className={styles.footerBottom}>
