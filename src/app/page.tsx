@@ -153,7 +153,7 @@ export default function Home() {
             <Brand />
             <nav className={styles.navigation} aria-label="Ana menü">
               <a href="/portfoy">Portföyümüz</a>
-              <a href="#yeni-yasam-projeleri">Yeni Yaşam Projeleri</a>
+              <a href="/yeni-yasam-projeleri">Yeni Yaşam Projeleri</a>
               <a href="#neden-biz">Neden Biz?</a>
               <a href="#yesa-realty">YESA Realty</a>
               <a href="/bolgeler">Bölge Rehberi</a>
@@ -165,7 +165,7 @@ export default function Home() {
               <summary>MENÜ <span>＋</span></summary>
               <nav aria-label="Mobil menü">
                 <a href="/portfoy">Satılık & Kiralık Portföy</a>
-                <a href="#yeni-yasam-projeleri">Yeni Yaşam Projeleri</a>
+                <a href="/yeni-yasam-projeleri">Yeni Yaşam Projeleri</a>
                 <a href="#neden-biz">Neden YESA Realty?</a>
                 <a href="#yesa-realty">Hakkımızda</a>
                 <a href="/bolgeler">Bölge Rehberi</a>
@@ -332,7 +332,7 @@ export default function Home() {
             <li>Daire tipleri ve özellikleri</li>
             <li>Fiyat, ödeme ve teslim bilgileri</li>
           </ul>
-          <a className={styles.projectButton} href="#iletisim">Proje iş birliğini görüşelim <Arrow /></a>
+          <a className={styles.projectButton} href="/yeni-yasam-projeleri#isbirligi">Proje iş birliğini görüşelim <Arrow /></a>
         </div>
         <div className={styles.projectVisual}>
           <img
@@ -390,7 +390,7 @@ export default function Home() {
           </div>
           <nav aria-label="Alt menü">
             <a href="/portfoy">Portföy</a>
-            <a href="#yeni-yasam-projeleri">Yeni Yaşam Projeleri</a>
+            <a href="/yeni-yasam-projeleri">Yeni Yaşam Projeleri</a>
             <a href="#neden-biz">Neden YESA Realty?</a>
             <a href="#yesa-realty">Hakkımızda</a>
             <a href="/bolgeler">Bölge Rehberi</a>
