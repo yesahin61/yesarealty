@@ -172,13 +172,28 @@ export default function Home() {
             <nav className={styles.navigation} aria-label="Ana menü">
               <Link href="/portfoy">Portföyümüz</Link>
               <Link href="/yeni-yasam-projeleri">Yeni Yaşam Projeleri</Link>
-              <a href="#neden-biz">Neden Biz?</a>
-              <a href="#yesa-realty">YESA Realty</a>
-              <Link href="/bolgeler">Bölge Rehberi</Link>
-              <Link href="/mahalle-rehberi">Mahalle Rehberi</Link>
-              <Link href="/site-yasam-rehberi">Site & Yaşam Rehberi</Link>
-              <Link href="/ekibimize-katilin">Ekibimize Katılın</Link>
-              <Link href="/emlak-sozlugu">Emlak Sözlüğü</Link>
+              <Link href="/bolgeler">Bölgeler</Link>
+              <details className={styles.navigationDropdown} aria-label="Rehber menüsü">
+                <summary>
+                  Rehberler
+                  <span aria-hidden="true">⌄</span>
+                </summary>
+                <div className={styles.navigationDropdownPanel}>
+                  <div className={styles.navigationDropdownGroup}>
+                    <p>YAŞAM VE BÖLGE</p>
+                    <Link href="/mahalle-rehberi">Mahalle Rehberi</Link>
+                    <Link href="/site-yasam-rehberi">Site & Yaşam Rehberi</Link>
+                  </div>
+                  <div className={styles.navigationDropdownGroup}>
+                    <p>BİLGİ VE ARAÇLAR</p>
+                    <Link href="/emlak-sozlugu">Türkiye Emlak Sözlüğü</Link>
+                    <Link href="/hesaplama-merkezi">Hesaplama Merkezi</Link>
+                    <Link href="/ilan-karsilastirma">İlan Karşılaştırma</Link>
+                    <Link href="/harita">Harita ve Yakın Çevre</Link>
+                  </div>
+                </div>
+              </details>
+              <a href="#yesa-realty">Hakkımızda</a>
             </nav>
             <Link className={styles.headerCta} href="/mulkumu-satmak-istiyorum">
               Mülkünüzü Bize Emanet Edin <Arrow />
