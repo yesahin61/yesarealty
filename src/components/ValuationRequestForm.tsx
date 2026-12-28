@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import styles from "./ValuationRequestForm.module.css";
@@ -37,7 +39,7 @@ export default function ValuationRequestForm() {
     <main className={styles.page}>
       <header className={styles.header}>
         <Link href="/" className={styles.brand} aria-label="YESA Realty ana sayfa">
-          <img src="/yesa-realty-logo.webp" alt="YESA Realty logosu" className={styles.logo} />
+          <Image src="/yesa-realty-logo.webp" alt="YESA Realty logosu" width={64} height={64} className={styles.logo} />
           <span className={styles.brandText}><strong>YESA</strong><small>R E A L T Y</small></span>
         </Link>
         <nav className={styles.headerNav} aria-label="Sayfa bağlantıları">
