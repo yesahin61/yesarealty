@@ -6,7 +6,7 @@ export default function PropertyPreviewPage() {
     <Suspense
       fallback={
         <main className="yp-preview-page">
-          <div className="yp-preview-loading">PortfÃ¶y Ã¶nizlemesi hazÄ±rlanÄ±yorâ€¦</div>
+          <div className="yp-preview-loading">Portföy önizlemesi hazırlanıyor…</div>
         </main>
       }
     >
