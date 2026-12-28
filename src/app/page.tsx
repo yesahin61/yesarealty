@@ -28,7 +28,7 @@ const categories = [
     title: "Gayrimenkul Danışmanlığı",
     subtitle: "Alım, satım ve kiralama süreçlerinde yanınızdayız.",
     href: "/ucretsiz-degerleme",
-    image: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1100&q=88",
+    image: "https://images.unsplash.com/photo-1776361984994-089a9df800f6?auto=format&fit=crop&w=1100&q=88",
     alt: "Özenle hazırlanmış profesyonel danışmanlık ofisi",
   },
 ];
