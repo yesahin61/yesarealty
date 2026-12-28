@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "leaflet/dist/leaflet.css";
+import { getSiteUrl } from "@/lib/site-url";
 
+
+const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
+  metadataBase: siteUrl ?? undefined,
   title: "YESA Realty | Gayrimenkulde Zarif Bir Yaklaşım",
   description:
     "Trabzon'da gayrimenkul portföyleri, profesyonel danışmanlık ve mülk sahiplerine özel ücretsiz ön değerlendirme.",
