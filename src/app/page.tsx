@@ -257,6 +257,7 @@ export default function Home() {
                 <div className={styles.portfolioTypeImage}>
                   <Image src={item.image} alt={item.alt} fill sizes="(max-width: 760px) 100vw, (max-width: 1120px) 50vw, 25vw" loading="lazy" />
                   <span className={styles.portfolioTypeShade} />
+                  <span className={styles.portfolioTypeBadge}>TEMSİLİ GÖRSEL</span>
                   <span className={styles.portfolioTypeArrow}><Arrow /></span>
                 </div>
                 <div className={styles.portfolioTypeCopy}>
