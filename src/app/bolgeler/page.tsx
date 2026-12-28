@@ -1,3 +1,4 @@
+import { createSiteMetadata } from "@/lib/site-metadata";
 import { districts } from "./districts";
 
 const selectedNeighborhoodCount = districts.reduce(
@@ -5,11 +6,10 @@ const selectedNeighborhoodCount = districts.reduce(
   0,
 );
 
-export const metadata = {
+export const metadata = createSiteMetadata({
   title: "Trabzon Bölge Rehberi | YESA Realty",
-  description:
-    "Ortahisar, Akçaabat, Yomra, Çarşıbaşı, Vakfıkebir ve Beşikdüzü ilçelerini ve seçilmiş mahallelerini YESA Realty ile keşfedin.",
-};
+  description: "Ortahisar, Akçaabat, Yomra, Çarşıbaşı, Vakfıkebir ve Beşikdüzü ilçelerini ve seçilmiş mahallelerini YESA Realty ile keşfedin.",
+});
 
 export default function RegionsPage() {
   return (
