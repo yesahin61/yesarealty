@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import type { NearbyPlace } from "./MapCanvas";
@@ -158,8 +160,8 @@ export default function MapExperience() {
   return (
     <main className="yesa-map-page">
       <header className="yesa-map-header">
-        <a href="/" className="yesa-map-brand"><span>YESA</span><small>REALTY</small></a>
-        <nav><a href="/">Ana sayfa</a><a href="/bolgeler">Bölgeler</a><a href="/hesaplama-merkezi">Hesaplama merkezi</a></nav>
+        <Link href="/" className="yesa-map-brand"><span>YESA</span><small>REALTY</small></Link>
+        <nav><Link href="/">Ana sayfa</Link><Link href="/bolgeler">Bölgeler</Link><Link href="/hesaplama-merkezi">Hesaplama merkezi</Link></nav>
       </header>
 
       <section className="yesa-map-hero">
@@ -207,7 +209,7 @@ export default function MapExperience() {
         </aside>
       </section>
 
-      <footer className="yesa-map-footer"><a href="/">YESA REALTY</a><span>Konum bilgileri ve yakın çevre · Trabzon</span><a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noreferrer">Harita verisi hakkında geri bildirim ↗</a></footer>
+      <footer className="yesa-map-footer"><Link href="/">YESA REALTY</Link><span>Konum bilgileri ve yakın çevre · Trabzon</span><a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noreferrer">Harita verisi hakkında geri bildirim ↗</a></footer>
     </main>
   );
 }
