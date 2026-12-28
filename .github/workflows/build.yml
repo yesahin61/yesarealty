@@ -27,5 +27,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Run ESLint
+        run: npm run lint
+        continue-on-error: true
+
       - name: Build production application
         run: npm run build
