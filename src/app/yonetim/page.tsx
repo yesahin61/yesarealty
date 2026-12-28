@@ -15,7 +15,7 @@ const PropertyLocationMap = dynamic(() => import("@/components/map/MapCanvas"), 
 
 const DEFAULT_MAP_CENTER: [number, number] = [41.0055, 39.7301];
 
-type Section = "overview" | "properties" | "create" | "requests" | "settings";
+type Section = "overview" | "properties" | "quality" | "create" | "requests" | "settings";
 type PreviewProperty = PropertyListing;
 
 // YD_LEAD_PREVIEW_V1 - yalnizca temsili basvuru verileri
@@ -49,6 +49,7 @@ const initialLeads: PreviewLead[] = [
 const navigation: { id: Section; label: string; symbol: string }[] = [
   { id: "overview", label: "Genel bakış", symbol: "⌂" },
   { id: "properties", label: "Portföyler", symbol: "▤" },
+  { id: "quality", label: "Kalite kontrolü", symbol: "✓" },
   { id: "create", label: "Yeni portföy", symbol: "+" },
   { id: "requests", label: "Başvurular", symbol: "↗" },
   { id: "settings", label: "Site ayarları", symbol: "⚙" },
@@ -742,6 +743,15 @@ export default function YonetimPage() {
 
   const draftCount = properties.filter((property) => property.status === "Taslak").length;
   const readyCount = properties.filter((property) => property.status === "Yayına hazır (önizleme)").length;
+  const portfolioQuality = properties
+    .filter((property) => property.status !== "Tasarım örneği")
+    .map((property) => ({ property, issues: getPortfolioReadinessIssues(property) }))
+    .sort((left, right) => right.issues.length - left.issues.length);
+  const incompletePortfolioCount = portfolioQuality.filter((item) => item.issues.length > 0).length;
+  const completePortfolioCount = portfolioQuality.length - incompletePortfolioCount;
+  const readyWithIssuesCount = portfolioQuality.filter(
+    (item) => item.property.status === "Yayına hazır (önizleme)" && item.issues.length > 0,
+  ).length;
   const draftLatitude = Number(draft.latitude);
   const draftLongitude = Number(draft.longitude);
   const draftMapPoint: [number, number] | null = draft.latitude.trim() && draft.longitude.trim()
@@ -845,6 +855,74 @@ export default function YonetimPage() {
               </tr>)}
               {visibleProperties.length === 0 && <tr><td colSpan={6} className="yd-table-empty">Aramanızla eşleşen kayıt bulunamadı.</td></tr>}
             </tbody></table></div>
+          </section>
+        )}
+
+        {section === "quality" && (
+          <section className="yd-content yd-quality-content">
+            <div className="yd-section-heading yd-list-heading">
+              <div>
+                <p className="yd-eyebrow">PORTFÖY KALİTESİ</p>
+                <h2>Bilgi tamamlama merkezi</h2>
+                <p className="yd-muted">Yerel portföy kayıtlarının temel içerik alanlarını tek ekranda inceleyin. Eksik bilgileri doğrudan ilgili portföyü düzenleyerek tamamlayabilirsiniz.</p>
+              </div>
+              <button type="button" className="yd-secondary-button" onClick={() => changeSection("properties")}>Portföy listesine dön <span>→</span></button>
+            </div>
+
+            <div className="yd-stat-grid yd-quality-stats">
+              <article className="yd-stat-card"><span>YEREL PORTFÖYLER</span><strong>{portfolioQuality.length.toString().padStart(2, "0")}</strong><small>Tasarım örnekleri hariç kayıtlar</small></article>
+              <article className="yd-stat-card"><span>BİLGİLERİ TAMAM</span><strong>{completePortfolioCount.toString().padStart(2, "0")}</strong><small>Kontrol listesindeki alanları tamamlananlar</small></article>
+              <article className="yd-stat-card"><span>EKSİK BİLGİ VAR</span><strong>{incompletePortfolioCount.toString().padStart(2, "0")}</strong><small>Düzenleme bekleyen yerel kayıtlar</small></article>
+            </div>
+
+            {readyWithIssuesCount > 0 && (
+              <div className="yd-quality-alert" role="status">
+                <strong>Yeniden kontrol edilmesi gereken kayıtlar var</strong>
+                <p>{readyWithIssuesCount} portföy daha önce “Yayına hazır (önizleme)” olarak işaretlenmiş, ancak mevcut kontrol listesinde eksik bilgi içeriyor. Bu önizleme durumu gerçek yayın anlamına gelmez.</p>
+              </div>
+            )}
+
+            {portfolioQuality.length === 0 ? (
+              <div className="yd-empty-panel yd-quality-empty">
+                <span>＋</span>
+                <h3>Henüz yerel portföy kaydı yok</h3>
+                <p>İlk portföyünüzü oluşturduğunuzda eksik bilgi ve tamamlanma durumu burada görünecek.</p>
+                <button type="button" className="yd-primary-button" onClick={openCreate}>İlk portföyü oluştur <span>→</span></button>
+              </div>
+            ) : (
+              <div className="yd-quality-list">
+                {portfolioQuality.map(({ property, issues }) => (
+                  <article className={"yd-quality-card " + (issues.length > 0 ? "has-issues" : "is-complete")} key={property.id}>
+                    <div className="yd-quality-card-main">
+                      <div className="yd-quality-card-top">
+                        <span className="yd-quality-type">{property.type} · {property.operation}</span>
+                        <span className={"yd-quality-state " + (issues.length > 0 ? "is-incomplete" : "is-complete")}>
+                          {issues.length > 0 ? "Bilgi eksik" : "Kontrol tamamlandı"}
+                        </span>
+                      </div>
+                      <h3>{property.title}</h3>
+                      <p className="yd-quality-location">{[property.neighborhood, property.district ?? property.location].filter(Boolean).join(" · ")}</p>
+                      <div className="yd-quality-checks">
+                        <strong>{issues.length > 0 ? "Tamamlanması gerekenler" : "İçerik kontrolü"}</strong>
+                        {issues.length > 0 ? (
+                          <ul>
+                            {issues.map((issue) => <li key={property.id + "-" + issue}>{issue}</li>)}
+                          </ul>
+                        ) : (
+                          <p>Mevcut temel bilgi, açıklama ve fotoğraf kontrol listesi tamamlandı.</p>
+                        )}
+                      </div>
+                    </div>
+                    <div className="yd-quality-card-actions">
+                      <span className="yd-quality-current-status">{property.status}</span>
+                      <button type="button" className="yd-manage-button" onClick={() => startEdit(property)}>Portföyü düzenle <span>→</span></button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+
+            <p className="yd-quality-footnote">Bu ekran yalnızca içerik tamlığını kontrol eder. Tapu, imar, fiyat veya diğer bilgilerin resmî doğrulamasını yapmaz; kayıtlar bu tarayıcıda kalır ve herkese açık yayımlanmaz.</p>
           </section>
         )}
 
