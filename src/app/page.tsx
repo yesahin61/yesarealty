@@ -28,7 +28,7 @@ const categories = [
     title: "Gayrimenkul Danışmanlığı",
     subtitle: "Alım, satım ve kiralama süreçlerinde yanınızdayız.",
     href: "/ucretsiz-degerleme",
-    image: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1100&q=88",
+    image: "https://images.unsplash.com/photo-1776361984994-089a9df800f6?auto=format&fit=crop&w=1100&q=88",
     alt: "Özenle hazırlanmış profesyonel danışmanlık ofisi",
   },
 ];
@@ -62,7 +62,7 @@ const reasons = [
   {
     symbol: "⌂",
     title: "Yeni proje iş birlikleri",
-    text: "İnşaat firmalarıyla yapılan anlaşmalar kapsamında yeni konut projelerini alıcılarla buluşturuyoruz.",
+    text: "İnşaat firmalarıyla kurulacak iş birlikleriyle yeni konut projelerini doğru bilgiler ve güçlü sunumla alıcılara tanıtmayı hedefliyoruz.",
   },
 ];
 
@@ -141,7 +141,7 @@ export default function Home() {
         <div className={styles.heroInner}>
           <div className={styles.heroCopy}>
             <p className={styles.eyebrowLight}>TRABZON’DA GAYRİMENKULÜN DOĞRU ADRESİ</p>
-            <h1>Hayalinizdeki<br />yaşam, <em>doğru</em><br /><em>adresle başlar.</em></h1>
+            <h1>Hayalinizdeki<br />Yaşam, <em>Doğru</em><br /><em>Adresle Başlar.</em></h1>
             <p className={styles.heroLead}>Trabzon’un güzelliklerini, güvenilir bir gayrimenkul deneyimiyle keşfedin.</p>
             <div className={styles.heroActions}>
               <a className={styles.primaryButton} href="/portfoy">Portföyü keşfet <Arrow /></a>
@@ -169,6 +169,7 @@ export default function Home() {
       </section>
 
       <section className={styles.why} id="neden-biz">
+        <img className={styles.whyWatermark} src="/yesa-realty-logo.webp" alt="" aria-hidden="true" />
         <div className={styles.whyIntro}>
           <p className={styles.eyebrowDark}>YESA REALTY</p>
           <h2>Neden<br /><em>YESA Realty?</em></h2>
@@ -221,8 +222,8 @@ export default function Home() {
         <div className={styles.projectContent}>
           <p className={styles.eyebrowLight}>YENİ KONUT PROJELERİ</p>
           <h2>Yeni Yaşam<br /><em>Projeleri</em></h2>
-          <p>İnşaat firmalarıyla iş birliği içinde sunulan yeni konut projelerini, mimari özellikleri ve yaşam olanaklarıyla yakından tanıyın.</p>
-          <a className={styles.outlineButton} href="/mulk-ariyorum">Proje arayışınızı iletin <Arrow /></a>
+          <p>Yeni konut projelerini mimari özellikleri, konumları ve sundukları yaşam olanaklarıyla yakından tanıyın. Projeler yayınlandıkça bu alan güncellenecek.</p>
+          <a className={styles.outlineButton} href="/mulk-ariyorum">Projeler hakkında bilgi alın <Arrow /></a>
         </div>
       </section>
 
@@ -245,20 +246,26 @@ export default function Home() {
       </section>
 
       <section className={styles.closing} id="iletisim">
-        <p className={styles.eyebrowLight}>YESA REALTY · TRABZON</p>
-        <h2>Doğru emlak,<br /><em>doğru adres.</em></h2>
-        <p>Gayrimenkulünüzü değerlendirmek veya aradığınız yaşam alanını bulmak için YESA Realty ile iletişime geçin.</p>
-        <a className={styles.primaryButton} href="/ucretsiz-degerleme">Bizimle iletişime geçin <Arrow /></a>
-        <span className={styles.closingWordmark}>YESA</span>
+        <div className={styles.closingInner}>
+          <div className={styles.closingBrand}>
+            <Brand />
+          </div>
+          <div className={styles.closingCopy}>
+            <p className={styles.eyebrowLight}>YESA REALTY · TRABZON</p>
+            <h2>YESA Realty ile<br /><em>Trabzon’da daha fazlasını keşfedin.</em></h2>
+            <a className={styles.primaryButton} href="/ucretsiz-degerleme">Bizimle iletişime geçin <Arrow /></a>
+          </div>
+          <div className={styles.closingAside}>Güvenle,<br /><em>doğru adımlarla.</em></div>
+        </div>
       </section>
 
       <footer className={styles.footer}>
         <div className={styles.footerMain}>
-          <Brand />
           <p>Gayrimenkulde özenli danışmanlık.<br />Trabzon, Türkiye</p>
           <nav aria-label="Alt menü">
             <a href="/portfoy">Portföy</a>
             <a href="#yeni-yasam-projeleri">Yeni Yaşam Projeleri</a>
+            <a href="#neden-biz">Neden YESA Realty?</a>
             <a href="/bolgeler">Bölge Rehberi</a>
             <a href="/hesaplama-merkezi">Hesaplama Merkezi</a>
             <a href="/ucretsiz-degerleme">İletişim</a>
