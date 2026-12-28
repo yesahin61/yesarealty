@@ -101,7 +101,7 @@ export default function PortfolioPage() {
         </Link>
         <nav aria-label="Ana menü">
           <Link href="/">Ana Sayfa</Link>
-          <Link href="/#yeni-yasam-projeleri">Yeni Yaşam Projeleri</Link>
+          <Link href="/yeni-yasam-projeleri">Yeni Yaşam Projeleri</Link>
           <Link href="/bolgeler">Bölgeler</Link>
         </nav>
         <Link href="/mulkumu-satmak-istiyorum" className="portfolio-catalogue-contact">
