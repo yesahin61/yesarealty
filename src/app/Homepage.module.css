@@ -55,7 +55,7 @@
 .heroPhoto, .heroShade { position: absolute; inset: 0; }
 .heroPhoto {
   z-index: -2;
-  background-image: url("https://images.unsplash.com/photo-1791713043670-2416894624cf?auto=format&fit=crop&w=2600&q=90");
+  background-image: url("https://images.unsplash.com/photo-1772398539093-fc7b4a6b1bfc?auto=format&fit=crop&w=2600&q=90");
   background-position: center 49%;
   background-size: cover;
   transform: scale(1.015);
