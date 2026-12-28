@@ -242,7 +242,7 @@ export default function Home() {
             {portfolioTypes.map((item) => (
               <Link className={styles.portfolioTypeCard} href={item.href} key={item.title}>
                 <div className={styles.portfolioTypeImage}>
-                  <img src={item.image} alt={item.alt} loading="lazy" decoding="async" />
+                  <Image src={item.image} alt={item.alt} fill sizes="(max-width: 760px) 100vw, 33vw" loading="lazy" />
                   <span className={styles.portfolioTypeShade} />
                   <span className={styles.portfolioTypeArrow}><Arrow /></span>
                 </div>
@@ -335,11 +335,12 @@ export default function Home() {
       <section className={styles.about} id="yesa-realty">
         <div className={styles.aboutVisual}>
           <div className={styles.aboutBrandStamp} aria-hidden="true"><Image src="/yesa-logo-ivory.png" alt="" width={512} height={512} /></div>
-          <img
+          <Image
             src="https://images.pexels.com/photos/7045703/pexels-photo-7045703.jpeg?auto=compress&cs=tinysrgb&w=2400&q=96"
             alt="Doğal malzemeler ve geniş pencerelerle tasarlanmış modern yaşam alanı"
+            fill
+            sizes="(max-width: 760px) 100vw, 50vw"
             loading="lazy"
-            decoding="async"
           />
           <div className={styles.aboutCaption}>
             <span>YESA REALTY</span>
@@ -413,11 +414,12 @@ export default function Home() {
           <Link className={styles.projectButton} href="/yeni-yasam-projeleri#isbirligi">Proje iş birliğini görüşelim <Arrow /></Link>
         </div>
         <div className={styles.projectVisual}>
-          <img
+          <Image
             src="https://images.pexels.com/photos/34360409/pexels-photo-34360409.jpeg?auto=compress&cs=tinysrgb&w=2600&q=96"
             alt="Çağdaş mimari çizgilere sahip yeni konut ve çevre düzenlemesi"
+            fill
+            sizes="(max-width: 760px) 100vw, 50vw"
             loading="lazy"
-            decoding="async"
           />
           <span>YENİ YAŞAM PROJELERİ <i /> YESA REALTY</span>
         </div>
