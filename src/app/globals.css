@@ -3279,7 +3279,11 @@ h2,
 .portfolio-filter-group button:hover{border-color:#d7d1c2;color:#2b4035}
 .portfolio-filter-group button.is-active{border-color:#31483b;background:#31483b;color:#f7f5ed}
 .portfolio-category-filters button{padding-left:12px;padding-right:12px}
-.portfolio-catalogue-resultline{display:flex;justify-content:space-between;margin:23px 0 15px;color:#8b887e;font-size:8px;letter-spacing:1.8px}
+.portfolio-catalogue-resultline{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:23px 0 15px;color:#8b887e;font-size:8px;letter-spacing:1.8px}
+.portfolio-catalogue-result-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.portfolio-catalogue-result-actions button{padding:0;border:0;border-bottom:1px solid #c4b99f;background:transparent;color:#405747;font-size:8px;letter-spacing:1.2px;cursor:pointer}
+.portfolio-catalogue-result-actions button span{margin-left:5px;color:#9a865f;font-size:13px}
+.portfolio-catalogue-result-actions button:hover{color:#82704e}
 .portfolio-catalogue-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:38px 25px}
 .portfolio-catalogue-card{min-width:0;background:#fff}
 .portfolio-catalogue-card.is-featured{grid-column:span 2;display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr)}
@@ -3322,6 +3326,8 @@ h2,
  .portfolio-catalogue-content{padding:58px 17px}
  .portfolio-catalogue-toolbar{display:block}
  .portfolio-catalogue-search{width:100%;margin-top:24px}
+ .portfolio-catalogue-resultline{align-items:flex-start}
+ .portfolio-catalogue-result-actions{justify-content:flex-end;gap:12px}
  .portfolio-catalogue-filters{align-items:flex-start;flex-direction:column;margin-top:28px}
  .portfolio-filter-group button{padding:9px 11px}
  .portfolio-catalogue-grid{grid-template-columns:1fr;gap:20px}
