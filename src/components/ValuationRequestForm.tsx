@@ -11,8 +11,6 @@ const districts = [
   "Ortahisar",
   "Akçaabat",
   "Yomra",
-  "Arsin",
-  "Maçka",
   "Çarşıbaşı",
   "Vakfıkebir",
   "Beşikdüzü",
