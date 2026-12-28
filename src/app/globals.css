@@ -5814,3 +5814,5 @@ h2,
   .join-contact-note { padding: 24px; }
   .join-footer { align-items: flex-start; flex-direction: column; padding: 27px 20px; }
 }
+
+.yc-validation-note{margin:4px 0 20px;padding:16px 17px;border-left:2px solid #d6bd87;background:rgba(255,255,255,.08);color:#f4ead5;font:13px/1.75 Arial,sans-serif}
