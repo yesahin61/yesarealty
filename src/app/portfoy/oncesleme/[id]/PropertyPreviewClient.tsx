@@ -76,6 +76,13 @@ export default function PropertyPreviewPage() {
     return [all[cover], ...all.filter((_, index) => index !== cover)];
   }, [property]);
 
+  const galleryLayout =
+    photos.length === 1 ? "single-photo"
+    : photos.length === 2 ? "two-photos"
+    : photos.length === 3 ? "three-photos"
+    : photos.length > 3 ? "many-photos"
+    : "empty-gallery";
+
   const detailEntries = useMemo(() => Object.entries(property?.details ?? {}).filter(([, value]) => value.trim()), [property]);
   const hasCoordinates = typeof property?.latitude === "number" && Number.isFinite(property.latitude)
     && typeof property?.longitude === "number" && Number.isFinite(property.longitude);
@@ -140,7 +147,7 @@ export default function PropertyPreviewPage() {
           <div className="yp-price-block"><span>İLAN FİYATI</span><strong>{property.price}</strong><small>{property.area}</small></div>
         </section>
 
-        <section className={`yp-gallery ${photos.length ? "has-photos" : "no-photos"} ${photos.length === 1 ? "single-photo" : ""}`} aria-label="Portföy fotoğraf galerisi">
+        <section className={`yp-gallery ${photos.length ? "has-photos" : "no-photos"} ${galleryLayout}`} aria-label="Portföy fotoğraf galerisi">
           {photos.length > 0 ? (
             <>
               <div className="yp-gallery-main">
