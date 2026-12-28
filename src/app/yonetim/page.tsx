@@ -233,6 +233,7 @@ export default function YonetimPage() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("Tümü");
   const [statusFilter, setStatusFilter] = useState("Tüm durumlar");
+  const [qualityFilter, setQualityFilter] = useState<"Tümü" | "Eksik bilgiler" | "Kontrol tamamlandı">("Tümü");
   const [draft, setDraft] = useState(emptyDraft);
   const [photos, setPhotos] = useState<string[]>([]);
   const [coverIndex, setCoverIndex] = useState(0);
@@ -748,6 +749,11 @@ export default function YonetimPage() {
     .map((property) => ({ property, issues: getPortfolioReadinessIssues(property) }))
     .sort((left, right) => right.issues.length - left.issues.length);
   const incompletePortfolioCount = portfolioQuality.filter((item) => item.issues.length > 0).length;
+  const filteredPortfolioQuality = portfolioQuality.filter(({ issues }) => {
+    if (qualityFilter === "Eksik bilgiler") return issues.length > 0;
+    if (qualityFilter === "Kontrol tamamlandı") return issues.length === 0;
+    return true;
+  });
   const completePortfolioCount = portfolioQuality.length - incompletePortfolioCount;
   const readyWithIssuesCount = portfolioQuality.filter(
     (item) => item.property.status === "Yayına hazır (önizleme)" && item.issues.length > 0,
@@ -882,6 +888,26 @@ export default function YonetimPage() {
               </div>
             )}
 
+            {portfolioQuality.length > 0 && (
+              <div className="yd-quality-filters" role="group" aria-label="Portföy kalite durumuna göre filtrele">
+                {([
+                  { label: "Tümü", count: portfolioQuality.length },
+                  { label: "Eksik bilgiler", count: incompletePortfolioCount },
+                  { label: "Kontrol tamamlandı", count: completePortfolioCount },
+                ] as const).map((item) => (
+                  <button
+                    key={item.label}
+                    type="button"
+                    className={qualityFilter === item.label ? "is-active" : ""}
+                    aria-pressed={qualityFilter === item.label}
+                    onClick={() => setQualityFilter(item.label)}
+                  >
+                    {item.label}<span>{item.count}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
             {portfolioQuality.length === 0 ? (
               <div className="yd-empty-panel yd-quality-empty">
                 <span>＋</span>
@@ -891,7 +917,7 @@ export default function YonetimPage() {
               </div>
             ) : (
               <div className="yd-quality-list">
-                {portfolioQuality.map(({ property, issues }) => (
+                {filteredPortfolioQuality.map(({ property, issues }) => (
                   <article className={"yd-quality-card " + (issues.length > 0 ? "has-issues" : "is-complete")} key={property.id}>
                     <div className="yd-quality-card-main">
                       <div className="yd-quality-card-top">
@@ -919,6 +945,13 @@ export default function YonetimPage() {
                     </div>
                   </article>
                 ))}
+              </div>
+            )}
+            {portfolioQuality.length > 0 && filteredPortfolioQuality.length === 0 && (
+              <div className="yd-empty-panel yd-quality-filter-empty">
+                <h3>Bu filtrede portföy yok</h3>
+                <p>Seçili kalite durumunda görüntülenecek kayıt bulunmuyor.</p>
+                <button type="button" className="yd-secondary-button" onClick={() => setQualityFilter("Tümü")}>Tüm portföyleri göster</button>
               </div>
             )}
 
