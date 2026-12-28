@@ -1,4 +1,5 @@
-﻿import { createSiteMetadata } from "@/lib/site-metadata";
+﻿import Link from "next/link";
+import { createSiteMetadata } from "@/lib/site-metadata";
 import { notFound } from "next/navigation";
 import { districts } from "../districts";
 
@@ -35,11 +36,11 @@ export default async function DistrictDetailPage({
   return (
     <main className="region-page">
       <header className="region-header">
-        <a className="region-brand" href="/">YESA <span>REALTY</span></a>
+        <Link className="region-brand" href="/">YESA <span>REALTY</span></Link>
         <nav aria-label="Bölge rehberi menüsü">
-          <a href="/bolgeler">Tüm bölgeler</a>
-          <a href="/mulk-ariyorum">Mülk arıyorum</a>
-          <a href="/">Ana sayfa</a>
+          <Link href="/bolgeler">Tüm bölgeler</Link>
+          <Link href="/mulk-ariyorum">Mülk arıyorum</Link>
+          <Link href="/">Ana sayfa</Link>
         </nav>
       </header>
 
@@ -50,11 +51,11 @@ export default async function DistrictDetailPage({
           <p className="region-eyebrow">{district.eyebrow} <span>·</span> TRABZON</p>
           <h1>{district.name}<br /><em>Bölge Rehberi</em></h1>
           <p>{district.shortDescription}</p>
-          <a href="/bolgeler">← Tüm bölgelere dön</a>
+          <Link href="/bolgeler">← Tüm bölgelere dön</Link>
         </div>
       </section>
 
-      <div className="region-shell region-breadcrumb"><a href="/">Ana sayfa</a><span>/</span><a href="/bolgeler">Bölgeler</a><span>/</span><strong>{district.name}</strong></div>
+      <div className="region-shell region-breadcrumb"><Link href="/">Ana sayfa</Link><span>/</span><Link href="/bolgeler">Bölgeler</Link><span>/</span><strong>{district.name}</strong></div>
 
       <section className="region-detail-content region-shell">
         <article className="region-detail-main">
@@ -105,15 +106,15 @@ export default async function DistrictDetailPage({
           <p className="region-eyebrow">YESA REALTY İLE</p>
           <h2>Bu bölgede doğru adresi <em>birlikte bulalım.</em></h2>
           <p>Aradığınız gayrimenkulün özelliklerini ve tercihlerinizi bize iletin. Size uygun portföyleri birlikte değerlendirelim.</p>
-          <a className="region-primary-link" href="/mulk-ariyorum">Mülk arıyorum <span>↗</span></a>
-          <a className="region-secondary-link" href="/mulkumu-satmak-istiyorum">Mülkümü satmak istiyorum</a>
-          <a className="region-secondary-link" href="/ucretsiz-degerleme">Ücretsiz değerlendirme</a>
+          <Link className="region-primary-link" href="/mulk-ariyorum">Mülk arıyorum <span>↗</span></Link>
+          <Link className="region-secondary-link" href="/mulkumu-satmak-istiyorum">Mülkümü satmak istiyorum</Link>
+          <Link className="region-secondary-link" href="/ucretsiz-degerleme">Ücretsiz değerlendirme</Link>
         </aside>
       </section>
 
       <footer className="region-footer">
-        <a className="region-brand" href="/">YESA <span>REALTY</span></a>
-        <a href="/bolgeler">Bölge rehberinin tamamı</a>
+        <Link className="region-brand" href="/">YESA <span>REALTY</span></Link>
+        <Link href="/bolgeler">Bölge rehberinin tamamı</Link>
       </footer>
     </main>
   );
