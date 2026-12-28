@@ -33,6 +33,7 @@ export default function PortfolioShowcaseGallery({
 
     const dialog = dialogRef.current;
     if (!dialog) return;
+    const dialogElement: HTMLDivElement = dialog;
 
     closeButtonRef.current?.focus();
 
@@ -40,17 +41,17 @@ export default function PortfolioShowcaseGallery({
       if (event.key !== "Tab") return;
 
       const focusable = Array.from(
-        dialog.querySelectorAll<HTMLButtonElement>("button:not([disabled])"),
+        dialogElement.querySelectorAll<HTMLButtonElement>("button:not([disabled])"),
       );
       if (focusable.length === 0) {
         event.preventDefault();
-        dialog.focus();
+        dialogElement.focus();
         return;
       }
 
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
-      const focusIsOutside = !dialog.contains(document.activeElement);
+      const focusIsOutside = !dialogElement.contains(document.activeElement);
 
       if (focusIsOutside) {
         event.preventDefault();
@@ -64,9 +65,9 @@ export default function PortfolioShowcaseGallery({
       }
     }
 
-    dialog.addEventListener("keydown", keepFocusInside);
+    dialogElement.addEventListener("keydown", keepFocusInside);
     return () => {
-      dialog.removeEventListener("keydown", keepFocusInside);
+      dialogElement.removeEventListener("keydown", keepFocusInside);
       triggerRef.current?.focus();
     };
   }, [isOpen]);
