@@ -91,11 +91,20 @@ export default function PortfolioCatalogClient({
     return listings.filter((listing) => {
       const matchesCategory = category === "Tümü" || listing.category === category;
       const matchesOperation = operation === "Tümü" || listing.operation === operation;
-      const searchableText = [listing.title, listing.location, listing.category].join(" ").toLocaleLowerCase("tr-TR");
+      const searchableText = [
+        listing.title,
+        listing.location,
+        listing.category,
+        listing.operation,
+        listing.description,
+      ].join(" ").toLocaleLowerCase("tr-TR");
       const matchesSearch = !query || searchableText.includes(query);
       return matchesCategory && matchesOperation && matchesSearch;
     });
   }, [category, operation, search]);
+
+  const hasActiveFilters =
+    category !== "Tümü" || operation !== "Tümü" || search.trim().length > 0;
 
   function clearFilters() {
     setCategory("Tümü");
@@ -167,7 +176,7 @@ export default function PortfolioCatalogClient({
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="İlçe, konum veya başlık ara"
+              placeholder="Başlık, özellik, konum veya işlem türü ara"
               aria-label="Portföy ara"
             />
           </label>
@@ -197,8 +206,17 @@ export default function PortfolioCatalogClient({
         </div>
 
         <div className="portfolio-catalogue-resultline">
-          <span>{filteredListings.length.toString().padStart(2, "0")} ÖRNEK SUNUM</span>
-          <span>TRABZON · YESA REALTY</span>
+          <span aria-live="polite" aria-atomic="true">
+            {filteredListings.length.toString().padStart(2, "0")} / {listings.length.toString().padStart(2, "0")} ÖRNEK PORTFÖY
+          </span>
+          <div className="portfolio-catalogue-result-actions">
+            <span>TRABZON · YESA REALTY</span>
+            {hasActiveFilters && (
+              <button type="button" onClick={clearFilters}>
+                Filtreleri temizle <span aria-hidden="true">↺</span>
+              </button>
+            )}
+          </div>
         </div>
 
         {filteredListings.length > 0 ? (
