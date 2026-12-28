@@ -303,7 +303,7 @@
   grid-template-columns: minmax(270px,.78fr) minmax(0,1.22fr);
   gap: clamp(42px,6vw,94px);
   align-items: center;
-  padding: 112px max(64px,calc((100% - 1310px)/2)) 118px;
+  padding: 82px max(64px,calc((100% - 1310px)/2)) 88px;
   background:
     radial-gradient(circle at 0 100%,rgba(168,151,115,.12),transparent 29%),
     var(--ivory);
@@ -348,7 +348,7 @@
 .darkLink:hover { color: #917b54 !important; }
 .reasonGrid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); border-top: 1px solid #d9d5c9; border-left: 1px solid #d9d5c9; }
 .reasonCard {
-  min-height: 186px;
+  min-height: 158px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -419,7 +419,7 @@
 /* New Life Projects feature */
 .projectBanner {
   position: relative;
-  min-height: 440px;
+  min-height: 400px;
   display: flex;
   align-items: center;
   overflow: hidden;
@@ -430,7 +430,7 @@
 .projectImage, .projectShade { position: absolute; inset: 0; }
 .projectImage {
   z-index: -2;
-  background-image: url("https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2200&q=90");
+  background-image: url("https://images.unsplash.com/photo-1775733924031-521cd86c69cc?auto=format&fit=crop&w=2200&q=90");
   background-position: center 52%;
   background-size: cover;
 }
