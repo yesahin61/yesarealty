@@ -361,16 +361,23 @@
 .secondaryButton {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  padding: 0 0 5px;
-  border-bottom: 1px solid rgba(232,216,185,.75);
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 17px;
+  border: 1px solid rgba(232,216,185,.75);
   color: #f5f0e4 !important;
   font-family: var(--sans, Arial, Helvetica, sans-serif);
   font-size: 11px;
+  line-height: 1.4;
   letter-spacing: .02em;
-  transition: color .2s ease, border-color .2s ease;
+  text-align: center;
+  transition: color .2s ease, border-color .2s ease, background .2s ease;
 }
 .secondaryButton:hover { color: #e3cda3 !important; border-color: #e3cda3; }
+.secondaryButton:focus-visible {
+  outline: 2px solid #e3cda3;
+  outline-offset: 4px;
+}
 .heroBottom {
   position: absolute;
   right: 0;
