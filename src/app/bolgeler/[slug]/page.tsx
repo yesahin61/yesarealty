@@ -1,4 +1,5 @@
-﻿import { notFound } from "next/navigation";
+﻿import { createSiteMetadata } from "@/lib/site-metadata";
+import { notFound } from "next/navigation";
 import { districts } from "../districts";
 
 export const instant = false;
@@ -16,10 +17,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       robots: { index: false, follow: false },
     };
   }
-  return {
+  return createSiteMetadata({
     title: `${district.name} Bölge Rehberi | YESA Realty`,
     description: district.shortDescription,
-  };
+  });
 }
 
 export default async function DistrictDetailPage({

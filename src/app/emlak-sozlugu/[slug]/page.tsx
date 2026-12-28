@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { createSiteMetadata } from "@/lib/site-metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -47,15 +48,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     };
   }
 
-  return {
+  return createSiteMetadata({
     title: item.term + " Nedir? | Türkiye Emlak Sözlüğü – YESA Realty",
     description: item.summary,
-    openGraph: {
-      title: item.term + " Nedir? | YESA Realty",
-      description: item.summary,
-      type: "article",
-    },
-  };
+    type: "article",
+  });
 }
 
 export default async function GlossaryTermPage({ params }: PageProps) {
