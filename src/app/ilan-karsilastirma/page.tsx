@@ -98,7 +98,7 @@ export default function ListingComparisonPage() {
         </a>
         <nav className="yc-header-nav" aria-label="Sayfa menüsü">
           <a href="/">Ana sayfa</a>
-          <a href="/#portfoyler">Portföyler</a>
+          <a href="/#portfoy-vitrini">Portföyler</a>
           <a href="/hesaplama-merkezi">Hesaplama merkezi</a>
         </nav>
       </header>
