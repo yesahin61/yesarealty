@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useMemo, useState } from "react";
 import type { District } from "../bolgeler/districts";
 
@@ -32,15 +34,15 @@ export default function NeighborhoodDirectory({ districts }: NeighborhoodDirecto
   return (
     <main className="neighborhood-directory">
       <header className="nd-header">
-        <a className="nd-brand" href="/" aria-label="YESA Realty ana sayfa">
+        <Link className="nd-brand" href="/" aria-label="YESA Realty ana sayfa">
           YESA <span>REALTY</span>
-        </a>
+        </Link>
         <nav aria-label="Mahalle rehberi menüsü">
-          <a href="/bolgeler">Bölge Rehberi</a>
-          <a href="/portfoy">Portföyümüz</a>
-          <a href="/site-yasam-rehberi">Site & Yaşam Rehberi</a>
-          <a href="/emlak-sozlugu">Emlak Sözlüğü</a>
-          <a href="/mulkumu-satmak-istiyorum">Mülkünüzü Bize Emanet Edin</a>
+          <Link href="/bolgeler">Bölge Rehberi</Link>
+          <Link href="/portfoy">Portföyümüz</Link>
+          <Link href="/site-yasam-rehberi">Site & Yaşam Rehberi</Link>
+          <Link href="/emlak-sozlugu">Emlak Sözlüğü</Link>
+          <Link href="/mulkumu-satmak-istiyorum">Mülkünüzü Bize Emanet Edin</Link>
         </nav>
       </header>
 
@@ -136,9 +138,9 @@ export default function NeighborhoodDirectory({ districts }: NeighborhoodDirecto
       </section>
 
       <footer className="nd-footer">
-        <a className="nd-brand" href="/">YESA <span>REALTY</span></a>
+        <Link className="nd-brand" href="/">YESA <span>REALTY</span></Link>
         <span>GAYRİMENKULDE ÖZENLİ BİR YAKLAŞIM · TRABZON</span>
-        <a href="/bolgeler">Bölge Rehberine dön ↗</a>
+        <Link href="/bolgeler">Bölge Rehberine dön ↗</Link>
       </footer>
     </main>
   );
