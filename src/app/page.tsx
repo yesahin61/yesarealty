@@ -169,6 +169,7 @@ export default function Home() {
       </section>
 
       <section className={styles.why} id="neden-biz">
+        <img className={styles.whyWatermark} src="/yesa-realty-logo.webp" alt="" aria-hidden="true" />
         <div className={styles.whyIntro}>
           <p className={styles.eyebrowDark}>YESA REALTY</p>
           <h2>Neden<br /><em>YESA Realty?</em></h2>
