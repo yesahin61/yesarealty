@@ -103,6 +103,7 @@ export default function PortfolioPage() {
           <Link href="/">Ana Sayfa</Link>
           <Link href="/yeni-yasam-projeleri">Yeni Yaşam Projeleri</Link>
           <Link href="/bolgeler">Bölgeler</Link>
+          <Link href="/emlak-sozlugu">Emlak Sözlüğü</Link>
         </nav>
         <Link href="/mulkumu-satmak-istiyorum" className="portfolio-catalogue-contact">
           Mülkünüzü Bize Emanet Edin <Arrow />
