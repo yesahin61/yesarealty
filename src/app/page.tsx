@@ -6,20 +6,20 @@ import styles from "./Homepage.module.css";
 export const metadata: Metadata = {
   title: "Trabzon Gayrimenkul Danışmanlığı | YESA Realty",
   description:
-    "Trabzon'da konut, villa ve arsa süreçleri için YESA Realty'nin portföy sunumlarını, bölge rehberlerini ve mülk sahiplerine özel danışmanlık hizmetlerini keşfedin.",
+    "Trabzon'da satılık ve kiralık konut, villa, arsa ve ticari gayrimenkul danışmanlığı; mülk sahipleri için satış, kiralama ve ücretsiz ön değerlendirme hizmetlerini keşfedin.",
   openGraph: {
     type: "website",
     locale: "tr_TR",
     siteName: "YESA Realty",
     title: "Trabzon Gayrimenkul Danışmanlığı | YESA Realty",
     description:
-      "Trabzon'da konut, villa ve arsa süreçleri için YESA Realty'nin portföy sunumlarını, bölge rehberlerini ve mülk sahiplerine özel danışmanlık hizmetlerini keşfedin.",
+      "Trabzon'da satılık ve kiralık konut, villa, arsa ve ticari gayrimenkul danışmanlığı; mülk sahipleri için satış, kiralama ve ücretsiz ön değerlendirme hizmetlerini keşfedin.",
   },
   twitter: {
     card: "summary",
     title: "Trabzon Gayrimenkul Danışmanlığı | YESA Realty",
     description:
-      "Trabzon'da konut, villa ve arsa süreçleri için YESA Realty'nin portföy sunumlarını, bölge rehberlerini ve mülk sahiplerine özel danışmanlık hizmetlerini keşfedin.",
+      "Trabzon'da satılık ve kiralık konut, villa, arsa ve ticari gayrimenkul danışmanlığı; mülk sahipleri için satış, kiralama ve ücretsiz ön değerlendirme hizmetlerini keşfedin.",
   },
 };
 
@@ -223,7 +223,7 @@ export default function Home() {
             </p>
             <div className={styles.heroActions}>
               <Link className={styles.primaryButton} href="/portfoy">Portföyü Keşfet <Arrow /></Link>
-              <Link className={styles.secondaryButton} href="/mulkumu-satmak-istiyorum">Mülkünüzü Satmak İstiyorum</Link>
+              <Link className={styles.secondaryButton} href="/mulkumu-satmak-istiyorum">Mülkünüzü Satmak veya Kiralamak İstiyorum</Link>
             </div>
           </div>
           <div className={styles.heroBottom}>
