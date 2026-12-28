@@ -5,6 +5,7 @@ import Link from "next/link";
 export const metadata = createSiteMetadata({
   title: "Yeni Yaşam Projeleri | YESA Realty",
   description: "Trabzon'daki yeni konut projelerini konum, mimari, daire planları ve yaşam olanaklarıyla değerlendirin. Proje geliştiricileri için YESA Realty iş birliği.",
+  canonicalPath: "/yeni-yasam-projeleri",
 });
 
 const projectDetails = [
