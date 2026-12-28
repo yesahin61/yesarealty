@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useMemo, useState } from "react";
 
 type ComparisonProperty = {
@@ -93,13 +95,13 @@ export default function ListingComparisonPage() {
   return (
     <main className="yc-page">
       <header className="yc-header">
-        <a className="yc-brand" href="/" aria-label="YESA Realty ana sayfa">
+        <Link className="yc-brand" href="/" aria-label="YESA Realty ana sayfa">
           <span>YESA</span><small>REALTY</small>
-        </a>
+        </Link>
         <nav className="yc-header-nav" aria-label="Sayfa menüsü">
-          <a href="/">Ana sayfa</a>
-          <a href="/#portfoy-vitrini">Portföyler</a>
-          <a href="/hesaplama-merkezi">Hesaplama merkezi</a>
+          <Link href="/">Ana sayfa</Link>
+          <Link href="/#portfoy-vitrini">Portföyler</Link>
+          <Link href="/hesaplama-merkezi">Hesaplama merkezi</Link>
         </nav>
       </header>
 
@@ -177,7 +179,7 @@ export default function ListingComparisonPage() {
         <div className="yc-privacy-note"><span>i</span><p><strong>Gizlilik notu</strong>Bu sayfaya girdiğiniz bilgiler herhangi bir sunucuya gönderilmez veya kaydedilmez. Sayfayı kapattığınızda karşılaştırma silinir.</p></div>
       </section>
 
-      <footer className="yc-footer"><a href="/" className="yc-brand"><span>YESA</span><small>REALTY</small></a><span>Gayrimenkulde özenli yaklaşım · Trabzon</span><a href="/">Ana sayfaya dön ↗</a></footer>
+      <footer className="yc-footer"><Link href="/" className="yc-brand"><span>YESA</span><small>REALTY</small></Link><span>Gayrimenkulde özenli yaklaşım · Trabzon</span><Link href="/">Ana sayfaya dön ↗</Link></footer>
     </main>
   );
 }
