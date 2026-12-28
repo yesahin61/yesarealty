@@ -1,11 +1,10 @@
-import type { Metadata } from "next";
+import { createSiteMetadata } from "@/lib/site-metadata";
 import GlossaryBrowser from "../../components/GlossaryBrowser";
 
-export const metadata: Metadata = {
+export const metadata = createSiteMetadata({
   title: "Türkiye Emlak Sözlüğü | YESA Realty",
-  description:
-    "Tapu, mülkiyet, imar, arsa, kira, alım-satım ve gayrimenkul yatırımı terimlerini sade Türkçe açıklamalarla öğrenin.",
-};
+  description: "Tapu, mülkiyet, imar, arsa, kira, alım-satım ve gayrimenkul yatırımı terimlerini sade Türkçe açıklamalarla öğrenin.",
+});
 
 export default function RealEstateGlossaryPage() {
   return <GlossaryBrowser />;
