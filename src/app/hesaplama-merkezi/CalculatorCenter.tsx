@@ -96,7 +96,7 @@ export default function CalculatorCenter() {
   const mortgagePayment = principal > 0 && months > 0
     ? monthlyInterest === 0
       ? principal / months
-      : principal * monthlyInterest * Math.pow(1 + monthlyInterest, months) / (Math.pow(1 + monthlyInterest, months) - 1)
+      : principal * monthlyInterest / (1 - Math.pow(1 + monthlyInterest, -months))
     : 0;
   const mortgageTotal = mortgagePayment * months;
 
@@ -116,11 +116,29 @@ export default function CalculatorCenter() {
   const renewedRent = currentRent + increaseAmount;
 
   const salePrice = n("salePrice");
-  const saleFeeBase = salePrice * Math.min(n("saleCommissionRate"), 4) / 100;
+  const saleCommissionRate = Number(values.saleCommissionRate);
+  const saleCommissionRateValid =
+    values.saleCommissionRate.trim() !== "" &&
+    Number.isFinite(saleCommissionRate) &&
+    saleCommissionRate >= 0 &&
+    saleCommissionRate <= 4;
+  const saleFeeBase = salePrice * n("saleCommissionRate") / 100;
   const saleVatAmount = saleFeeBase * n("saleVat") / 100;
   const leaseRent = n("leaseRent");
-  const leaseFeeBase = leaseRent * Math.min(n("leaseMonths"), 1);
+  const leaseMonths = Number(values.leaseMonths);
+  const leaseMonthsValid =
+    values.leaseMonths.trim() !== "" &&
+    Number.isFinite(leaseMonths) &&
+    leaseMonths >= 0 &&
+    leaseMonths <= 1;
+  const leaseFeeBase = leaseRent * n("leaseMonths");
   const leaseVatAmount = leaseFeeBase * n("leaseVat") / 100;
+  const termValue = Number(values.term);
+  const termValid =
+    values.term.trim() !== "" &&
+    Number.isInteger(termValue) &&
+    termValue >= 1 &&
+    termValue <= 360;
 
   const currentTool = tools.find((tool) => tool.id === activeTool)!;
 
@@ -240,10 +258,18 @@ export default function CalculatorCenter() {
             {activeTool === "mortgage" && (
               <>
                 <h3>Aylık ödeme planı</h3>
-                <ResultRow label="Aylık taksit" value={mortgagePayment > 0 ? money(mortgagePayment) : "—"} featured />
-                <ResultRow label="Toplam geri ödeme" value={mortgageTotal > 0 ? money(mortgageTotal) : "—"} />
-                <ResultRow label="Toplam faiz" value={mortgageTotal > 0 ? money(mortgageTotal - principal) : "—"} />
-                <ResultRow label="Vade" value={months > 0 ? `${months} ay` : "—"} />
+                {!termValid ? (
+                  <div className="yc-validation-note" role="alert">
+                    Vade 1 ile 360 ay arasında tam sayı olmalıdır. Geçerli bir vade girerek yeniden hesaplayın.
+                  </div>
+                ) : (
+                  <>
+                    <ResultRow label="Aylık taksit" value={mortgagePayment > 0 ? money(mortgagePayment) : "—"} featured />
+                    <ResultRow label="Toplam geri ödeme" value={mortgageTotal > 0 ? money(mortgageTotal) : "—"} />
+                    <ResultRow label="Toplam faiz" value={mortgageTotal > 0 ? money(mortgageTotal - principal) : "—"} />
+                    <ResultRow label="Vade" value={months > 0 ? `${months} ay` : "—"} />
+                  </>
+                )}
               </>
             )}
             {activeTool === "deed" && (
@@ -276,19 +302,35 @@ export default function CalculatorCenter() {
             {activeTool === "commission" && commissionMode === "sale" && (
               <>
                 <h3>Satış hizmet bedeli</h3>
-                <ResultRow label="Komisyon (KDV hariç)" value={salePrice > 0 ? money(saleFeeBase) : "—"} featured />
-                <ResultRow label="Hesaplanan KDV" value={salePrice > 0 ? money(saleVatAmount) : "—"} />
-                <ResultRow label="KDV dahil toplam" value={salePrice > 0 ? money(saleFeeBase + saleVatAmount) : "—"} />
-                <ResultRow label="Taraf başına eşit pay" value={salePrice > 0 ? money((saleFeeBase + saleVatAmount) / 2) : "—"} note="Sözleşmede aksi kararlaştırılmadığı varsayımıyla." />
+                {!saleCommissionRateValid ? (
+                  <div className="yc-validation-note" role="alert">
+                    Satış aracılık hizmet bedeli oranı %0 ile %4 arasında olmalıdır. Girilen oran bu sınırı aştığı için sonuç gösterilmiyor.
+                  </div>
+                ) : (
+                  <>
+                    <ResultRow label="Komisyon (KDV hariç)" value={salePrice > 0 ? money(saleFeeBase) : "—"} featured />
+                    <ResultRow label="Hesaplanan KDV" value={salePrice > 0 ? money(saleVatAmount) : "—"} />
+                    <ResultRow label="KDV dahil toplam" value={salePrice > 0 ? money(saleFeeBase + saleVatAmount) : "—"} />
+                    <ResultRow label="Taraf başına eşit pay" value={salePrice > 0 ? money((saleFeeBase + saleVatAmount) / 2) : "—"} note="Sözleşmede aksi kararlaştırılmadığı varsayımıyla." />
+                  </>
+                )}
               </>
             )}
             {activeTool === "commission" && commissionMode === "lease" && (
               <>
                 <h3>Kiralama hizmet bedeli</h3>
-                <ResultRow label="Komisyon (KDV hariç)" value={leaseRent > 0 ? money(leaseFeeBase) : "—"} featured />
-                <ResultRow label="Hesaplanan KDV" value={leaseRent > 0 ? money(leaseVatAmount) : "—"} />
-                <ResultRow label="KDV dahil toplam" value={leaseRent > 0 ? money(leaseFeeBase + leaseVatAmount) : "—"} />
-                <ResultRow label="Taraf başına eşit pay" value={leaseRent > 0 ? money((leaseFeeBase + leaseVatAmount) / 2) : "—"} note="Sözleşmede aksi kararlaştırılmadığı varsayımıyla." />
+                {!leaseMonthsValid ? (
+                  <div className="yc-validation-note" role="alert">
+                    Kiralama aracılık hizmet bedeli en fazla bir aylık kira tutarı olabilir. 0 ile 1 ay arasında geçerli bir değer girin.
+                  </div>
+                ) : (
+                  <>
+                    <ResultRow label="Komisyon (KDV hariç)" value={leaseRent > 0 ? money(leaseFeeBase) : "—"} featured />
+                    <ResultRow label="Hesaplanan KDV" value={leaseRent > 0 ? money(leaseVatAmount) : "—"} />
+                    <ResultRow label="KDV dahil toplam" value={leaseRent > 0 ? money(leaseFeeBase + leaseVatAmount) : "—"} />
+                    <ResultRow label="Taraf başına eşit pay" value={leaseRent > 0 ? money((leaseFeeBase + leaseVatAmount) / 2) : "—"} note="Sözleşmede aksi kararlaştırılmadığı varsayımıyla." />
+                  </>
+                )}
               </>
             )}
             <div className="yc-result-footnote">Sonuçlar girdiğiniz değerlere göre anında hesaplanır. Resmî işlem, banka teklifi ve sözleşme koşulları farklılık gösterebilir.</div>
