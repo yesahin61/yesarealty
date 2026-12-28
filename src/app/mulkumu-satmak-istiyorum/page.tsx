@@ -3,8 +3,8 @@ import { createSiteMetadata } from "@/lib/site-metadata";
 import SellPropertyForm from "../../components/SellPropertyForm";
 
 export const metadata = createSiteMetadata({
-  title: "Mülkümü Satmak İstiyorum | YESA Realty",
-  description: "Trabzon’da gayrimenkulünüzü satmak veya kiralamak için YESA Realty ile doğru başlangıcı yapın.",
+  title: "Trabzon’da Mülk Satışı ve Kiralama | YESA Realty",
+  description: "Trabzon’da daire, villa, arsa veya iş yerinizi satmak ya da kiralamak için YESA Realty ile tanışın. Mülkünüzün konumunu ve özelliklerini birlikte değerlendirelim.",
 });
 
 type SellPropertyPageProps = {
