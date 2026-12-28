@@ -4,6 +4,7 @@ import { createSiteMetadata } from "@/lib/site-metadata";
 export const metadata = createSiteMetadata({
   title: "Ekibimize Katılın | YESA Realty",
   description: "Trabzon'da gayrimenkul danışmanlığı alanında YESA Realty ile birlikte çalışmak isteyenler için ekip ve iş birliği başvuru sayfası.",
+  canonicalPath: "/ekibimize-katilin",
 });
 
 const principles = [
