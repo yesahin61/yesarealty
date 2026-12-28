@@ -194,6 +194,8 @@ export default async function PropertyDetailPage({
 
   if (!property) notFound();
 
+  const [operationLabel, categoryLabel = property.type] = property.type.split(" · ");
+
   return (
     <main className="property-showcase-page">
       <div className="property-showcase-shell">
@@ -228,6 +230,26 @@ export default async function PropertyDetailPage({
               <p className="property-showcase-location"><span aria-hidden="true">⌖</span> {property.location} <i>·</i> Detaylı konum ilan kaydında belirtilecektir</p>
             </div>
             <span className="property-showcase-demo"><i /> TASARIM ÖRNEĞİ</span>
+          </section>
+
+          <section className="property-showcase-facts" aria-label="Portföyün kısa bilgileri">
+            <div className="property-showcase-fact">
+              <span>İŞLEM TÜRÜ</span>
+              <strong>{operationLabel}</strong>
+            </div>
+            <div className="property-showcase-fact">
+              <span>GAYRİMENKUL TÜRÜ</span>
+              <strong>{categoryLabel}</strong>
+            </div>
+            <div className="property-showcase-fact">
+              <span>KONUM</span>
+              <strong>{property.location}</strong>
+            </div>
+            <div className="property-showcase-fact property-showcase-fact-price">
+              <span>FİYAT BİLGİSİ</span>
+              <strong>Gerçek ilanla birlikte</strong>
+              <small>Doğrulanmış portföy kaydında</small>
+            </div>
           </section>
 
           <PortfolioShowcaseGallery photos={property.gallery} title={property.title} />
