@@ -204,6 +204,7 @@ export default async function PropertyDetailPage({
   };
   const searchTypeValue = searchTypeByCategory[categoryLabel] ?? "Diğer";
   const propertySearchHref = `/mulk-ariyorum?operation=${encodeURIComponent(operationValue)}&propertyType=${encodeURIComponent(searchTypeValue)}`;
+  const relatedProperties = Object.values(properties).filter((item) => item.slug !== property.slug);
 
   return (
     <main className="property-showcase-page">
@@ -332,6 +333,35 @@ export default async function PropertyDetailPage({
             </aside>
           </div>
         </div>
+
+        <section className="property-showcase-related" aria-labelledby="property-showcase-related-title">
+          <div className="property-showcase-related-heading">
+            <div>
+              <p className="property-showcase-eyebrow">YESA REALTY PORTFÖYÜ</p>
+              <h2 id="property-showcase-related-title">Diğer portföy <em>sunumlarını</em> keşfedin.</h2>
+            </div>
+            <Link href="/portfoy">Tüm portföylere dön <span aria-hidden="true">↗</span></Link>
+          </div>
+          <div className="property-showcase-related-grid">
+            {relatedProperties.map((item) => (
+              <Link href={`/portfoy/${item.slug}`} className="property-showcase-related-card" key={item.slug}>
+                <span
+                  className="property-showcase-related-image"
+                  role="img"
+                  aria-label={item.gallery[0].alt}
+                  style={{ backgroundImage: `url("${item.gallery[0].url}")` }}
+                >
+                  <span>TASARIM ÖRNEĞİ</span>
+                </span>
+                <span className="property-showcase-related-copy">
+                  <small>{item.type}</small>
+                  <strong>{item.title}</strong>
+                  <span className="property-showcase-related-link">Detayları inceleyin <i aria-hidden="true">↗</i></span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
 
         <footer className="property-showcase-footer">
           <Link href="/" className="property-showcase-footer-brand">
