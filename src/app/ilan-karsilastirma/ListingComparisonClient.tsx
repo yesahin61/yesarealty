@@ -49,16 +49,19 @@ const rows: { label: string; key: EditableKey }[] = [
   { label: "Notlar", key: "notes" },
 ];
 
-function parseTurkishNumber(value: string): number {
-  const normalized = value.replace(/[^\d,.-]/g, "").replace(/\./g, "").replace(",", ".");
-  const number = Number(normalized);
-  return Number.isFinite(number) ? number : 0;
+function parseTurkishNumber(value: string): number | null {
+  const normalized = value.trim().replace(/\s/g, "").replace(/(?:₺|TL)$/i, "");
+  const isValidFormat = /^(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d+)?$/.test(normalized);
+  if (!isValidFormat) return null;
+
+  const number = Number(normalized.replace(/\./g, "").replace(",", "."));
+  return Number.isFinite(number) && number > 0 ? number : null;
 }
 
 function unitPrice(property: ComparisonProperty): string {
   const price = parseTurkishNumber(property.price);
   const area = parseTurkishNumber(property.area);
-  if (!price || !area) return "—";
+  if (price === null || area === null) return "—";
   return `${Math.round(price / area).toLocaleString("tr-TR")} TL / m²`;
 }
 
