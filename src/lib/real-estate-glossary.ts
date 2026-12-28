@@ -14,7 +14,7 @@ export type GlossaryTerm = {
   explanation: string;
   practicalNotes: string[];
   related: string[];
-  sources: ("TKGM" | "WEBTAPU" | "KMK" | "TBK" | "IMAR" | "TRADE" | "GIB")[];
+  sources: ("TKGM" | "WEBTAPU" | "KMK" | "TBK" | "IMAR" | "TRADE" | "GIB" | "EMLAK_VERGISI" | "AFET" | "DASK")[];
 };
 
 export const glossarySources = {
@@ -45,6 +45,18 @@ export const glossarySources = {
   GIB: {
     label: "Gelir İdaresi Başkanlığı",
     url: "https://www.gib.gov.tr/",
+  },
+  EMLAK_VERGISI: {
+    label: "1319 sayılı Emlak Vergisi Kanunu",
+    url: "https://www.mevzuat.gov.tr/MevzuatMetin/1.5.1319.htm",
+  },
+  AFET: {
+    label: "6305 sayılı Afet Sigortaları Kanunu",
+    url: "https://www.mevzuat.gov.tr/MevzuatMetin/1.5.6305.htm",
+  },
+  DASK: {
+    label: "DASK – Zorunlu Deprem Sigortası teminat ve kapsamı",
+    url: "https://dask.gov.tr/tr/teminat-ve-kapsami",
   },
 } as const;
 
@@ -176,6 +188,22 @@ export const glossaryTerms: GlossaryTerm[] = [
     sources: ["KMK", "TKGM"],
   },
   {
+    slug: "zorunlu-deprem-sigortasi",
+    term: "Zorunlu Deprem Sigortası (DASK)",
+    category: "Konut ve Yapı",
+    summary: "Kanunda belirtilen bazı binalar için zorunlu olan ve deprem kaynaklı belirli bina zararlarını poliçe limiti kapsamında karşılayan sigorta.",
+    explanation: "6305 sayılı Afet Sigortaları Kanunu uyarınca belirli meskenler ve bunların içindeki bazı ticari veya büro niteliğindeki bağımsız bölümler Zorunlu Deprem Sigortası kapsamındadır. DASK; depremin doğrudan neden olduğu maddi zararların yanında deprem kaynaklı yangın, infilak, tsunami ve yer kaymasının poliçe kapsamında kalan bina hasarlarını, poliçede belirtilen teminat limiti dahilinde karşılar. Kapsam, istisnalar ve teminat dışı durumlar kanun ve poliçe genel şartlarına göre belirlenir; DASK konut eşyası sigortası yerine geçmez.",
+    practicalNotes: [
+      "Tapu ve bağımsız bölüm bilgileri, yapı tarzı ve alan gibi bilgilerin poliçede doğru gösterildiğini kontrol edin.",
+      "Poliçenin geçerlilik süresini ve yenileme tarihini teyit edin.",
+      "Teminat limiti, muafiyet ve istisnaları poliçe ile DASK'ın güncel açıklamalarından inceleyin.",
+      "Taşınır eşyaların, kira kaybının ve bedeni zararların DASK kapsamında olduğunu varsaymayın; ihtiyaç varsa ayrı sigorta seçeneklerini değerlendirin.",
+      "Her binanın kapsamda olduğunu kabul etmeyin; taşınmazın niteliğine göre resmî kapsam ve istisnaları kontrol edin.",
+    ],
+    related: ["kat-mulkiyeti", "kat-irtifaki", "iskan", "brut-net-metrekare"],
+    sources: ["AFET", "DASK"],
+  },
+  {
     slug: "depozito",
     term: "Depozito",
     category: "Kiralama",
@@ -202,6 +230,21 @@ export const glossaryTerms: GlossaryTerm[] = [
     ],
     related: ["piyasa-degeri", "rayic-bedel", "brut-net-metrekare"],
     sources: ["TKGM", "GIB"],
+  },
+  {
+    slug: "emlak-vergisi",
+    term: "Emlak Vergisi",
+    category: "Alım-Satım ve Hukuk",
+    summary: "Bina, arsa ve araziler üzerinden 1319 sayılı Kanun kapsamında alınan taşınmaz vergisi.",
+    explanation: "Emlak vergisi, bina vergisi ile arazi vergisini kapsar. Bina vergisinde kanuna göre taşınmazın maliki, varsa intifa hakkı sahibi; bunlar da yoksa binaya malik gibi tasarruf eden kişi mükelleftir. Paylı mülkiyette sorumluluk hisse oranına göre belirlenir. Vergi, mevzuattaki ölçütlerle belirlenen vergi değeri üzerinden hesaplanır; bu değer ilan veya satış bedeliyle aynı olmak zorunda değildir. Arazi vergisi için kanunda ayrıca düzenlenmiş mükellefiyet hükümleri bulunur.",
+    practicalNotes: [
+      "Taşınmazın kayıtlı olduğu belediyeden güncel tahakkuk, borç ve ödeme bilgilerini kontrol edin.",
+      "Yeni bina edinimi veya vergi değerini etkileyen bir değişiklik olduğunda bildirim gerekip gerekmediğini ilgili belediyeden teyit edin.",
+      "Muafiyet veya indirim koşullarını otomatik varsaymayın; taşınmazın niteliğine ve kişisel duruma göre güncel şartları araştırın.",
+      "Alım-satım öncesinde taşınmazla ilgili geçmiş dönem borç ve mükellefiyet bilgilerini belediyeden doğrulayın.",
+    ],
+    related: ["tapu-harci", "rayic-bedel", "edinme-maliyeti", "tapu-intikali"],
+    sources: ["EMLAK_VERGISI", "GIB"],
   },
   {
     slug: "elbirligi-mulkiyeti",
