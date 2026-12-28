@@ -68,6 +68,37 @@
 .formHeader p:last-child { margin: 0; color: #8a9088; font-size: 14px; }
 .previewTag { flex: 0 0 auto; padding: 8px 10px; border: 1px solid #e1dbcc; color: #927f5c; font-family: Arial, sans-serif; font-size: 8px; letter-spacing: .11em; }
 .form { display: flex; flex-direction: column; gap: 20px; }
+.formSectionHeading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 0 0 13px;
+  border-bottom: 1px solid #e9e6de;
+}
+.formSectionHeading > span {
+  flex: 0 0 auto;
+  color: #a28f68;
+  font-family: "GFS Didot", Georgia, serif;
+  font-size: 15px;
+}
+.formSectionHeading > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+.formSectionHeading strong {
+  color: #293a31;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.25;
+}
+.formSectionHeading small {
+  color: #858c83;
+  font-size: 13px;
+  line-height: 1.45;
+}
 .fieldGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; }
 .field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .field label { color: #58665c; font-family: Arial, sans-serif; font-size: 10px; letter-spacing: .045em; }
