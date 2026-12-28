@@ -234,7 +234,6 @@ export default function Home() {
             </article>
           ))}
         </div>
-        <div className={styles.whyOrb} aria-hidden="true" />
       </section>
 
       <section className={styles.projectBanner} id="yeni-yasam-projeleri">
