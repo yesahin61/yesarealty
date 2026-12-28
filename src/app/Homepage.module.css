@@ -1095,6 +1095,12 @@
   font-size: 10px;
 }
 
+/* Keep four category cards spacious on smaller desktop screens. */
+@media (min-width: 1121px) and (max-width: 1280px) {
+  .portfolioTypeGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .portfolioTypeCard { height: clamp(390px, 34vw, 430px); }
+}
+
 /* Tablet */
 @media (max-width: 1120px) {
   .headerInner { width: calc(100% - 60px); gap: 17px; }
