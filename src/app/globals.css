@@ -5816,3 +5816,53 @@ h2,
 }
 
 .yc-validation-note{margin:4px 0 20px;padding:16px 17px;border-left:2px solid #d6bd87;background:rgba(255,255,255,.08);color:#f4ead5;font:13px/1.75 Arial,sans-serif}
+
+
+/* Portfolio preview gallery: balance the visible grid for 1–8 photos. */
+.yp-gallery.two-photos .yp-gallery-side {
+  grid-template-rows: minmax(0, 1fr);
+}
+.yp-gallery.three-photos .yp-gallery-side {
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+/* Use the YESA type system on the private portfolio preview page. */
+.yp-preview-page {
+  font-family: var(--reading, Arial, Helvetica, sans-serif);
+}
+.yp-preview-brand span,
+.yp-preview-footer > a,
+.yp-gallery-more {
+  font-family: var(--didot, Georgia, serif);
+}
+.yp-preview-heading h1,
+.yp-section h2,
+.yp-nearby h2,
+.yp-no-location h2,
+.yp-contact-card h2,
+.yp-owner-card h3 {
+  font-family: var(--serif, Georgia, serif);
+}
+.yp-price-block strong,
+.yp-detail > span,
+.yp-place > b,
+.yp-lightbox-figure figcaption {
+  font-family: var(--display, Georgia, serif);
+}
+
+@media (max-width: 720px) {
+  .yp-gallery.two-photos {
+    grid-template-rows: minmax(250px, 68vw) minmax(135px, 40vw);
+  }
+  .yp-gallery.two-photos .yp-gallery-side {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .yp-gallery.three-photos {
+    grid-template-rows: minmax(250px, 68vw) minmax(105px, 28vw);
+  }
+  .yp-gallery.three-photos .yp-gallery-side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+  }
+}
