@@ -9,6 +9,63 @@ const regions = [
   { name: "Beşikdüzü", slug: "besikduzu", note: "Gelişen yaşam alanları" },
 ];
 
+const categories = [
+  {
+    title: "Satılık & Kiralık Gayrimenkuller",
+    subtitle: "Size uygun yaşam alanlarını keşfedin.",
+    href: "/portfoy",
+    image: "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1100&q=88",
+    alt: "Modern ve aydınlık bir konutun iç mekânı",
+  },
+  {
+    title: "Yeni Yaşam Projeleri",
+    subtitle: "Yeni konut projelerini yakından tanıyın.",
+    href: "#yeni-yasam-projeleri",
+    image: "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1100&q=88",
+    alt: "Çağdaş mimariye sahip yeni konut projesi",
+  },
+  {
+    title: "Gayrimenkul Danışmanlığı",
+    subtitle: "Alım, satım ve kiralama süreçlerinde yanınızdayız.",
+    href: "/ucretsiz-degerleme",
+    image: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1100&q=88",
+    alt: "Özenle hazırlanmış profesyonel danışmanlık ofisi",
+  },
+];
+
+const reasons = [
+  {
+    symbol: "⌖",
+    title: "Trabzon’u yakından tanıyoruz",
+    text: "İlçe ve mahallelerin konumunu, yapı özelliklerini ve yerel gayrimenkul dinamiklerini dikkate alıyoruz.",
+  },
+  {
+    symbol: "◇",
+    title: "Gerçekçi fiyatlandırma",
+    text: "Mülkün konumu, fiziksel özellikleri ve benzer gayrimenkullerin piyasa koşullarıyla birlikte değerlendirilir.",
+  },
+  {
+    symbol: "✧",
+    title: "Özenli ilan sunumu",
+    text: "Fotoğraf, açıklama ve temel özellikleri bir araya getirerek mülkünüzü anlaşılır ve doğru bilgilerle tanıtıyoruz.",
+  },
+  {
+    symbol: "↗",
+    title: "İlgili alıcılarla buluşma",
+    text: "Mülkün özelliklerine uygun alıcı kitlesine ulaşmayı ve gelen talepleri dikkatle değerlendirmeyi hedefliyoruz.",
+  },
+  {
+    symbol: "◎",
+    title: "Süreç boyunca iletişim",
+    text: "Randevu, gösterim, teklif ve müzakere aşamalarındaki gelişmeleri açık biçimde paylaşmaya önem veriyoruz.",
+  },
+  {
+    symbol: "⌂",
+    title: "Yeni proje iş birlikleri",
+    text: "İnşaat firmalarıyla yapılan anlaşmalar kapsamında yeni konut projelerini alıcılarla buluşturuyoruz.",
+  },
+];
+
 const listings = [
   {
     title: "Modern yaşam için seçkin bir adres",
@@ -16,15 +73,13 @@ const listings = [
     slug: "ornek-konut",
     image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1300&q=88",
     alt: "Modern mimariye sahip aydınlık konut",
-    featured: true,
   },
   {
     title: "Kendinize ait özel bir yaşam",
     type: "MÜSTAKİL",
     slug: "ornek-villa",
-    image: "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1100&q=88",
+    image: "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1100&q=88",
     alt: "Doğayla çevrili modern villa",
-    featured: false,
   },
   {
     title: "Geleceğe değer katacak bir alan",
@@ -32,17 +87,7 @@ const listings = [
     slug: "ornek-arsa",
     image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1100&q=88",
     alt: "Yeşil alan ve arazi manzarası",
-    featured: false,
   },
-];
-
-const services = [
-  { title: "Ücretsiz mülk değerlendirme", text: "Mülkünüzün satış veya kiralama sürecini doğru bir başlangıçla planlayın.", href: "/ucretsiz-degerleme", number: "01" },
-  { title: "Mülk arıyorum", text: "İhtiyaçlarınızı paylaşın; aradığınız gayrimenkule birlikte odaklanalım.", href: "/mulk-ariyorum", number: "02" },
-  { title: "Hesaplama merkezi", text: "Kredi, tapu harcı, kira getirisi ve diğer maliyetleri hesaplayın.", href: "/hesaplama-merkezi", number: "03" },
-  { title: "İlan karşılaştırma", text: "İlgilendiğiniz gayrimenkulleri temel özellikleriyle yan yana değerlendirin.", href: "/ilan-karsilastirma", number: "04" },
-  { title: "Harita ve yakın çevre", text: "Konumların çevresindeki ulaşım ve günlük yaşam olanaklarını inceleyin.", href: "/harita", number: "05" },
-  { title: "Bölge rehberi", text: "Trabzon ilçelerini ve mahallelerin yaşam özelliklerini keşfedin.", href: "/bolgeler", number: "06" },
 ];
 
 function Arrow() {
@@ -64,104 +109,105 @@ function Brand() {
 export default function Home() {
   return (
     <main className={styles.home}>
-      <header className={styles.header}>
-        <div className={styles.headerInner}>
-          <Brand />
-          <nav className={styles.navigation} aria-label="Ana menü">
-            <a href="/portfoy">Portföyler</a>
-            <a href="/bolgeler">Bölgeler</a>
-            <a href="/hesaplama-merkezi">Hesaplama</a>
-            <a href="#hizmetler">Hizmetler</a>
-            <a href="#hakkimizda">Hakkımızda</a>
-          </nav>
-          <a className={styles.headerCta} href="/ucretsiz-degerleme">Mülkünüzü değerlendirelim <Arrow /></a>
-          <details className={styles.mobileMenu}>
-            <summary>Menü <span>＋</span></summary>
-            <nav aria-label="Mobil menü">
-              <a href="/portfoy">Portföyler</a>
-              <a href="/bolgeler">Bölgeler</a>
-              <a href="/hesaplama-merkezi">Hesaplama merkezi</a>
-              <a href="#hizmetler">Hizmetler</a>
-              <a href="/ucretsiz-degerleme">İletişim</a>
-            </nav>
-          </details>
-        </div>
-      </header>
-
       <section className={styles.hero}>
-        <div className={styles.heroPhoto} role="img" aria-label="Çağdaş mimarisiyle öne çıkan seçkin bir konut" />
+        <div className={styles.heroPhoto} role="img" aria-label="Modern mimari ve gün batımında kıyı manzarası" />
         <div className={styles.heroShade} />
+        <header className={styles.header}>
+          <div className={styles.headerInner}>
+            <Brand />
+            <nav className={styles.navigation} aria-label="Ana menü">
+              <a href="/portfoy">Portföy</a>
+              <a href="#yeni-yasam-projeleri">Yeni Yaşam Projeleri</a>
+              <a href="#neden-biz">Neden Biz?</a>
+              <a href="/bolgeler">Rehber</a>
+              <a href="/hesaplama-merkezi">Hesaplama Merkezi</a>
+              <a href="#iletisim">İletişim</a>
+            </nav>
+            <a className={styles.headerCta} href="/mulkumu-satmak-istiyorum">Mülkümü Satmak İstiyorum <Arrow /></a>
+            <details className={styles.mobileMenu}>
+              <summary>Menü <span>＋</span></summary>
+              <nav aria-label="Mobil menü">
+                <a href="/portfoy">Portföy</a>
+                <a href="#yeni-yasam-projeleri">Yeni Yaşam Projeleri</a>
+                <a href="#neden-biz">Neden Biz?</a>
+                <a href="/bolgeler">Bölge Rehberi</a>
+                <a href="/hesaplama-merkezi">Hesaplama Merkezi</a>
+                <a href="#iletisim">İletişim</a>
+              </nav>
+            </details>
+          </div>
+        </header>
+
         <div className={styles.heroInner}>
           <div className={styles.heroCopy}>
-            <p className={styles.eyebrowLight}>TRABZON · GAYRİMENKUL DANIŞMANLIĞI</p>
-            <h1>Değerinizi<br /><em>doğru yerde</em><br />buluşturun.</h1>
-            <p className={styles.heroLead}>Mülkünüzü güvenle değerlendirmek veya yeni yaşamınız için doğru adresi bulmak üzere yanınızdayız.</p>
+            <p className={styles.eyebrowLight}>TRABZON’DA GAYRİMENKULÜN DOĞRU ADRESİ</p>
+            <h1>Hayalinizdeki<br />yaşam, <em>doğru</em><br /><em>adresle başlar.</em></h1>
+            <p className={styles.heroLead}>Trabzon’un güzelliklerini, güvenilir bir gayrimenkul deneyimiyle keşfedin.</p>
             <div className={styles.heroActions}>
-              <a className={styles.primaryButton} href="/portfoy">Portföyleri keşfedin <Arrow /></a>
-              <a className={styles.lightTextLink} href="/mulkumu-satmak-istiyorum">Mülkünüz için danışmanlık alın <Arrow /></a>
+              <a className={styles.primaryButton} href="/portfoy">Portföyü keşfet <Arrow /></a>
+              <a className={styles.heroSecondaryLink} href="/ucretsiz-degerleme">Ücretsiz değerlendirme <Arrow /></a>
             </div>
           </div>
-          <div className={styles.heroSignature}>
-            <span>YEREL UZMANLIK</span>
-            <img src="/yesa-realty-logo.webp" alt="" />
-            <small>TRABZON / TÜRKİYE</small>
-          </div>
-          <div className={styles.heroFoot}>
-            <span>YAŞAMINIZA VE YATIRIMINIZA DEĞER KATAN GAYRİMENKULLER</span>
-            <span>YESA REALTY <i /> 2026</span>
-          </div>
+          <a className={styles.scrollCue} href="#hizmetler"><span />Aşağı kaydırın</a>
         </div>
       </section>
 
-      <section className={styles.ownerBand}>
-        <div className={styles.ownerInner}>
-          <div className={styles.ownerHeading}>
-            <p className={styles.eyebrowDark}>MÜLK SAHİPLERİNE ÖZEL</p>
-            <h2>Mülkünüzün değerini<br /><em>doğru anlatalım.</em></h2>
-          </div>
-          <div className={styles.ownerContent}>
-            <p>Satış veya kiralama kararınızda doğru fiyatlama, güçlü sunum ve güvenilir takip önemlidir. Mülkünüzü tanıyalım, hedefinizi birlikte belirleyelim.</p>
-            <a className={styles.ownerButton} href="/mulkumu-satmak-istiyorum">
-              <span><strong>Mülküm için danışmanlık istiyorum</strong><small>Satış ve kiralama sürecini birlikte planlayalım</small></span>
-              <Arrow />
+      <section className={styles.categories} id="hizmetler" aria-label="YESA Realty hizmetleri">
+        <div className={styles.categoryGrid}>
+          {categories.map((category) => (
+            <a className={styles.categoryCard} href={category.href} key={category.title}>
+              <img src={category.image} alt={category.alt} />
+              <span className={styles.categoryShade} />
+              <span className={styles.categoryCopy}>
+                <strong>{category.title}</strong>
+                <small>{category.subtitle}</small>
+              </span>
+              <span className={styles.categoryArrow}><Arrow /></span>
             </a>
-          </div>
-          <span className={styles.ownerSeal} aria-hidden="true">Y</span>
+          ))}
         </div>
       </section>
 
-      <section className={styles.intro} id="hakkimizda">
-        <div className={styles.introImage}>
-          <img src="https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1300&q=88" alt="Özenle tasarlanmış modern yaşam alanı" />
-          <span>MEKÂNIN ÖTESİNDE BİR DEĞER</span>
+      <section className={styles.why} id="neden-biz">
+        <div className={styles.whyIntro}>
+          <p className={styles.eyebrowDark}>YESA REALTY</p>
+          <h2>Neden<br /><em>YESA Realty?</em></h2>
+          <p>Gayrimenkulünüzü yalnızca pazarlamıyor, sürecin tamamını önemsiyoruz. Doğru bilgi, profesyonel yaklaşım ve Trabzon’a dair yerel bilgimizle her adımda yanınızda olmayı hedefliyoruz.</p>
+          <a className={styles.darkLink} href="/mulkumu-satmak-istiyorum">Çalışma yaklaşımımızı keşfedin <Arrow /></a>
         </div>
-        <div className={styles.introCopy}>
-          <p className={styles.eyebrowDark}>YESA REALTY YAKLAŞIMI</p>
-          <h2>Bir mülkten fazlası.<br /><em>Bir sonraki adımınız.</em></h2>
-          <p>Gayrimenkul kararları yalnızca metrekare ve fiyattan ibaret değildir. Konum, yaşam biçimi ve geleceğe dair beklentilerinizle birlikte düşünülmelidir. Süreci açık, özenli ve güvenilir bir danışmanlık anlayışıyla ele alıyoruz.</p>
-          <a className={styles.darkTextLink} href="/mulkumu-satmak-istiyorum">Danışmanlık yaklaşımımız <Arrow /></a>
+        <div className={styles.reasonGrid}>
+          {reasons.map((reason, index) => (
+            <article className={styles.reasonCard} key={reason.title}>
+              <span className={styles.reasonSymbol} aria-hidden="true">{reason.symbol}</span>
+              <div>
+                <span className={styles.reasonNumber}>{String(index + 1).padStart(2, "0")}</span>
+                <h3>{reason.title}</h3>
+                <p>{reason.text}</p>
+              </div>
+            </article>
+          ))}
         </div>
       </section>
 
       <section className={styles.portfolio} id="portfoyler">
-        <div className={styles.sectionTop}>
+        <div className={styles.sectionHead}>
           <div>
-            <p className={styles.eyebrowDark}>YESA REALTY SEÇKİSİ</p>
-            <h2>Özenle sunulan<br /><em>yaşam alanları.</em></h2>
+            <p className={styles.eyebrowDark}>YESA REALTY PORTFÖYÜ</p>
+            <h2>Size uygun yaşam alanını<br /><em>birlikte bulalım.</em></h2>
           </div>
-          <a className={styles.darkTextLink} href="/portfoy">Tüm portföyleri inceleyin <Arrow /></a>
+          <a className={styles.darkLink} href="/portfoy">Tüm portföyleri inceleyin <Arrow /></a>
         </div>
         <div className={styles.listingGrid}>
           {listings.map((listing) => (
-            <a className={listing.featured ? styles.listingFeatured : styles.listing} href={`/portfoy/${listing.slug}`} key={listing.slug}>
+            <a className={styles.listingCard} href={`/portfoy/${listing.slug}`} key={listing.slug}>
               <div className={styles.listingPhoto}>
                 <img src={listing.image} alt={listing.alt} />
                 <span>ÖRNEK İLAN TASARIMI</span>
               </div>
               <div className={styles.listingInfo}>
-                <div><small>{listing.type} <i /> TRABZON</small><Arrow /></div>
+                <small>{listing.type} <i /> TRABZON</small>
                 <h3>{listing.title}</h3>
-                <p>Portföy detaylarını inceleyin</p>
+                <span className={styles.listingLink}>Portföy detayını inceleyin <Arrow /></span>
               </div>
             </a>
           ))}
@@ -169,23 +215,23 @@ export default function Home() {
         <p className={styles.portfolioNote}>Bu kartlar ilan sunumunun tasarım örnekleridir. Gerçek portföyler doğrulanmış fotoğraf ve bilgilerle ayrıca yayınlanacaktır.</p>
       </section>
 
-      <section className={styles.paths}>
-        <div className={styles.pathBuyer}>
-          <div><p className={styles.eyebrowLight}>YENİ BİR YAŞAM ARAYANLARA</p><h2>Aradığınız<br /><em>adresi bulalım.</em></h2></div>
-          <a href="/mulk-ariyorum">Mülk arama talebi oluşturun <Arrow /></a>
-        </div>
-        <div className={styles.pathSeller}>
-          <div><p className={styles.eyebrowLight}>MÜLK SAHİPLERİNE</p><h2>Doğru alıcıyla<br /><em>buluşturalım.</em></h2></div>
-          <a href="/mulkumu-satmak-istiyorum">Satış sürecini başlatalım <Arrow /></a>
+      <section className={styles.projectBanner} id="yeni-yasam-projeleri">
+        <div className={styles.projectImage} role="img" aria-label="Modern mimariye sahip yeni konut projesi" />
+        <div className={styles.projectShade} />
+        <div className={styles.projectContent}>
+          <p className={styles.eyebrowLight}>YENİ KONUT PROJELERİ</p>
+          <h2>Yeni Yaşam<br /><em>Projeleri</em></h2>
+          <p>İnşaat firmalarıyla iş birliği içinde sunulan yeni konut projelerini, mimari özellikleri ve yaşam olanaklarıyla yakından tanıyın.</p>
+          <a className={styles.outlineButton} href="/mulk-ariyorum">Proje arayışınızı iletin <Arrow /></a>
         </div>
       </section>
 
-      <section className={styles.regions}>
+      <section className={styles.regions} id="bolge-rehberi">
         <div className={styles.regionIntro}>
-          <p className={styles.eyebrowDark}>TRABZON'U TANIYIN</p>
+          <p className={styles.eyebrowDark}>TRABZON’U TANIYIN</p>
           <h2>Doğru adres,<br /><em>doğru çevreyle.</em></h2>
-          <p>Bir gayrimenkulü değerlendirirken çevresini de tanımak gerekir. Trabzon'un farklı ilçelerini ve yaşam alanlarını keşfedin.</p>
-          <a className={styles.darkTextLink} href="/bolgeler">Bölge rehberinin tamamı <Arrow /></a>
+          <p>Bir gayrimenkulü değerlendirirken çevresini de tanımak gerekir. Trabzon’un farklı ilçelerini ve yaşam alanlarını keşfedin.</p>
+          <a className={styles.darkLink} href="/bolgeler">Bölge rehberinin tamamı <Arrow /></a>
         </div>
         <div className={styles.regionList}>
           {regions.map((region, index) => (
@@ -198,29 +244,12 @@ export default function Home() {
         </div>
       </section>
 
-      <section className={styles.services} id="hizmetler">
-        <div className={styles.sectionTop}>
-          <div><p className={styles.eyebrowDark}>İHTİYACINIZA GÖRE</p><h2>Gayrimenkul yolculuğunuzda<br /><em>yanınızdayız.</em></h2></div>
-          <p className={styles.servicesLead}>Bilgi, araç ve danışmanlık hizmetlerimizle karar sürecinizi kolaylaştırıyoruz.</p>
-        </div>
-        <div className={styles.serviceGrid}>
-          {services.map((service) => (
-            <a href={service.href} className={styles.serviceCard} key={service.number}>
-              <span className={styles.serviceNumber}>{service.number}</span>
-              <span className={styles.serviceArrow}><Arrow /></span>
-              <h3>{service.title}</h3>
-              <p>{service.text}</p>
-            </a>
-          ))}
-        </div>
-      </section>
-
-      <section className={styles.closing}>
+      <section className={styles.closing} id="iletisim">
         <p className={styles.eyebrowLight}>YESA REALTY · TRABZON</p>
-        <h2>Önemli kararlar,<br /><em>güvenle başlar.</em></h2>
-        <p>Gayrimenkulünüzü değerlendirmek veya aradığınız mülkü bulmak için ilk adımı birlikte atalım.</p>
-        <a className={styles.primaryButton} href="/ucretsiz-degerleme">YESA Realty ile iletişime geçin <Arrow /></a>
-        <span className={styles.closingMonogram}>YESA</span>
+        <h2>Doğru emlak,<br /><em>doğru adres.</em></h2>
+        <p>Gayrimenkulünüzü değerlendirmek veya aradığınız yaşam alanını bulmak için YESA Realty ile iletişime geçin.</p>
+        <a className={styles.primaryButton} href="/ucretsiz-degerleme">Bizimle iletişime geçin <Arrow /></a>
+        <span className={styles.closingWordmark}>YESA</span>
       </section>
 
       <footer className={styles.footer}>
@@ -228,13 +257,17 @@ export default function Home() {
           <Brand />
           <p>Gayrimenkulde özenli danışmanlık.<br />Trabzon, Türkiye</p>
           <nav aria-label="Alt menü">
-            <a href="/portfoy">Portföyler</a>
-            <a href="/bolgeler">Bölgeler</a>
-            <a href="/hesaplama-merkezi">Hesaplama</a>
+            <a href="/portfoy">Portföy</a>
+            <a href="#yeni-yasam-projeleri">Yeni Yaşam Projeleri</a>
+            <a href="/bolgeler">Bölge Rehberi</a>
+            <a href="/hesaplama-merkezi">Hesaplama Merkezi</a>
             <a href="/ucretsiz-degerleme">İletişim</a>
           </nav>
         </div>
-        <div className={styles.footerBottom}><span>© 2026 YESA Realty. Tüm hakları saklıdır.</span><span>Güvenle başlayan, değerle büyüyen yolculuk.</span></div>
+        <div className={styles.footerBottom}>
+          <span>© 2026 YESA Realty. Tüm hakları saklıdır.</span>
+          <span>Güvenle başlayan, değerle büyüyen yolculuk.</span>
+        </div>
       </footer>
     </main>
   );
