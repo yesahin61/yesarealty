@@ -154,7 +154,7 @@ function parsePortfolioBackup(value: unknown): PreviewProperty[] | null {
     if (typeof title !== "string" || title.length < 1 || title.length > 90) return null;
     if (!["Konut", "Müstakil", "Arsa", "Ticari"].includes(String(type))) return null;
     if (operation !== "Satılık" && operation !== "Kiralık") return null;
-    if (typeof location !== "string" || location.length < 1 || location.length > 120) return null;
+    if (typeof location !== "string" || location.length < 1 || location.length > 242) return null;
     if (district !== undefined && (typeof district !== "string" || district.length > 120)) return null;
     if (neighborhood !== undefined && (typeof neighborhood !== "string" || neighborhood.length > 120)) return null;
     if (typeof price !== "string" || price.length > 80 || typeof area !== "string" || area.length > 80) return null;
@@ -466,6 +466,14 @@ export default function YonetimPage() {
 
   async function savePreviewProperty(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!draft.title.trim()) {
+      setNotice("Portföy başlığı boş bırakılamaz.");
+      return;
+    }
+    if (!draft.location.trim()) {
+      setNotice("İlçe bilgisi boş bırakılamaz.");
+      return;
+    }
     const hasLatitude = draft.latitude.trim().length > 0;
     const hasLongitude = draft.longitude.trim().length > 0;
     if (hasLatitude !== hasLongitude) {
@@ -706,10 +714,10 @@ export default function YonetimPage() {
               <div className="yd-form-grid">
                 <label className="yd-field"><span>İlan türü *</span><select value={draft.operation} onChange={(event) => setDraft({ ...draft, operation: event.target.value as Operation })}><option>Satılık</option><option>Kiralık</option></select></label>
                 <label className="yd-field"><span>Gayrimenkul türü *</span><select value={draft.type} onChange={(event) => setDraft({ ...draft, type: event.target.value as PropertyType, details: {} })}><option>Konut</option><option>Müstakil</option><option>Arsa</option><option>Ticari</option></select></label>
-                <label className="yd-field"><span>İlçe *</span><input required value={draft.location} onChange={(event) => setDraft({ ...draft, location: event.target.value })} placeholder="Örn. Ortahisar" /></label>
-                <label className="yd-field"><span>Mahalle</span><input value={draft.neighborhood} onChange={(event) => setDraft({ ...draft, neighborhood: event.target.value })} placeholder="Örn. Çukurçayır" /></label>
-                <label className="yd-field"><span>Fiyat</span><input value={draft.price} onChange={(event) => setDraft({ ...draft, price: event.target.value })} placeholder="Örn. 5.500.000 TL" /></label>
-                <label className="yd-field"><span>Öne çıkan alan bilgisi</span><input value={draft.area} onChange={(event) => setDraft({ ...draft, area: event.target.value })} placeholder={draft.type === "Arsa" ? "Örn. 620 m²" : "Örn. 145 m²"} /></label>
+                <label className="yd-field"><span>İlçe *</span><input required maxLength={120} value={draft.location} onChange={(event) => setDraft({ ...draft, location: event.target.value })} placeholder="Örn. Ortahisar" /></label>
+                <label className="yd-field"><span>Mahalle</span><input maxLength={120} value={draft.neighborhood} onChange={(event) => setDraft({ ...draft, neighborhood: event.target.value })} placeholder="Örn. Çukurçayır" /></label>
+                <label className="yd-field"><span>Fiyat</span><input maxLength={80} value={draft.price} onChange={(event) => setDraft({ ...draft, price: event.target.value })} placeholder="Örn. 5.500.000 TL" /></label>
+                <label className="yd-field"><span>Öne çıkan alan bilgisi</span><input maxLength={80} value={draft.area} onChange={(event) => setDraft({ ...draft, area: event.target.value })} placeholder={draft.type === "Arsa" ? "Örn. 620 m²" : "Örn. 145 m²"} /></label>
               </div>
 
               <div className="yd-form-section-title yd-form-section-spaced"><span>02</span><div><strong>Harita konumu</strong><small>Haritaya tıklayarak mülkün koordinatlarını seçin</small></div></div>
@@ -737,7 +745,7 @@ export default function YonetimPage() {
 
               <div className="yd-form-section-title yd-form-section-spaced"><span>03</span><div><strong>{draft.type} özellikleri</strong><small>Yalnızca seçilen gayrimenkul türüyle ilgili bilgiler</small></div></div>
               <div className="yd-form-grid yd-type-fields">
-                {detailFields[draft.type].map((field) => <label className="yd-field" key={field.key}><span>{field.label}</span><input value={draft.details[field.key] ?? ""} onChange={(event) => updateDetail(field.key, event.target.value)} placeholder={field.placeholder} /></label>)}
+                {detailFields[draft.type].map((field) => <label className="yd-field" key={field.key}><span>{field.label}</span><input maxLength={500} value={draft.details[field.key] ?? ""} onChange={(event) => updateDetail(field.key, event.target.value)} placeholder={field.placeholder} /></label>)}
               </div>
 
               <label className="yd-field yd-field-wide yd-description-field"><span>Portföy açıklaması</span><textarea rows={5} maxLength={1500} value={draft.description} onChange={(event) => setDraft({ ...draft, description: event.target.value })} placeholder="Gayrimenkulün konumu, kullanım özellikleri ve öne çıkan yönlerini açıklayın." /></label>
