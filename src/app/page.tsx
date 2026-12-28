@@ -210,7 +210,7 @@ export default function Home() {
             </p>
             <div className={styles.heroActions}>
               <Link className={styles.primaryButton} href="/portfoy">Portföyü Keşfet <Arrow /></Link>
-              <Link className={styles.secondaryButton} href="/mulkumu-satmak-istiyorum">Mülkünüzü Satmak veya Kiralamak İstiyorum</Link>
+              <Link className={styles.secondaryButton} href="/mulkumu-satmak-istiyorum">Mülkümü Satmak veya Kiralamak İstiyorum</Link>
             </div>
           </div>
           <div className={styles.heroBottom}>
