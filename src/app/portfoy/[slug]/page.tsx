@@ -159,11 +159,11 @@ export default async function PropertyDetailPage({
             <small>REALTY</small>
           </Link>
           <nav className="property-showcase-nav" aria-label="Portföy menüsü">
-            <Link href="/#portfoyler">Portföyler</Link>
+            <Link href="/portfoy">Portföyler</Link>
             <Link href="/bolgeler">Bölgeler</Link>
             <Link href="/#iletisim">İletişim</Link>
           </nav>
-          <Link href="/#portfoyler" className="property-showcase-back">
+          <Link href="/portfoy" className="property-showcase-back">
             <span aria-hidden="true">←</span> Portföylere dön
           </Link>
         </header>
@@ -172,14 +172,14 @@ export default async function PropertyDetailPage({
           <nav className="property-showcase-breadcrumb" aria-label="Sayfa konumu">
             <Link href="/">Ana sayfa</Link>
             <span>/</span>
-            <Link href="/#portfoyler">Portföyler</Link>
+            <Link href="/portfoy">Portföyler</Link>
             <span>/</span>
             <strong>{property.type}</strong>
           </nav>
 
           <section className="property-showcase-heading">
             <div className="property-showcase-title-group">
-              <p className="property-showcase-eyebrow">YESA REALTY SEÇKİSİ <span>·</span> {property.type}</p>
+              <p className="property-showcase-eyebrow">YESA REALTY PORTFÖYÜ <span>·</span> {property.type}</p>
               <h1>{property.title}</h1>
               <p className="property-showcase-location"><span aria-hidden="true">⌖</span> {property.location} <i>·</i> Detaylı konum ilan kaydında belirtilecektir</p>
             </div>
@@ -283,7 +283,7 @@ export default async function PropertyDetailPage({
         <footer className="property-showcase-footer">
           <Link href="/" className="property-showcase-footer-brand">YESA <span>REALTY</span></Link>
           <p>Gayrimenkulde zarif bir yaklaşım. Trabzon, Türkiye.</p>
-          <Link href="/#portfoyler">Diğer portföyler <span>↗</span></Link>
+          <Link href="/portfoy">Diğer portföyler <span>↗</span></Link>
         </footer>
       </div>
     </main>
