@@ -908,14 +908,28 @@
 }
 .portfolioAllLink .arrow { width: 16px; height: 16px; }
 .portfolioOwnerLink {
-  color: #73796f !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 39px;
+  padding: 0 13px;
+  border: 1px solid #b8ad96;
+  color: #294a39 !important;
   font-family: var(--sans, Arial, Helvetica, sans-serif);
   font-size: 10px;
-  border-bottom: 1px solid #c7c2b6;
-  padding-bottom: 7px;
-  transition: color .2s;
+  font-weight: 600;
+  letter-spacing: .015em;
+  transition: color .2s ease, background .2s ease, border-color .2s ease;
 }
-.portfolioOwnerLink:hover { color: #294a39 !important; }
+.portfolioOwnerLink:hover {
+  border-color: #294a39;
+  background: #294a39;
+  color: #fbfaf6 !important;
+}
+.portfolioOwnerLink:focus-visible {
+  outline: 2px solid #927b55;
+  outline-offset: 4px;
+}
 
 /* Yeni Yaşam Projeleri — müteahhit ve geliştirici iş birlikleri */
 .projects {
