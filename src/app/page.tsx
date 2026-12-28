@@ -11,63 +11,67 @@ const regions = [
 
 const categories = [
   {
-    title: "Satılık ve Kiralık Gayrimenkuller",
+    title: "Satılık & Kiralık Gayrimenkuller",
     href: "/portfoy",
-    image: "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=88",
-    alt: "Geniş pencereli, aydınlık modern konut",
-    icon: "⌂",
+    image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&q=90",
+    alt: "Geniş pencereli, doğal tonlarda modern bir yaşam alanı",
+    icon: "home",
   },
   {
     title: "Yeni Yaşam Projeleri",
     href: "#yeni-yasam-projeleri",
-    image: "https://images.pexels.com/photos/9962379/pexels-photo-9962379.jpeg?cs=srgb&dl=pexels-plato-terentev-3804555-9962379.jpg&fm=jpg",
-    alt: "Çağdaş konut mimarisi",
-    icon: "▥",
+    image: "https://images.unsplash.com/photo-1768638687896-35bde623d532?auto=format&fit=crop&w=1400&q=90",
+    alt: "Çağdaş mimariye sahip yeni konut yapısı",
+    icon: "building",
   },
   {
     title: "Gayrimenkul Danışmanlığı",
     href: "/ucretsiz-degerleme",
-    image: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1200&q=88",
-    alt: "Zarif ve profesyonel danışmanlık ofisi",
-    icon: "⌘",
+    image: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1400&q=90",
+    alt: "Özenle tasarlanmış çağdaş bir çalışma ve danışmanlık alanı",
+    icon: "handshake",
   },
 ];
 
 const reasons = [
   {
     icon: "pin",
-    title: "Bölgeyi ve piyasayı yakından tanıyoruz",
-    text: "Trabzon’un ilçelerini, mahallelerini ve yerel gayrimenkul dinamiklerini dikkate alıyoruz.",
+    title: "Bölge ve piyasa bilgisi",
+    text: "Trabzon’un ilçe ve mahallelerini, yerel konut dinamikleriyle birlikte değerlendiriyoruz.",
   },
   {
     icon: "shield",
-    title: "Güvenilir ve şeffaf bir süreç sunuyoruz",
-    text: "Her aşamada doğru bilgi vermeyi ve açık iletişim kurmayı önemsiyoruz.",
+    title: "Şeffaf iletişim",
+    text: "Fiyat, alıcı talepleri ve süreçteki gelişmeler hakkında açık bilgi paylaşıyoruz.",
   },
   {
-    icon: "home",
-    title: "Mülkünüzü en doğru şekilde değerlendiriyoruz",
-    text: "Konum, özellikler ve güncel piyasa koşullarını birlikte ele alıyoruz.",
+    icon: "chart",
+    title: "Gerçekçi fiyatlama",
+    text: "Konum, mülkün özellikleri ve benzer gayrimenkulleri birlikte ele alıyoruz.",
   },
   {
-    icon: "users",
-    title: "Doğru alıcılarla buluşturmayı hedefliyoruz",
-    text: "Mülkün niteliğine ve beklentilere uygun tanıtım yaklaşımı belirliyoruz.",
+    icon: "camera",
+    title: "Özenli tanıtım",
+    text: "Fotoğraf ve ilan içeriğini mülkün güçlü yönlerini doğru anlatacak şekilde hazırlıyoruz.",
   },
   {
-    icon: "clock",
-    title: "Süreci başından sonuna takip ediyoruz",
-    text: "Gösterim, teklif ve müzakere aşamalarında iletişimi sürdürüyoruz.",
+    icon: "route",
+    title: "Süreç koordinasyonu",
+    text: "Gösterim, teklif ve müzakere aşamalarındaki iletişimi düzenli takip ediyoruz.",
   },
   {
     icon: "building",
-    title: "Yeni yaşam projeleriyle alternatifler sunuyoruz",
-    text: "Yeni konut projelerini özellikleri ve konumlarıyla tanıtmayı amaçlıyoruz.",
+    title: "Yeni proje iş birlikleri",
+    text: "Yeni konut projelerini doğru bilgi ve profesyonel sunumla alıcılarla buluşturmayı hedefliyoruz.",
   },
 ];
 
 function Arrow() {
-  return <span className={styles.arrow} aria-hidden="true">›</span>;
+  return (
+    <svg className={styles.arrow} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 12h15M13 5l7 7-7 7" />
+    </svg>
+  );
 }
 
 function Brand({ tone = "ivory" }: { tone?: "ivory" | "petrol" | "bordo" }) {
@@ -79,16 +83,43 @@ function Brand({ tone = "ivory" }: { tone?: "ivory" | "petrol" | "bordo" }) {
 
   return (
     <a className={styles.brand} href="/" aria-label="YESA Realty ana sayfa">
-      <img src={logos[tone]} alt="YESA Realty" />
+      <span className={styles.brandMark}>
+        <img src={logos[tone]} alt="" />
+      </span>
+      <span className={styles.brandWordmark}>
+        <strong>YESA</strong>
+        <small>R E A L T Y</small>
+      </span>
     </a>
   );
 }
 
-function ReasonIcon({ name }: { name: string }) {
-  const shared = {
+function CategoryIcon({ name }: { name: string }) {
+  const props = {
     fill: "none",
     stroke: "currentColor",
-    strokeWidth: 1.45,
+    strokeWidth: 1.35,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+  };
+
+  let drawing;
+  if (name === "home") {
+    drawing = <><path d="m3 11 9-7 9 7" /><path d="M5.5 10v10h13V10M9 20v-6h6v6" /></>;
+  } else if (name === "building") {
+    drawing = <><path d="M4 20V7l8-4 8 4v13M2 20h20" /><path d="M8 9h1M15 9h1M8 13h1M15 13h1M11 20v-4h2v4" /></>;
+  } else {
+    drawing = <><path d="M3 12.5 7.5 8l4 2.5 3-2.5 6.5 5" /><path d="m8.5 13.5 2 2a2 2 0 0 0 2.8 0l4.2-4" /><path d="m4 11-2 2 4.5 5 2-2M20 11l2 2-4.5 5-2-2" /><path d="m10 8 2-2 2 2" /></>;
+  }
+
+  return <svg viewBox="0 0 24 24" aria-hidden="true" {...props}>{drawing}</svg>;
+}
+
+function ReasonIcon({ name }: { name: string }) {
+  const props = {
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.35,
     strokeLinecap: "round" as const,
     strokeLinejoin: "round" as const,
   };
@@ -101,28 +132,27 @@ function ReasonIcon({ name }: { name: string }) {
     case "shield":
       drawing = <><path d="M12 3 20 6v5.3c0 5.2-3.4 8.4-8 9.7-4.6-1.3-8-4.5-8-9.7V6l8-3Z" /><path d="m8.5 12 2.3 2.3 4.8-5" /></>;
       break;
-    case "home":
-      drawing = <><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1V10Z" /><path d="M8 21v-7h8v7" /></>;
+    case "chart":
+      drawing = <><path d="M4 20V12M10 20V8M16 20V4M22 20H2" /><path d="m3 8 5-3 5 1 7-5" /></>;
       break;
-    case "users":
-      drawing = <><circle cx="9" cy="8" r="3" /><path d="M3 20v-1.5A5.5 5.5 0 0 1 8.5 13h1A5.5 5.5 0 0 1 15 18.5V20" /><path d="M16 5.2a3 3 0 0 1 0 5.7M17 13.2a5 5 0 0 1 4 4.9V20" /></>;
+    case "camera":
+      drawing = <><path d="M3 8h4l1.5-2h7L17 8h4v11H3z" /><circle cx="12" cy="13.5" r="3.5" /></>;
       break;
-    case "clock":
-      drawing = <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.5 2" /><path d="M9 2h6" /></>;
+    case "route":
+      drawing = <><circle cx="6" cy="18" r="2" /><circle cx="18" cy="6" r="2" /><path d="M8 18h4a3 3 0 0 0 3-3V9a3 3 0 0 1 3-3" /></>;
       break;
     default:
       drawing = <><path d="M3 21V8l5-3v16M8 21h13V3l-7 3v15M12 10h2M12 13h2M12 16h2M17 9h1M17 12h1M17 15h1" /><path d="M1 21h22" /></>;
   }
 
-  return <svg viewBox="0 0 24 24" aria-hidden="true" {...shared}>{drawing}</svg>;
+  return <svg viewBox="0 0 24 24" aria-hidden="true" {...props}>{drawing}</svg>;
 }
 
 export default function Home() {
   return (
     <main className={styles.home}>
       <section className={styles.hero}>
-        <div className={styles.heroCoast} role="img" aria-label="Trabzon’un Karadeniz kıyısı ve şehir manzarası" />
-        <div className={styles.heroVilla} aria-hidden="true" />
+        <div className={styles.heroPhoto} role="img" aria-label="Yamaçta konumlanan çağdaş konutlar ve akşam manzarası" />
         <div className={styles.heroShade} />
 
         <header className={styles.header}>
@@ -132,7 +162,7 @@ export default function Home() {
               <a href="/portfoy">Satılık & Kiralık</a>
               <a href="#yeni-yasam-projeleri">Yeni Yaşam Projeleri</a>
               <a href="#neden-biz">Neden Biz?</a>
-              <a href="/bolgeler">Rehber</a>
+              <a href="/bolgeler">Bölge Rehberi</a>
               <a href="#neden-biz">Hakkımızda</a>
               <a href="#iletisim">İletişim</a>
             </nav>
@@ -144,7 +174,6 @@ export default function Home() {
                 <a href="#yeni-yasam-projeleri">Yeni Yaşam Projeleri</a>
                 <a href="#neden-biz">Neden Biz?</a>
                 <a href="/bolgeler">Bölge Rehberi</a>
-                <a href="#neden-biz">Hakkımızda</a>
                 <a href="#iletisim">İletişim</a>
               </nav>
             </details>
@@ -153,12 +182,15 @@ export default function Home() {
 
         <div className={styles.heroInner}>
           <div className={styles.heroCopy}>
-            <p className={styles.eyebrowLight}>TRABZON’DA GAYRİMENKULÜN DOĞRU ADRESİ</p>
+            <p className={styles.eyebrowLight}>TRABZON’DA GAYRİMENKUL DANIŞMANLIĞI</p>
             <h1>Hayalinizdeki<br />Yaşam, <em>Doğru</em><br /><em>Adresle Başlar.</em></h1>
             <p className={styles.heroLead}>Trabzon’un güzelliklerini, güvenilir bir emlak tecrübesiyle keşfedin.</p>
             <a className={styles.primaryButton} href="/portfoy">Portföyü Keşfet <Arrow /></a>
           </div>
-          <a className={styles.scrollCue} href="#hizmetler"><span />Aşağı kaydırın</a>
+          <div className={styles.heroBottom}>
+            <a className={styles.scrollCue} href="#hizmetler"><span />Aşağı kaydırın</a>
+            <span className={styles.heroLocation}>TRABZON <i /> TÜRKİYE</span>
+          </div>
         </div>
       </section>
 
@@ -169,7 +201,7 @@ export default function Home() {
               <img src={category.image} alt={category.alt} />
               <span className={styles.categoryShade} />
               <span className={styles.categoryCopy}>
-                <span className={styles.categoryIcon} aria-hidden="true">{category.icon}</span>
+                <span className={styles.categoryIcon}><CategoryIcon name={category.icon} /></span>
                 <strong>{category.title}</strong>
               </span>
               <span className={styles.categoryArrow}><Arrow /></span>
@@ -179,12 +211,14 @@ export default function Home() {
       </section>
 
       <section className={styles.why} id="neden-biz">
-        <img className={styles.whyWatermark} src="/yesa-logo-petrol.png" alt="" aria-hidden="true" />
+        <span className={styles.whyWatermark} aria-hidden="true">
+          <img src="/yesa-logo-petrol.png" alt="" />
+        </span>
         <div className={styles.whyIntro}>
-          <p className={styles.eyebrowDark}>YESA REALTY</p>
+          <p className={styles.eyebrowDark}>YESA REALTY YAKLAŞIMI</p>
           <h2>Neden<br /><em>YESA Realty?</em></h2>
-          <p>Gayrimenkulünüzü yalnızca pazarlamıyor, sürecin tamamını önemsiyoruz. Doğru bilgi, profesyonel yaklaşım ve güçlü bölge bilgimizle her adımda yanınızdayız.</p>
-          <a className={styles.darkLink} href="/mulkumu-satmak-istiyorum">Bizi daha yakından tanıyın <Arrow /></a>
+          <p>Gayrimenkul kararları yalnızca bir ilan yayınlamaktan ibaret değil. Doğru fiyatlama, özenli tanıtım ve güvenilir iletişimle sürecin her aşamasını önemsiyoruz.</p>
+          <a className={styles.darkLink} href="/mulkumu-satmak-istiyorum">Çalışma yaklaşımımızı tanıyın <Arrow /></a>
         </div>
         <div className={styles.reasonGrid}>
           {reasons.map((reason) => (
@@ -199,20 +233,12 @@ export default function Home() {
 
       <section className={styles.projectBanner} id="yeni-yasam-projeleri">
         <div className={styles.projectContent}>
-          <p className={styles.eyebrowDark}>YESA REALTY İŞ BİRLİĞİYLE</p>
+          <p className={styles.eyebrowLight}>YESA REALTY İŞ BİRLİĞİYLE</p>
           <h2>Yeni Yaşam<br /><em>Projeleri</em></h2>
-          <p>Geleceğin yaşam alanlarını bugünden keşfedin. Yeni konut projelerini mimari özellikleri, konumları ve sundukları olanaklarla yakından tanıyın.</p>
+          <p>Yeni konut projelerini; mimari özellikleri, konumları ve sundukları yaşam olanaklarıyla yakından tanıyın.</p>
           <a className={styles.projectButton} href="/mulk-ariyorum">Projeler hakkında bilgi alın <Arrow /></a>
         </div>
-        <div className={styles.projectImage} role="img" aria-label="Modern apartmanlardan oluşan yeni konut projesi" />
-      </section>
-
-      <section className={styles.portfolioStrip}>
-        <div>
-          <p className={styles.eyebrowDark}>YESA REALTY PORTFÖYÜ</p>
-          <h2>Doğru gayrimenkul,<br /><em>doğru danışmanlık.</em></h2>
-        </div>
-        <a className={styles.darkLink} href="/portfoy">Satılık ve kiralık portföyleri inceleyin <Arrow /></a>
+        <div className={styles.projectImage} role="img" aria-label="Çağdaş mimaride yeni konut projesi" />
       </section>
 
       <section className={styles.regions} id="bolge-rehberi">
@@ -235,27 +261,26 @@ export default function Home() {
 
       <section className={styles.closing} id="iletisim">
         <div className={styles.closingInner}>
-          <div className={styles.closingBrand}><Brand tone="ivory" /></div>
-          <div className={styles.closingCopy}>
-            <h2>Doğru Emlak,<br /><em>Doğru Adres.</em></h2>
-            <p>YESA Realty ile hayallerinize bir adım daha yakınsınız.</p>
-            <a className={styles.closingButton} href="/ucretsiz-degerleme">Bizimle İletişime Geçin <Arrow /></a>
-          </div>
-          <svg className={styles.skyline} viewBox="0 0 460 130" aria-hidden="true">
-            <path d="M4 116h452M30 116V76h35v40M38 76V58h19v18M44 58V40h8v18M78 116V88h32v28M87 88V72h14v16M125 116V54h34v62M134 54V38h16v16M141 38V25h4v13M174 116V82h40v34M185 82V66h18v16M229 116V61h42v55M239 61V45h22v16M284 116V90h31v26M326 116V48h39v68M337 48V31h17v17M344 31V17h4v14M382 116V80h30v36M391 80V63h12v17M425 116V92h21v24" />
+          <p className={styles.eyebrowLight}>YESA REALTY · TRABZON</p>
+          <h2>Doğru Emlak,<br /><em>Doğru Adres.</em></h2>
+          <p>Gayrimenkulünüzü değerlendirmek veya aradığınız yaşam alanını bulmak için YESA Realty ile iletişime geçin.</p>
+          <a className={styles.closingButton} href="/ucretsiz-degerleme">Bizimle İletişime Geçin <Arrow /></a>
+          <span className={styles.closingWatermark}>YESA</span>
+          <svg className={styles.skyline} viewBox="0 0 520 140" aria-hidden="true">
+            <path d="M0 128h520M26 128V89h26v39M34 89V70h11v19M66 128V101h37v27M79 101V82h11v19M120 128V52h33v76M129 52V38h15v14M166 128V89h42v39M178 89V73h17v16M221 128V67h43v61M232 67V49h20v18M279 128V95h34v33M325 128V43h43v85M337 43V28h18v15M382 128V84h38v44M393 84V68h15v16M435 128V98h31v30M448 98V83h8v15" />
           </svg>
         </div>
       </section>
 
       <footer className={styles.footer}>
         <div className={styles.footerMain}>
-          <span>Gayrimenkulde özenli danışmanlık · Trabzon, Türkiye</span>
+          <Brand tone="ivory" />
+          <p>Gayrimenkulde özenli danışmanlık.<br />Trabzon, Türkiye</p>
           <nav aria-label="Alt menü">
             <a href="/portfoy">Portföy</a>
             <a href="#yeni-yasam-projeleri">Yeni Yaşam Projeleri</a>
             <a href="#neden-biz">Neden YESA Realty?</a>
             <a href="/bolgeler">Bölge Rehberi</a>
-            <a href="/hesaplama-merkezi">Hesaplama Merkezi</a>
             <a href="/ucretsiz-degerleme">İletişim</a>
           </nav>
         </div>
