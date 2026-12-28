@@ -202,7 +202,7 @@ export default function Home() {
           <p className={styles.eyebrowDark}>YESA REALTY İŞ BİRLİĞİYLE</p>
           <h2>Yeni Yaşam<br /><em>Projeleri</em></h2>
           <p>Geleceğin yaşam alanlarını bugünden keşfedin. Yeni konut projelerini mimari özellikleri, konumları ve sundukları olanaklarla yakından tanıyın.</p>
-          <a className={styles.projectButton} href="/mulk-ariyorum">Projeleri İncele <Arrow /></a>
+          <a className={styles.projectButton} href="/mulk-ariyorum">Projeler hakkında bilgi alın <Arrow /></a>
         </div>
         <div className={styles.projectImage} role="img" aria-label="Modern apartmanlardan oluşan yeni konut projesi" />
       </section>
