@@ -342,7 +342,7 @@ export default function YonetimPage() {
     const escapeCsv = (value: unknown) => {
       const text = value == null ? "" : typeof value === "string" ? value : String(value);
       // Prefix formula-like text cells so spreadsheet apps do not execute user-provided content.
-      const safeText = typeof value === "string" && /^[\s\uFEFF]*[=+\-@]/u.test(text)
+      const safeText = typeof value === "string" && /^[\s\uFEFF]*[=+@-]/u.test(text)
         ? `'${text}`
         : text;
       return `"${safeText.replace(/"/g, '""')}"`;
