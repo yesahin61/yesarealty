@@ -62,7 +62,8 @@ function unitPrice(property: ComparisonProperty): string {
   const price = parseTurkishNumber(property.price);
   const area = parseTurkishNumber(property.area);
   if (price === null || area === null) return "—";
-  return `${Math.round(price / area).toLocaleString("tr-TR")} TL / m²`;
+  const period = property.operation === "Kiralık" ? " TL / m² / ay" : " TL / m²";
+  return `${Math.round(price / area).toLocaleString("tr-TR")}${period}`;
 }
 
 export default function ListingComparisonPage() {
@@ -176,7 +177,7 @@ export default function ListingComparisonPage() {
               </tbody>
             </table>
           </div>
-          <p className="yc-table-note">Birim fiyat, fiyat ve alan bilgileri girildiğinde otomatik hesaplanır. Sonuçlar girilen bilgilere dayanır; ilan verileri YESA Realty tarafından doğrulanmış değildir.</p>
+          <p className="yc-table-note">Satılık mülklerde m² fiyatı, kiralık mülklerde aylık m² kira bedeli fiyat ve alan bilgilerine göre otomatik hesaplanır. Sonuçlar girilen bilgilere dayanır; ilan verileri YESA Realty tarafından doğrulanmış değildir.</p>
         </section>
 
         <div className="yc-privacy-note"><span>i</span><p><strong>Gizlilik notu</strong>Bu sayfaya girdiğiniz bilgiler herhangi bir sunucuya gönderilmez veya kaydedilmez. Sayfayı kapattığınızda karşılaştırma silinir.</p></div>
