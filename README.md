@@ -46,3 +46,10 @@ Dağıtım sağlayıcısının ortam değişkenlerine şu iki değeri ekleyin:
 - `YESA_ADMIN_PASSWORD`: Güçlü ve benzersiz yönetim parolası.
 
 Bu değerleri Git'e eklemeyin veya kaynak koda yazmayın. Her iki değişken de tanımlı değilse bu yollar güvenli varsayılan olarak `503` yanıtı verir ve herkese açılmaz. Bu geçici kapı, kalıcı çok kullanıcılı hesap/rol sistemi değildir; gerçek müşteri verileri veya çevrimiçi başvuru kayıtları etkinleştirilmeden önce kalıcı kimlik doğrulama ve yetkilendirme kurulmalıdır. Yönetim ekranındaki kayıtlar hâlâ yalnızca tarayıcıdaki IndexedDB/localStorage ön izleme alanında tutulur.
+
+## Site ana adresi ve arama motorları
+
+Canlı yayına geçmeden önce dağıtım ortamında `NEXT_PUBLIC_SITE_URL` değişkenini sitenin gerçek ana adresiyle tanımlayın. Örnek biçim: `https://alanadiniz.com` (örnek adresi gerçek alan adınızla değiştirin; sonuna sayfa yolu eklemeyin).
+
+Bu adres tanımlandığında Next.js metadata tabanı, `/sitemap.xml` ve `/robots.txt` doğru ana alan adına göre üretilir. Değişken tanımlı değilse sitemap boş kalır ve robots dosyası yanlış bir alan adına sitemap bağlantısı vermez. Bu değişken bir parola değildir; canlı site adresidir.
+
