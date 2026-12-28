@@ -1,10 +1,9 @@
-import type { Metadata } from "next";
+import { createSiteMetadata } from "@/lib/site-metadata";
 
-export const metadata: Metadata = {
+export const metadata = createSiteMetadata({
   title: "Ekibimize Katılın | YESA Realty",
-  description:
-    "Trabzon'da gayrimenkul danışmanlığı alanında YESA Realty ile birlikte çalışmak isteyenler için ekip ve iş birliği başvuru sayfası.",
-};
+  description: "Trabzon'da gayrimenkul danışmanlığı alanında YESA Realty ile birlikte çalışmak isteyenler için ekip ve iş birliği başvuru sayfası.",
+});
 
 const principles = [
   {
