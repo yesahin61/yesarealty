@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import styles from "./SellPropertyForm.module.css";
-import { TURKISH_MOBILE_PHONE_PATTERN, TURKISH_MOBILE_PHONE_TITLE } from "@/lib/form-validation";
+import { NON_WHITESPACE_PATTERN, NON_WHITESPACE_TITLE, TURKISH_MOBILE_PHONE_PATTERN, TURKISH_MOBILE_PHONE_TITLE } from "@/lib/form-validation";
 
 const districts = [
   "Ortahisar",
@@ -172,7 +172,7 @@ export default function SellPropertyForm({ initialDistrict }: { initialDistrict?
                 </div>
                 <div className={styles.field}>
                   <label htmlFor="neighborhood">Mahalle</label>
-                  <input id="neighborhood" name="neighborhood" placeholder="Mahalle adı" />
+                  <input id="neighborhood" name="neighborhood" maxLength={120} placeholder="Mahalle adı" />
                 </div>
                 <div className={styles.field}>
                   <label htmlFor="area">Yaklaşık alan (m²)</label>
@@ -180,7 +180,7 @@ export default function SellPropertyForm({ initialDistrict }: { initialDistrict?
                 </div>
                 <div className={styles.field}>
                   <label htmlFor="rooms">Oda sayısı</label>
-                  <input id="rooms" name="rooms" placeholder="Örn. 3+1" />
+                  <input id="rooms" name="rooms" maxLength={30} placeholder="Örn. 3+1" />
                 </div>
                 <div className={styles.field}>
                   <label htmlFor="expectedPrice">Beklenti fiyatı (TL)</label>
@@ -188,7 +188,7 @@ export default function SellPropertyForm({ initialDistrict }: { initialDistrict?
                 </div>
                 <div className={styles.field}>
                   <label htmlFor="name">Adınız soyadınız *</label>
-                  <input id="name" name="name" autoComplete="name" required placeholder="Adınız soyadınız" />
+                  <input id="name" name="name" autoComplete="name" maxLength={100} pattern={NON_WHITESPACE_PATTERN} title={NON_WHITESPACE_TITLE} required placeholder="Adınız soyadınız" />
                 </div>
                 <div className={styles.field}>
                   <label htmlFor="phone">Telefon numaranız *</label>
@@ -198,7 +198,7 @@ export default function SellPropertyForm({ initialDistrict }: { initialDistrict?
 
               <div className={styles.field}>
                 <label htmlFor="notes">Mülkünüz hakkında eklemek istedikleriniz</label>
-                <textarea id="notes" name="notes" rows={4} placeholder="Mülkünüzün özellikleri veya sizin için önemli ayrıntılar..." />
+                <textarea id="notes" name="notes" rows={4} maxLength={1500} placeholder="Mülkünüzün özellikleri veya sizin için önemli ayrıntılar..." />
               </div>
 
               <p className={styles.formNotice}>
