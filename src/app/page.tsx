@@ -210,6 +210,9 @@ export default function Home() {
                 <Link href="/site-yasam-rehberi">Site & Yaşam Rehberi</Link>
                 <Link href="/ekibimize-katilin">Ekibimize Katılın</Link>
                 <Link href="/emlak-sozlugu">Türkiye Emlak Sözlüğü</Link>
+                <Link href="/hesaplama-merkezi">Hesaplama Merkezi</Link>
+                <Link href="/ilan-karsilastirma">İlan Karşılaştırma</Link>
+                <Link href="/harita">Harita ve Yakın Çevre</Link>
                 <Link href="/mulkumu-satmak-istiyorum">Mülkünüzü Bize Emanet Edin</Link>
               </nav>
             </details>
