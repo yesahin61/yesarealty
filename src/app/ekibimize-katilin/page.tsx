@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { createSiteMetadata } from "@/lib/site-metadata";
 
 export const metadata = createSiteMetadata({
@@ -47,14 +48,14 @@ export default function JoinOurTeamPage() {
   return (
     <main className="join-page">
       <header className="join-header">
-        <a className="join-brand" href="/" aria-label="YESA Realty ana sayfa">
+        <Link className="join-brand" href="/" aria-label="YESA Realty ana sayfa">
           YESA <span>REALTY</span>
-        </a>
+        </Link>
         <nav aria-label="Ekibimize katılın menüsü">
-          <a href="/portfoy">Portföyümüz</a>
-          <a href="/bolgeler">Bölge Rehberi</a>
-          <a href="/site-yasam-rehberi">Site & Yaşam Rehberi</a>
-          <a href="/">Ana sayfa</a>
+          <Link href="/portfoy">Portföyümüz</Link>
+          <Link href="/bolgeler">Bölge Rehberi</Link>
+          <Link href="/site-yasam-rehberi">Site & Yaşam Rehberi</Link>
+          <Link href="/">Ana sayfa</Link>
         </nav>
       </header>
 
@@ -79,7 +80,7 @@ export default function JoinOurTeamPage() {
         </div>
         <div className="join-intro-copy">
           <p>
-            YESA Realty'de gayrimenkul danışmanlığını yalnızca alım, satım ve kiralama
+            YESA Realty&apos;de gayrimenkul danışmanlığını yalnızca alım, satım ve kiralama
             işlemlerinden ibaret görmüyoruz. Doğru bilgiyi, özenli sunumu ve güvene
             dayalı iletişimi bir araya getiren bir çalışma kültürü oluşturmayı hedefliyoruz.
           </p>
@@ -151,14 +152,14 @@ export default function JoinOurTeamPage() {
         <div className="join-contact-note">
           <span>YESA REALTY · TRABZON</span>
           <p>Bu sayfa bir ön tanışma davetidir; belirli bir pozisyonun şu anda açık olduğu anlamına gelmez. Başvurular, ihtiyaçlar ve karşılıklı uygunluk doğrultusunda değerlendirilir.</p>
-          <a href="/#iletisim">İletişim bölümüne geçin <span>↗</span></a>
+          <Link href="/#iletisim">İletişim bölümüne geçin <span>↗</span></Link>
         </div>
       </section>
 
       <footer className="join-footer">
-        <a className="join-brand join-brand-light" href="/">YESA <span>REALTY</span></a>
+        <Link className="join-brand join-brand-light" href="/">YESA <span>REALTY</span></Link>
         <span>GAYRİMENKULDE ÖZENLİ BİR YAKLAŞIM · TRABZON</span>
-        <a href="/">Ana sayfaya dön ↗</a>
+        <Link href="/">Ana sayfaya dön ↗</Link>
       </footer>
     </main>
   );
