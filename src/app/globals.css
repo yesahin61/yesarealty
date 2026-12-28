@@ -6317,3 +6317,17 @@ h2,
   .yd-quality-alert{padding:15px}
   .yd-quality-alert p{font-size:12px}
 }
+
+
+/* YESA ADMIN - QUALITY FILTERS */
+.yd-quality-filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.yd-quality-filters button{display:inline-flex;align-items:center;gap:10px;min-height:38px;padding:8px 13px;border:1px solid #dedbd1;background:#fbfaf6;color:#687268;font:600 11px/1.3 Arial,sans-serif;cursor:pointer;transition:background .18s ease,border-color .18s ease,color .18s ease}
+.yd-quality-filters button span{display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 5px;border-radius:20px;background:#efede6;color:#77796f;font-size:10px}
+.yd-quality-filters button:hover{border-color:#a99a79;color:#315d4d}
+.yd-quality-filters button.is-active{border-color:#315d4d;background:#315d4d;color:#fff}
+.yd-quality-filters button.is-active span{background:rgba(255,255,255,.16);color:#fff}
+.yd-quality-filters button:focus-visible{outline:2px solid #a18f68;outline-offset:3px}
+.yd-quality-filter-empty{max-width:700px;margin:8px auto 0;padding:28px}
+.yd-quality-filter-empty h3{margin:0 0 8px;color:#34483b;font:400 23px/1.25 var(--serif,Georgia,serif)}
+.yd-quality-filter-empty p{margin:0 0 16px;color:#85877e;font:12px/1.6 Arial,sans-serif}
+@media(max-width:520px){.yd-quality-filters{display:grid;grid-template-columns:1fr}.yd-quality-filters button{justify-content:space-between}}
