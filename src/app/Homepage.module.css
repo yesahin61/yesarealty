@@ -849,9 +849,21 @@
   border-top: 1px solid #dedbd1;
 }
 .portfolioHubFooter > p {
+  display: flex;
+  max-width: 560px;
+  flex-direction: column;
+  gap: 5px;
   margin: 0;
-  color: #85877d;
-  font-size: 14px;
+  color: #777d73;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.portfolioDisclosureLabel {
+  color: #927d59;
+  font-family: var(--sans, Arial, Helvetica, sans-serif);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .16em;
 }
 .portfolioHubFooter > div {
   display: flex;

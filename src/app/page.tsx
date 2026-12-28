@@ -266,7 +266,11 @@ export default function Home() {
           </div>
 
           <div className={styles.portfolioHubFooter}>
-            <p>Gayrimenkul türünü seçerek portföy kataloğuna geçebilirsiniz.</p>
+            <p className={styles.portfolioDisclosure}>
+              <span className={styles.portfolioDisclosureLabel}>PORTFÖY BİLGİSİ</span>
+              Bu görseller gayrimenkul türlerini tanıtmak içindir; gerçek satılık veya kiralık ilan değildir.
+              Doğrulanmış YESA Realty portföyleri yayına hazır olduğunda katalogda yer alacaktır.
+            </p>
             <div>
               <Link className={styles.portfolioAllLink} href="/portfoy">Tüm portföyleri inceleyin <Arrow /></Link>
               <Link className={styles.portfolioOwnerLink} href="/mulkumu-satmak-istiyorum">Mülkünüzü portföyümüze ekleyin</Link>
