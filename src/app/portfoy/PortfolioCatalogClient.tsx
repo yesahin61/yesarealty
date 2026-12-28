@@ -1,3 +1,4 @@
+import Image from "next/image";
 "use client";
 
 import Link from "next/link";
@@ -96,7 +97,7 @@ export default function PortfolioCatalogClient({
     <main className="portfolio-catalogue">
       <header className="portfolio-catalogue-header">
         <Link href="/" className="portfolio-catalogue-brand" aria-label="YESA Realty ana sayfa">
-          <img src="/yesa-logo-petrol.png" alt="" />
+          <Image src="/yesa-logo-petrol.png" alt="" width={64} height={64} />
           <span>YESA <small>REALTY</small></span>
         </Link>
         <nav aria-label="Ana menü">
@@ -249,7 +250,7 @@ export default function PortfolioCatalogClient({
 
       <footer className="portfolio-catalogue-footer">
         <Link href="/" className="portfolio-catalogue-brand">
-          <img src="/yesa-logo-ivory.png" alt="" />
+          <Image src="/yesa-logo-ivory.png" alt="" width={64} height={64} />
           <span>YESA <small>REALTY</small></span>
         </Link>
         <span>GAYRİMENKULDE ÖZENLİ BİR YAKLAŞIM · TRABZON</span>
