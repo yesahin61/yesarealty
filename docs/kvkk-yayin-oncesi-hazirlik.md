@@ -131,3 +131,57 @@ Her metin versiyonlanmalı; hangi formda, hangi tarihte ve hangi sürümle göst
 - KVKK — [Başvuru Hakkı](https://www.kvkk.gov.tr/Icerik/2062/Basvuru-Hakki)
 
 Bu çalışma, mevzuata uygunluk garantisi veya hukuki danışmanlık yerine geçmez. Nihai metinler ve uygulama, işletmenin gerçek faaliyetleri üzerinden yetkin bir hukuk uzmanıyla değerlendirilmelidir.
+
+
+## 7. Kod üzerinden doğrulanan teknik veri akışları
+
+Bu bölüm kaynak kodunun statik incelemesidir; canlı tarayıcı/ağ trafiğinin yerine geçmez.
+
+### Harita kutucukları — OpenStreetMap
+
+- `src/components/map/MapCanvas.tsx` içindeki Leaflet `TileLayer`, `https://tile.openstreetmap.org/{z}/{x}/{y}.png` adresini kullanır.
+- Harita bileşeni ekranda açıldığında, görünen harita alanının kutucukları bu hizmetten istenir.
+- Haritada OpenStreetMap katkıcı atfı görünür durumdadır.
+- OpenStreetMap Foundation, kendi standart kutucuk sunucularının bağışlarla finanse edildiğini, en iyi çaba esasıyla sunulduğunu ve hizmet seviyesi garantisi (SLA) verilmediğini belirtir. Atıf, geçerli Referer, önbellekleme ve kapasite kurallarına uyulmalıdır. Kişisel veya gizli veri bu hizmete gönderilmemelidir.
+- Ticari ve yoğun ziyaretçi trafiğine sahip üretim kullanımı öncesinde, OSMF standart kutucuk hizmetini kalıcı ve garantili bir altyapı gibi kabul etmeden lisans/kapasite koşulları uygun bir harita sağlayıcısı veya kendi barındırılan çözüm değerlendirilmelidir.
+
+### Yakın çevre sorguları — Overpass API
+
+İki farklı akış doğrulandı:
+
+1. **`/harita`:** Kullanıcı haritada bir nokta seçer veya koordinat girer. Sadece “Yakın çevreyi getir” düğmesine bastığında `src/components/map/MapExperience.tsx`, `https://overpass-api.de/api/interpreter` adresine POST isteği gönderir. İstek gövdesindeki sorgu seçilen enlem, boylam ve arama yarıçapını içerir.
+2. **Yönetim portföy önizlemesi:** `src/components/property/PropertyLocationExperience.tsx`, `src/app/portfoy/oncesleme/[id]/PropertyPreviewClient.tsx` içinde kullanılır. Koordinatları olan bir önizleme açıldığında `useEffect` sorguyu otomatik başlatır; arama yarıçapı değiştiğinde yeniden sorgular. Böylece önizleme mülkünün koordinatları Overpass hizmetine iletilir.
+   
+**Önemli düzeltme:** Kamuya açık örnek portföy detay sayfası `/portfoy/[slug]` bu harita bileşenini kullanmıyor. Otomatik yakın çevre sorgusu yalnızca koordinatı olan yönetim önizlemesinde doğrulanmıştır. Yönetim/önizleme yolları geliştirme dışı dağıtımlarda mevcut geçici erişim kapısına tabidir; bu, kalıcı çok kullanıcılı hesap sistemi değildir.
+
+Overpass'ın herkese açık örnekleri sınırlı ve paylaşımlı kaynaklardır. Proje dokümantasyonu yüksek trafik alan uygulamaların genel açık örneği tek başına sürekli bir uygulama arka ucu olarak kullanmamasını, ihtiyaca göre kendi örneğini veya sürdürülebilir bir hizmeti değerlendirmesini önerir. Bu nedenle üretime geçiş ve trafik artışı öncesinde servis kapasitesi, kullanım koşulları ve alternatif sağlayıcılar karara bağlanmalıdır.
+
+### Harici font ve görseller
+
+Kaynak kodunda şu harici alan adları bulundu:
+
+- `fonts.googleapis.com`: `src/app/globals.css` içindeki Google Fonts CSS `@import` isteği. Font dosyaları için Google Fonts yanıtının yönlendirdiği ek alan adları ağ panelinde ayrıca doğrulanmalıdır.
+- `images.unsplash.com`: CSS ve Next Image kaynaklarında yer alan görseller.
+- `images.pexels.com`: CSS ve Next Image kaynaklarında yer alan görseller.
+- `www.akcaabat.bel.tr`: en az bir belediye görseli.
+
+Next Image ile yüklenen görsellerin bir kısmı Next.js görsel optimizasyon rotası üzerinden, CSS arka plan görselleri ise tarayıcıdan doğrudan harici kaynağa istek oluşturabilir. Hangi isteğin hangi yoldan gerçekleştiği canlı ağ panelinde kontrol edilmelidir.
+
+### Tarayıcı depolaması ve çerezler
+
+- `src/lib/property-preview-storage.ts`, yönetim portföy önizlemeleri için IndexedDB ve hafif metadata yedeği olarak localStorage kullanır.
+- `src/app/portfoy/oncesleme/[id]/PropertyPreviewClient.tsx`, eski önizleme kayıtları için sessionStorage uyumluluk okuması içerir.
+- Bunlar tarayıcı depolama API'leridir; HTTP çerezi olarak adlandırılmamalıdır. Önizleme verileri merkezi bir veri tabanına veya ortak sunucu depolamasına gönderilmez.
+- İncelenen `package.json` dosyasında bir analitik, reklam veya çerez yönetim paketi bulunmuyor. `src/app/layout.tsx` içinde de açıkça eklenmiş bir üçüncü taraf takip betiği görülmüyor. Bu sınırlı kaynak incelemesi, tüm canlı yanıt başlıklarında veya barındırma/CDN katmanında çerez bulunmadığını kanıtlamaz.
+- Uygulamada çerezlerin ve benzer teknolojilerin gerçekten çalışıp çalışmadığı; yeni/geri dönen ziyaretçi senaryolarında, temiz tarayıcı profiliyle, canlı alan adında DevTools Network ve Application/Storage panelleri üzerinden kontrol edilmelidir. `Set-Cookie` yanıtları, birinci/üçüncü taraf çerezleri, localStorage, sessionStorage ve IndexedDB ayrı ayrı kaydedilmelidir.
+
+### Bu aşamadaki sonuç
+
+Statik kod incelemesinde açıkça görülen harita, font, görsel ve tarayıcı depolama akışları yukarıda listelenmiştir. **Henüz yapılmamış işler:** Canlı sitenin tam ağ kaydı; gerçek çerez adları/süreleri/sağlayıcıları; CDN ve barındırma günlükleri; üçüncü taraf isteklerinin tarayıcıya mı yoksa sunucu görsel optimizasyonuna mı gittiği; tüm sayfaların farklı kullanıcı/izin durumlarındaki davranışları. Bunlar doğrulanmadan kesin çerez envanteri veya yurt dışı aktarım listesi tamamlandı denmemelidir.
+
+## 8. Çerezler ve harita hizmetleri için resmî teknik/hukuki kaynaklar
+
+- KVKK — [Çerez Uygulamaları Hakkında Rehber](https://www.kvkk.gov.tr/SharedFolderServer/CMSFiles/fb193dbb-b159-4221-8a7b-3addc083d33f.pdf): çerez bazında amaç, süre, taraf, işleme şartı ve aydınlatma değerlendirmesi.
+- KVKK — [23/12/2022 tarihli ve 2022/1358 sayılı Kurul karar özeti](https://www.kvkk.gov.tr/Icerik/7595/2022-1358): zorunlu çerezler ile zorunlu olmayan işlevsel, analitik ve reklam çerezleri arasındaki değerlendirme.
+- OpenStreetMap Foundation — [Tile Usage Policy](https://operations.osmfoundation.org/policies/tiles/): standart kutucuk hizmetinin atıf, Referer, önbellekleme, kapasite ve gizlilik koşulları.
+- Overpass API — [Public instances / Commons](https://dev.overpass-api.de/overpass-doc/en/preface/commons.html): paylaşımlı açık örneklerin kapasite ve aşırı kullanım ilkeleri.
