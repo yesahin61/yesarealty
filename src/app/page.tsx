@@ -20,7 +20,7 @@ const categories = [
   {
     title: "Yeni Yaşam Projeleri",
     href: "#yeni-yasam-projeleri",
-    image: "https://images.unsplash.com/photo-1785255992721-df159630c0fe?auto=format&fit=crop&w=1400&q=90",
+    image: "https://images.unsplash.com/photo-1768638687896-35bde623d532?auto=format&fit=crop&w=1400&q=90",
     alt: "Çağdaş mimariye sahip yeni konut yapısı",
     icon: "building",
   },
