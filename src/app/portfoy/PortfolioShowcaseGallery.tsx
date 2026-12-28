@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type GalleryPhoto = {
   url: string;
@@ -17,6 +17,59 @@ export default function PortfolioShowcaseGallery({
   title,
 }: PortfolioShowcaseGalleryProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+
+  function openGallery(index: number, trigger: HTMLButtonElement) {
+    triggerRef.current = trigger;
+    setActiveIndex(index);
+  }
+
+  const isOpen = activeIndex !== null;
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    closeButtonRef.current?.focus();
+
+    function keepFocusInside(event: KeyboardEvent) {
+      if (event.key !== "Tab") return;
+
+      const focusable = Array.from(
+        dialog.querySelectorAll<HTMLButtonElement>("button:not([disabled])"),
+      );
+      if (focusable.length === 0) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const focusIsOutside = !dialog.contains(document.activeElement);
+
+      if (focusIsOutside) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    dialog.addEventListener("keydown", keepFocusInside);
+    return () => {
+      dialog.removeEventListener("keydown", keepFocusInside);
+      triggerRef.current?.focus();
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     if (activeIndex === null) return;
@@ -52,7 +105,7 @@ export default function PortfolioShowcaseGallery({
           type="button"
           className="property-showcase-gallery-main"
           aria-label={`Fotoğrafı büyüt: ${photos[0].alt}`}
-          onClick={() => setActiveIndex(0)}
+          onClick={(event) => openGallery(0, event.currentTarget)}
           style={{ backgroundImage: `url("${photos[0].url}")` }}
         >
           <span className="property-showcase-photo-count">
@@ -67,7 +120,7 @@ export default function PortfolioShowcaseGallery({
               className="property-showcase-gallery-tile"
               key={photo.url}
               aria-label={`Fotoğrafı büyüt: ${photo.alt}`}
-              onClick={() => setActiveIndex(index + 1)}
+              onClick={(event) => openGallery(index + 1, event.currentTarget)}
               style={{ backgroundImage: `url("${photo.url}")` }}
             >
               <span>0{index + 2}</span>
@@ -78,8 +131,10 @@ export default function PortfolioShowcaseGallery({
 
       {activePhoto && activeIndex !== null ? (
         <div
+          ref={dialogRef}
           className="property-showcase-lightbox"
           role="dialog"
+          tabIndex={-1}
           aria-modal="true"
           aria-label={`${title} fotoğraf galerisi`}
           onMouseDown={(event) => {
@@ -87,6 +142,7 @@ export default function PortfolioShowcaseGallery({
           }}
         >
           <button
+            ref={closeButtonRef}
             type="button"
             className="property-showcase-lightbox-close"
             onClick={() => setActiveIndex(null)}
