@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import styles from "./PropertySearchForm.module.css";
+import { TURKISH_MOBILE_PHONE_PATTERN, TURKISH_MOBILE_PHONE_TITLE } from "@/lib/form-validation";
 
 const districts = ["Ortahisar", "Akçaabat", "Yomra", "Arsin", "Maçka", "Çarşıbaşı", "Vakfıkebir", "Beşikdüzü", "Diğer"];
 const types = ["Daire", "Villa / Müstakil", "Arsa", "Tarla / Arazi", "İş yeri", "Diğer"];
@@ -128,7 +129,7 @@ export default function PropertySearchForm() {
                 <div className={styles.field}><label htmlFor="search-budget-min">Minimum bütçe (TL)</label><input id="search-budget-min" name="budgetMin" type="number" min="0" placeholder="İsteğe bağlı" onChange={(event) => event.currentTarget.setCustomValidity("")} /></div>
                 <div className={styles.field}><label htmlFor="search-budget-max">Maksimum bütçe (TL) *</label><input id="search-budget-max" name="budgetMax" type="number" min="0" required placeholder="Bütçe üst sınırınız" onChange={(event) => event.currentTarget.setCustomValidity("")} /></div>
                 <div className={styles.field}><label htmlFor="search-name">Adınız soyadınız *</label><input id="search-name" name="name" autoComplete="name" required placeholder="Adınız soyadınız" /></div>
-                <div className={styles.field}><label htmlFor="search-phone">Telefon numaranız *</label><input id="search-phone" name="phone" type="tel" autoComplete="tel" required placeholder="05XX XXX XX XX" /></div>
+                <div className={styles.field}><label htmlFor="search-phone">Telefon numaranız *</label><input id="search-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" pattern={TURKISH_MOBILE_PHONE_PATTERN} title={TURKISH_MOBILE_PHONE_TITLE} maxLength={20} required placeholder="05XX XXX XX XX" /></div>
               </div>
               <div className={styles.field}><label htmlFor="search-notes">Diğer tercihleriniz</label><textarea id="search-notes" name="notes" rows={4} placeholder="Site, kat, manzara, ulaşım veya sizin için önemli diğer ayrıntılar..." /></div>
               <p className={styles.formNotice}>Bu aşamada form yalnızca tasarım önizlemesidir. Bilgileriniz gönderilmez veya saklanmaz.</p>
