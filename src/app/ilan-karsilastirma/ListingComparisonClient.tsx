@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 
 type ComparisonProperty = {
   id: number;
@@ -21,6 +21,44 @@ type ComparisonProperty = {
 type EditableKey = Exclude<keyof ComparisonProperty, "id">;
 
 const COMPARISON_STORAGE_KEY = "yesa-realty-listing-comparison-v1";
+const COMPARISON_STORAGE_EVENT = "yesa-realty:comparison-storage";
+let fallbackComparisonSnapshot = "";
+
+function subscribeToComparison(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener(COMPARISON_STORAGE_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(COMPARISON_STORAGE_EVENT, callback);
+  };
+}
+
+function getComparisonSnapshot(): string {
+  try {
+    return `available:${window.localStorage.getItem(COMPARISON_STORAGE_KEY) ?? ""}`;
+  } catch {
+    return `unavailable:${fallbackComparisonSnapshot}`;
+  }
+}
+
+function getServerComparisonSnapshot(): string {
+  return "available:";
+}
+
+function saveComparison(entries: ComparisonProperty[]): boolean {
+  const serialized = JSON.stringify(entries);
+  fallbackComparisonSnapshot = serialized;
+
+  let saved = true;
+  try {
+    window.localStorage.setItem(COMPARISON_STORAGE_KEY, serialized);
+  } catch {
+    saved = false;
+  }
+
+  window.dispatchEvent(new Event(COMPARISON_STORAGE_EVENT));
+  return saved;
+}
 
 function isComparisonProperty(value: unknown): value is ComparisonProperty {
   if (typeof value !== "object" || value === null) return false;
@@ -41,22 +79,24 @@ function isComparisonProperty(value: unknown): value is ComparisonProperty {
   );
 }
 
-function loadSavedComparison(): ComparisonProperty[] | null {
-  try {
-    const saved = window.localStorage.getItem(COMPARISON_STORAGE_KEY);
-    if (!saved) return null;
+function getSavedComparison(snapshot: string): ComparisonProperty[] {
+  const serialized = snapshot.startsWith("unavailable:")
+    ? snapshot.slice("unavailable:".length)
+    : snapshot.slice("available:".length);
+  if (!serialized) return [emptyProperty(1), emptyProperty(2)];
 
-    const parsed: unknown = JSON.parse(saved);
+  try {
+    const parsed: unknown = JSON.parse(serialized);
     if (!Array.isArray(parsed) || parsed.length < 2 || parsed.length > 3 || !parsed.every(isComparisonProperty)) {
-      return null;
+      return [emptyProperty(1), emptyProperty(2)];
     }
 
     const ids = parsed.map((entry) => entry.id);
-    if (new Set(ids).size !== ids.length) return null;
+    if (new Set(ids).size !== ids.length) return [emptyProperty(1), emptyProperty(2)];
 
     return parsed;
   } catch {
-    return null;
+    return [emptyProperty(1), emptyProperty(2)];
   }
 }
 
@@ -107,54 +147,47 @@ function unitPrice(property: ComparisonProperty): string {
 }
 
 export default function ListingComparisonPage() {
-  const [entries, setEntries] = useState<ComparisonProperty[]>([emptyProperty(1), emptyProperty(2)]);
+  const comparisonSnapshot = useSyncExternalStore(
+    subscribeToComparison,
+    getComparisonSnapshot,
+    getServerComparisonSnapshot,
+  );
+  const entries = useMemo(() => getSavedComparison(comparisonSnapshot), [comparisonSnapshot]);
   const [notice, setNotice] = useState("");
-  const [storageReady, setStorageReady] = useState(false);
-  const [storageStatus, setStorageStatus] = useState<"saving" | "saved" | "unavailable">("saving");
-
-  useEffect(() => {
-    const savedEntries = loadSavedComparison();
-    if (savedEntries) {
-      setEntries(savedEntries);
-      setNotice("Önceki karşılaştırmanız bu tarayıcıdan geri yüklendi.");
-    }
-    setStorageReady(true);
-  }, []);
-
-  useEffect(() => {
-    if (!storageReady) return;
-
-    try {
-      window.localStorage.setItem(COMPARISON_STORAGE_KEY, JSON.stringify(entries));
-      setStorageStatus("saved");
-    } catch {
-      setStorageStatus("unavailable");
-    }
-  }, [entries, storageReady]);
+  const storageUnavailable = comparisonSnapshot.startsWith("unavailable:");
 
   const completedCount = useMemo(
     () => entries.filter((entry) => entry.title.trim() || entry.location.trim() || entry.price.trim()).length,
     [entries],
   );
 
+  function saveEntries(nextEntries: ComparisonProperty[]) {
+    const saved = saveComparison(nextEntries);
+    if (!saved) {
+      setNotice("Tarayıcı yerel saklama alanına erişemedi. Bu sekme açıkken karşılaştırmaya devam edebilirsiniz; sayfayı kapatırsanız bilgiler kaybolabilir.");
+    }
+  }
+
   function updateEntry(id: number, key: EditableKey, value: string) {
-    setEntries((current) => current.map((entry) => entry.id === id ? ({ ...entry, [key]: value } as ComparisonProperty) : entry));
+    saveEntries(entries.map((entry) => entry.id === id ? ({ ...entry, [key]: value } as ComparisonProperty) : entry));
   }
 
   function addEntry() {
     if (entries.length >= 3) return;
-    setEntries((current) => [...current, emptyProperty(Date.now())]);
+    const nextId = Math.max(Date.now(), ...entries.map((entry) => entry.id + 1));
+    saveEntries([...entries, emptyProperty(nextId)]);
     setNotice("Yeni karşılaştırma sütunu eklendi.");
   }
 
   function removeEntry(id: number) {
     if (entries.length <= 2) return;
-    setEntries((current) => current.filter((entry) => entry.id !== id));
+    saveEntries(entries.filter((entry) => entry.id !== id));
     setNotice("Karşılaştırma seçeneği kaldırıldı.");
   }
 
   function resetEntries() {
-    setEntries([emptyProperty(Date.now()), emptyProperty(Date.now() + 1)]);
+    const resetId = Date.now();
+    saveEntries([emptyProperty(resetId), emptyProperty(resetId + 1)]);
     setNotice("Karşılaştırma alanları temizlendi.");
   }
 
@@ -246,7 +279,7 @@ export default function ListingComparisonPage() {
           <span>i</span>
           <p>
             <strong>Gizlilik ve kayıt</strong>
-            {storageStatus === "unavailable"
+            {storageUnavailable
               ? "Tarayıcının yerel saklama alanına erişilemedi. Bu durumda sayfayı kapatırsanız karşılaştırma kaybolabilir."
               : "Karşılaştırmanız bu cihazdaki tarayıcı profilinde saklanır; YESA Realty sunucusuna gönderilmez. Aynı tarayıcıdan yeniden açtığınızda kaldığınız yerden devam edebilirsiniz. Tarayıcı verilerini temizlemek kayıtları silebilir."}
           </p>
