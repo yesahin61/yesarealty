@@ -190,7 +190,7 @@ export default async function PropertyDetailPage({
 
           <section className="property-showcase-heading">
             <div className="property-showcase-title-group">
-              <p className="property-showcase-eyebrow">YESA REALTY PORTFÖYÜ <span>·</span> {property.type}</p>
+              <p className="property-showcase-eyebrow">YESA REALTY SUNUM ÖRNEĞİ <span>·</span> {property.type}</p>
               <h1>{property.title}</h1>
               <p className="property-showcase-location"><span aria-hidden="true">⌖</span> {property.location} <i>·</i> Detaylı konum ilan kaydında belirtilecektir</p>
             </div>
@@ -273,13 +273,13 @@ export default async function PropertyDetailPage({
             <aside className="property-showcase-aside">
               <div className="property-showcase-contact-card">
                 <p className="property-showcase-eyebrow">YESA REALTY <span>·</span> TRABZON</p>
-                <h2>Bu portföyü <em>yakından</em> değerlendirelim.</h2>
-                <p>Portföyün güncel durumu, doğrulanmış özellikleri ve yerinde görüntüleme hakkında bilgi almak için bizimle iletişime geçin.</p>
-                <Link href="/#iletisim" className="property-showcase-primary-link">İletişime geçin <span>↗</span></Link>
-                <Link href="/mulk-ariyorum" className="property-showcase-secondary-link">Aradığınız mülkü bize anlatın →</Link>
+                <h2>Aradığınız yaşam alanını <em>birlikte</em> bulalım.</h2>
+                <p>Bu sayfa sunum tasarımını göstermek için hazırlanmış bir örnektir; gerçek bir satılık veya kiralık ilan değildir. İhtiyaçlarınızı paylaşın, uygun seçenekleri birlikte değerlendirelim.</p>
+                <Link href="/mulk-ariyorum" className="property-showcase-primary-link">Mülk arama formunu inceleyin <span>↗</span></Link>
+                <Link href="/mulkumu-satmak-istiyorum" className="property-showcase-secondary-link">Mülkünüzü YESA Realty ile değerlendirin →</Link>
                 <div className="property-showcase-aside-note">
-                  <span>ŞEFFAF BİLGİLENDİRME</span>
-                  <p>Fiyat ve mülk özellikleri yalnızca doğrulanmış gerçek ilan kaydıyla yayınlanacaktır.</p>
+                  <span>ÖRNEK SUNUM</span>
+                  <p>Bu sayfadaki görseller ve içerik sunum tasarımına aittir; doğrulanmış bir gayrimenkulü temsil etmez.</p>
                 </div>
               </div>
               <div className="property-showcase-owner-card">
