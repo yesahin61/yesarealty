@@ -4,7 +4,7 @@
 
 **Kontrol tarihi:** 28 Aralık 2026  
 **İncelenen dal:** `main`  
-**İncelenen son ana dal commit'i:** `29eb8280967cce67c076de5b68ae54e3d1e6cce2`
+**İncelenen son ana dal commit'i:** `d3cea72383a1c9852970a754b3530d6d9c819327`
 
 ## 1. Mevcut kodda doğrulanabilenler
 
@@ -185,3 +185,33 @@ Statik kod incelemesinde açıkça görülen harita, font, görsel ve tarayıcı
 - KVKK — [23/12/2022 tarihli ve 2022/1358 sayılı Kurul karar özeti](https://www.kvkk.gov.tr/Icerik/7595/2022-1358): zorunlu çerezler ile zorunlu olmayan işlevsel, analitik ve reklam çerezleri arasındaki değerlendirme.
 - OpenStreetMap Foundation — [Tile Usage Policy](https://operations.osmfoundation.org/policies/tiles/): standart kutucuk hizmetinin atıf, Referer, önbellekleme, kapasite ve gizlilik koşulları.
 - Overpass API — [Public instances / Commons](https://dev.overpass-api.de/overpass-doc/en/preface/commons.html): paylaşımlı açık örneklerin kapasite ve aşırı kullanım ilkeleri.
+
+
+## 9. Harita ve üçüncü taraf istekleri için karar notu — 28 Aralık 2026
+
+Bu bölüm, kaynak kodu üzerinden doğrulanan isteklerin hangi koşulda oluştuğunu daha açık hale getirir. Canlı tarayıcı ağ kaydı yapılmadan çerez adı, sağlayıcı log kapsamı veya kesin yurt dışı aktarım sonucu çıkarılamaz.
+
+| Akış | İstek ne zaman oluşur? | Koda göre gönderilen/verilen bilgi |
+|---|---|---|
+| OpenStreetMap kutucukları | Harita bileşeni görüntülendiğinde harita alanını çizmek için | Harita kutucuğu isteği ve standart HTTP istek bilgileri; seçilen mülk koordinatının kutucuk sunucusuna ayrıca gönderildiği bu kod incelemesinde doğrulanmadı. |
+| Overpass — `/harita` | Ziyaretçi konum seçip “Yakın çevreyi getir” düğmesine bastığında | Seçilen enlem-boylam, yarıçap ve yakın çevre kategorilerini içeren Overpass sorgusu. |
+| Overpass — yönetim önizlemesi | Koordinatı olan bir portföy önizlemesi açıldığında ve yarıçap değiştiğinde | Önizleme kaydındaki enlem-boylam, yarıçap ve aynı yakın çevre sorgusu; istek otomatik başlatılır. |
+| Google Fonts | Stil dosyasındaki CSS içe aktarımı nedeniyle sayfa stilleri yüklenirken | Tarayıcı Google Fonts CSS/font kaynaklarına istek yapar; gerçek font dosyası alan adları canlı Network kaydında doğrulanmalıdır. |
+| Unsplash/Pexels ve belediye görselleri | İlgili sayfa veya görsel yüklendiğinde | Görsel URL'sine yönelik istek; Next Image optimizasyon rotası ve CSS arka planı kullanımı birbirinden ayrılmalıdır. |
+
+### Çerez bildirimi ve izin arayüzü hakkında karar
+
+- Kaynak kodu taramasında uygulamaya eklenmiş bir analitik/reklam etiketi veya çerez yönetim paketi görülmedi.
+- Yönetim önizleme akışındaki localStorage, IndexedDB ve sessionStorage kullanımları çerez değildir; bunlar tarayıcı depolama mekanizmalarıdır.
+- Bu bulgular, canlı barındırma/CDN katmanında hiç çerez olmadığı veya üçüncü taraf isteklerinin hiçbir teknik veri işlemediği anlamına gelmez.
+- Bu nedenle henüz belirli çerez kategorileri veya süreleri varmış gibi gösteren bir izin penceresi eklenmemelidir. Önce canlı alan adında temiz tarayıcı profiliyle Network, Application/Storage ve yanıt başlıkları incelenmeli; her teknoloji amacı, zorunluluğu, sağlayıcısı ve süresiyle sınıflandırılmalıdır.
+- Zorunlu olmayan çerez veya benzer teknolojiler tespit edilirse, devreye alınmadan önce uygun hukuki değerlendirme ve tercih yönetimi tasarlanmalıdır. “Tümünü kabul et” görünümü, henüz envanteri çıkarılmamış teknolojilerin kullanımı için gerekçe oluşturmaz.
+
+### Üretim öncesi teknik kararlar
+
+1. Harita kutucukları ve Overpass açık örnekleri için kullanım koşulları, kapasite ve alternatif hizmet değerlendirmesi tamamlanmalı.
+2. Harita yakın çevre sorgusunda mülk koordinatının üçüncü taraf hizmete iletildiği kullanıcıya açıkça anlatılmalı; yönetim önizlemesindeki otomatik sorgu da ayrıca gözden geçirilmeli.
+3. Google Fonts'un tarayıcıdan üçüncü tarafa doğrudan istek oluşturmasını azaltmak için fontların lisansları doğrulanarak kendi alan adımızdan sunulması seçeneği değerlendirilmeli. Bu değişiklik yapılmış değildir.
+4. Canlı ağ kaydı, gerçek hosting/CDN yapılandırması ve sağlayıcı sözleşmeleri görülmeden nihai çerez/aktarım envanteri tamamlandı kabul edilmemeli.
+
+**Sonuç:** Şu aşamada yeni bir çerez banner'ı veya açık rıza kutusu eklenmedi. Bu bilinçli bir kapsam kararıdır; önce gerçek teknolojileri ve veri akışlarını doğrulamak gerekir.
