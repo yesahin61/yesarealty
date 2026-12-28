@@ -10,12 +10,20 @@ import { TURKISH_MOBILE_PHONE_PATTERN, TURKISH_MOBILE_PHONE_TITLE } from "@/lib/
 
 const districts = ["Ortahisar", "Akçaabat", "Yomra", "Arsin", "Maçka", "Çarşıbaşı", "Vakfıkebir", "Beşikdüzü", "Diğer"];
 const types = ["Daire", "Villa / Müstakil", "Arsa", "Tarla / Arazi", "İş yeri", "Diğer"];
+const operations = ["Satılık", "Kiralık"];
 
 export default function PropertySearchForm() {
   const searchParams = useSearchParams();
   const requestedDistrict = searchParams.get("district")?.trim() ?? "";
   const selectedDistrict = districts.includes(requestedDistrict) ? requestedDistrict : "";
   const requestedNeighborhood = searchParams.get("neighborhood")?.trim() ?? "";
+  const requestedOperation = searchParams.get("operation")?.trim() ?? "";
+  const selectedOperation = operations.includes(requestedOperation) ? requestedOperation : "Satılık";
+  const requestedPropertyType = searchParams.get("propertyType")?.trim() ?? "";
+  const selectedPropertyType = types.includes(requestedPropertyType) ? requestedPropertyType : "";
+  const hasPrefilledPreferences = Boolean(
+    selectedDistrict || requestedNeighborhood || operations.includes(requestedOperation) || selectedPropertyType,
+  );
   const [previewed, setPreviewed] = useState(false);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -104,9 +112,9 @@ export default function PropertySearchForm() {
             <span className={styles.previewTag}>FORM ÖNİZLEMESİ</span>
           </div>
 
-          {(selectedDistrict || requestedNeighborhood) && (
+          {hasPrefilledPreferences && (
             <p className={styles.formNotice}>
-              Bağlantı üzerinden gelen ilçe ve mahalle tercihiniz forma aktarıldı. Dilerseniz değiştirebilirsiniz.
+              Bağlantı üzerinden gelen arama tercihleriniz forma aktarıldı. Dilerseniz değiştirebilirsiniz.
             </p>
           )}
 
@@ -120,8 +128,8 @@ export default function PropertySearchForm() {
           ) : (
             <form onSubmit={handleSubmit} className={styles.form}>
               <div className={styles.fieldGrid}>
-                <div className={styles.field}><label htmlFor="search-intent">İşlem türü *</label><select id="search-intent" name="intent" required defaultValue="Satılık"><option>Satılık</option><option>Kiralık</option></select></div>
-                <div className={styles.field}><label htmlFor="search-type">Gayrimenkul türü *</label><select id="search-type" name="propertyType" required defaultValue=""><option value="" disabled>Seçiniz</option>{types.map((type) => <option key={type}>{type}</option>)}</select></div>
+                <div className={styles.field}><label htmlFor="search-intent">İşlem türü *</label><select id="search-intent" name="intent" required defaultValue={selectedOperation}><option>Satılık</option><option>Kiralık</option></select></div>
+                <div className={styles.field}><label htmlFor="search-type">Gayrimenkul türü *</label><select id="search-type" name="propertyType" required defaultValue={selectedPropertyType}><option value="" disabled>Seçiniz</option>{types.map((type) => <option key={type}>{type}</option>)}</select></div>
                 <div className={styles.field}><label htmlFor="search-district">Tercih ettiğiniz ilçe *</label><select id="search-district" name="district" required defaultValue={selectedDistrict}><option value="" disabled>İlçe seçiniz</option>{districts.map((district) => <option key={district}>{district}</option>)}</select></div>
                 <div className={styles.field}><label htmlFor="search-neighborhood">Mahalle tercihi</label><input id="search-neighborhood" name="neighborhood" defaultValue={requestedNeighborhood} placeholder="Varsa mahalle adı" /></div>
                 <div className={styles.field}><label htmlFor="search-area">Minimum / yaklaşık alan (m²)</label><input id="search-area" name="area" type="number" min="1" placeholder="Örn. 100" /></div>

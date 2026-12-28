@@ -195,6 +195,15 @@ export default async function PropertyDetailPage({
   if (!property) notFound();
 
   const [operationLabel, categoryLabel = property.type] = property.type.split(" · ");
+  const operationValue = operationLabel === "KİRALIK" ? "Kiralık" : "Satılık";
+  const searchTypeByCategory: Record<string, string> = {
+    KONUT: "Daire",
+    "MÜSTAKİL KONUT": "Villa / Müstakil",
+    ARSA: "Arsa",
+    TİCARİ: "İş yeri",
+  };
+  const searchTypeValue = searchTypeByCategory[categoryLabel] ?? "Diğer";
+  const propertySearchHref = `/mulk-ariyorum?operation=${encodeURIComponent(operationValue)}&propertyType=${encodeURIComponent(searchTypeValue)}`;
 
   return (
     <main className="property-showcase-page">
@@ -308,7 +317,7 @@ export default async function PropertyDetailPage({
                 <p className="property-showcase-eyebrow">YESA REALTY <span>·</span> TRABZON</p>
                 <h2>Aradığınız yaşam alanını <em>birlikte</em> bulalım.</h2>
                 <p>Bu sayfa sunum tasarımını göstermek için hazırlanmış bir örnektir; gerçek bir satılık veya kiralık ilan değildir. İhtiyaçlarınızı paylaşın, uygun seçenekleri birlikte değerlendirelim.</p>
-                <Link href="/mulk-ariyorum" className="property-showcase-primary-link">Mülk arama formunu inceleyin <span>↗</span></Link>
+                <Link href={propertySearchHref} className="property-showcase-primary-link">Mülk arama formunu inceleyin <span>↗</span></Link>
                 <Link href="/mulkumu-satmak-istiyorum" className="property-showcase-secondary-link">Mülkünüzü YESA Realty ile değerlendirin →</Link>
                 <div className="property-showcase-aside-note">
                   <span>ÖRNEK SUNUM</span>
