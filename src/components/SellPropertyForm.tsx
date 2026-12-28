@@ -184,7 +184,7 @@ export default function SellPropertyForm({ initialDistrict }: { initialDistrict?
                 </div>
                 <div className={styles.field}>
                   <label htmlFor="expectedPrice">Beklenti fiyatı (TL)</label>
-                  <input id="expectedPrice" name="expectedPrice" type="number" min="0" placeholder="İsteğe bağlı" />
+                  <input id="expectedPrice" name="expectedPrice" type="number" min="1" placeholder="İsteğe bağlı" />
                 </div>
                 <div className={styles.field}>
                   <label htmlFor="name">Adınız soyadınız *</label>
