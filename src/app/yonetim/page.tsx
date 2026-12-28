@@ -1,5 +1,7 @@
 ﻿"use client";
 
+/* eslint-disable @next/next/no-img-element -- These gallery images are browser-local FileReader data URLs from the IndexedDB preview flow; they are rendered directly instead of being sent to the remote image optimizer. */
+
 import Link from "next/link";
 import { deletePreviewProperty as deletePreviewPropertyFromStorage, loadPreviewProperties as loadPreviewPropertiesFromStorage, savePreviewProperty as savePreviewPropertyToStorage } from "@/lib/property-preview-storage";
 import type { Operation, PropertyDetails, PropertyListing, PropertyStatus, PropertyType } from "@/lib/property-listing";
