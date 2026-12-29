@@ -6417,3 +6417,35 @@ h2,
   .yp-gallery-cover-meta > span { font-size: 8px; letter-spacing: 1.4px; }
   .yp-gallery-cover-meta > small { font-size: 9px; }
 }
+
+
+/* YESA PROPERTY PREVIEW - GALLERY THUMBNAIL INDEXES */
+.yp-gallery-photo-index {
+  position: absolute;
+  z-index: 1;
+  top: 11px;
+  left: 11px;
+  display: grid;
+  width: 27px;
+  height: 27px;
+  place-items: center;
+  border: 1px solid rgba(245, 242, 232, .58);
+  background: rgba(20, 39, 32, .58);
+  color: #fbfaf6;
+  font: 10px/1 Arial, sans-serif;
+  letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.yp-gallery-more {
+  z-index: 2;
+}
+@media (max-width: 720px) {
+  .yp-gallery-photo-index {
+    top: 7px;
+    left: 7px;
+    width: 23px;
+    height: 23px;
+    font-size: 9px;
+  }
+}
