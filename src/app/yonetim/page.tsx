@@ -5,6 +5,7 @@
 import Link from "next/link";
 import { deletePreviewProperty as deletePreviewPropertyFromStorage, loadPreviewProperties as loadPreviewPropertiesFromStorage, replacePreviewProperties as replacePreviewPropertiesInStorage, savePreviewProperty as savePreviewPropertyToStorage } from "@/lib/property-preview-storage";
 import type { Operation, PropertyDetails, PropertyListing, PropertyStatus, PropertyType } from "@/lib/property-listing";
+import { portfolioShowcaseProperties } from "@/lib/portfolio-showcase-data";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 
@@ -34,12 +35,19 @@ type PreviewProperty = PropertyListing;
  };
 type DetailField = { key: string; label: string; placeholder: string };
 
-const initialProperties: PreviewProperty[] = [
-  { id: 1, title: "Modern yaşam için seçkin bir adres", type: "Konut", operation: "Satılık", location: "Trabzon", price: "Belirtilmedi", area: "—", status: "Tasarım örneği" },
-  { id: 2, title: "Size ait, sakin ve özel bir yaşam", type: "Müstakil", operation: "Satılık", location: "Trabzon", price: "Belirtilmedi", area: "—", status: "Tasarım örneği" },
-  { id: 3, title: "Geleceğe değer katacak bir alan", type: "Arsa", operation: "Satılık", location: "Trabzon", price: "Belirtilmedi", area: "—", status: "Tasarım örneği" },
-  { id: 4, title: "İşiniz için doğru konumda bir ticari alan", type: "Ticari", operation: "Kiralık", location: "Trabzon", price: "Belirtilmedi", area: "—", status: "Tasarım örneği" },
-];
+const initialProperties: PreviewProperty[] = portfolioShowcaseProperties.map((property, index) => ({
+  id: index + 1,
+  title: property.title,
+  type: property.category,
+  operation: property.operation,
+  location: property.location,
+  price: "Belirtilmedi",
+  area: "—",
+  status: "Tasarım örneği",
+  description: property.summary,
+  photos: property.gallery.map((image) => image.url),
+  coverIndex: 0,
+}));
 
 const initialLeads: PreviewLead[] = [
   { id: 101, name: "Örnek Başvuru 01", phone: "05XX XXX XX 01", category: "Mülk arıyorum", propertyType: "Konut", district: "Ortahisar", createdAt: "26.12.2026", status: "Yeni", summary: "3+1 konut arayışı için oluşturulmuş temsili başvuru. Bütçe ve mahalle tercihleri örnek veridir." },
