@@ -16,7 +16,7 @@ type Listing = {
   description: string;
 };
 
-const listings: Listing[] = Object.values(portfolioShowcaseProperties).map((property) => ({
+const listings: Listing[] = portfolioShowcaseProperties.map((property) => ({
   slug: property.slug,
   title: property.title,
   category: property.category,
