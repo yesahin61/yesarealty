@@ -176,9 +176,10 @@ export default function PropertyPreviewPage() {
                       key={`${index}-${photo.slice(0, 24)}`}
                       onClickCapture={(event) => event.preventDefault()}
                       onClick={(event) => { event.preventDefault(); event.stopPropagation(); setLightboxIndex(index + 1); }}
-                      aria-label={`Fotoğraf ${index + 2} görüntüle`}
+                      aria-label={`Fotoğraf ${index + 2} / ${photos.length} görüntüle`}
                     >
                       <img src={photo} alt={`${property.title} — fotoğraf ${index + 2}`} />
+                      <span className="yp-gallery-photo-index" aria-hidden="true">{String(index + 2).padStart(2, "0")}</span>
                       {index === 2 && photos.length > 4 && <span className="yp-gallery-more">+{photos.length - 4} fotoğraf</span>}
                     </button>
                   ))}
