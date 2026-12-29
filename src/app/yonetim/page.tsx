@@ -7,7 +7,7 @@ import { deletePreviewProperty as deletePreviewPropertyFromStorage, loadPreviewP
 import type { Operation, PropertyDetails, PropertyListing, PropertyStatus, PropertyType } from "@/lib/property-listing";
 import { portfolioShowcaseProperties } from "@/lib/portfolio-showcase-data";
 import { getPortfolioReadinessIssues } from "@/lib/portfolio-readiness";
-import { createPortfolioIdentity } from "@/lib/portfolio-identity";
+import { createPortfolioIdentity, ensurePortfolioIdentity } from "@/lib/portfolio-identity";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 
@@ -319,7 +319,9 @@ export default function YonetimPage() {
 
     void loadPreviewPropertiesFromStorage<PreviewProperty>()
       .then((storedProperties) => {
-        if (!cancelled) setProperties([...storedProperties, ...initialProperties]);
+        if (cancelled) return;
+        const normalizedProperties = storedProperties.map(ensurePortfolioIdentity);
+        setProperties([...normalizedProperties, ...initialProperties]);
       })
       .catch((error) => {
         console.error("YESA Realty saved portfolio loading error:", error);
