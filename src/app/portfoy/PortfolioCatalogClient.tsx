@@ -4,27 +4,11 @@ import Image from "next/image";
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { portfolioShowcaseProperties } from "@/lib/portfolio-showcase-data";
+import { portfolioShowcaseProperties, type PortfolioShowcaseProperty } from "@/lib/portfolio-showcase-data";
 
-type Listing = {
-  slug: string;
-  title: string;
-  category: "Konut" | "Müstakil" | "Arsa" | "Ticari";
-  operation: "Satılık" | "Kiralık";
-  location: string;
-  image: string;
-  description: string;
-};
+type Listing = PortfolioShowcaseProperty;
 
-const listings: Listing[] = portfolioShowcaseProperties.map((property) => ({
-  slug: property.slug,
-  title: property.title,
-  category: property.category,
-  operation: property.operation,
-  location: property.location,
-  image: property.gallery[0].url,
-  description: property.catalogDescription,
-}));
+const listings: Listing[] = portfolioShowcaseProperties;
 
 const categories = ["Tümü", "Konut", "Müstakil", "Arsa", "Ticari"] as const;
 const operations = ["Tümü", "Satılık", "Kiralık"] as const;
@@ -68,7 +52,7 @@ export default function PortfolioCatalogClient({
         listing.location,
         listing.category,
         listing.operation,
-        listing.description,
+        listing.catalogDescription,
       ].join(" ").toLocaleLowerCase("tr-TR");
       const matchesSearch = !query || searchableText.includes(query);
       return matchesCategory && matchesOperation && matchesSearch;
@@ -196,7 +180,7 @@ export default function PortfolioCatalogClient({
             {filteredListings.map((listing, index) => (
               <article className={index === 0 || (filteredListings.length >= 4 && index === filteredListings.length - 1) ? "portfolio-catalogue-card is-featured" : "portfolio-catalogue-card"} key={listing.slug}>
                 <Link href={"/portfoy/" + listing.slug} className="portfolio-catalogue-image" aria-label={listing.title + " detay tasarım örneğini incele"}>
-                  <Image src={listing.image} alt={listing.title} fill sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 40vw" loading="lazy" />
+                  <Image src={listing.gallery[0].url} alt={listing.title} fill sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 40vw" loading="lazy" />
                   <span className="portfolio-catalogue-demo">TASARIM ÖRNEĞİ</span>
                   <span className="portfolio-catalogue-image-arrow"><Arrow /></span>
                   <span className="portfolio-catalogue-image-title">{listing.title}</span>
@@ -207,7 +191,7 @@ export default function PortfolioCatalogClient({
                     <span>{listing.location}</span>
                   </div>
                   <h3>{listing.title}</h3>
-                  <p>{listing.description}</p>
+                  <p>{listing.catalogDescription}</p>
                   <div className="portfolio-catalogue-card-bottom">
                     <span>Örnek sunum · Gerçek ilan değildir</span>
                     <Link href={"/portfoy/" + listing.slug}>Detayları incele <Arrow /></Link>
