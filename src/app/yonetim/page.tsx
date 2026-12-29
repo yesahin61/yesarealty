@@ -170,6 +170,15 @@ function estimateStoredPhotoBytes(photo: string): number {
   return Math.ceil(photo.length * 0.75);
 }
 
+function normalizePortfolioWorkflow(property: PreviewProperty): PreviewProperty {
+  const normalized = ensurePortfolioIdentity(property);
+  const mustReturnToDraft = normalized.status === "Yayına hazır (önizleme)"
+    && (normalized.editorialReviewStatus !== "İçerik kontrol edildi"
+      || getPortfolioReadinessIssues(normalized).length > 0);
+
+  return mustReturnToDraft ? { ...normalized, status: "Taslak" } : normalized;
+}
+
 function isValidPortfolioTimestamp(value: unknown): value is string {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value)) return false;
   const date = new Date(value);
@@ -345,8 +354,21 @@ export default function YonetimPage() {
     void loadPreviewPropertiesFromStorage<PreviewProperty>()
       .then((storedProperties) => {
         if (cancelled) return;
-        const normalizedProperties = storedProperties.map(ensurePortfolioIdentity);
+        const normalizedEntries = storedProperties.map((stored) => ({
+          stored,
+          normalized: normalizePortfolioWorkflow(stored),
+        }));
+        const normalizedProperties = normalizedEntries.map(({ normalized }) => normalized);
+        const migratedProperties = normalizedEntries
+          .filter(({ stored, normalized }) => stored.status !== normalized.status)
+          .map(({ normalized }) => normalized);
         setProperties([...normalizedProperties, ...initialProperties]);
+        if (migratedProperties.length > 0) {
+          void Promise.all(migratedProperties.map(savePreviewPropertyToStorage)).catch((error) => {
+            console.error("YESA Realty portfolio workflow migration error:", error);
+            if (!cancelled) setNotice("Eski hazır kayıtlar taslağa alındı ancak değişiklik tarayıcıya kaydedilemedi. Depolama alanını kontrol edin.");
+          });
+        }
       })
       .catch((error) => {
         console.error("YESA Realty saved portfolio loading error:", error);
@@ -439,11 +461,15 @@ export default function YonetimPage() {
       }
 
       const parsed: unknown = JSON.parse(await file.text());
-      const restored = parsePortfolioBackup(parsed);
-      if (!restored) {
+      const parsedRestored = parsePortfolioBackup(parsed);
+      if (!parsedRestored) {
         setNotice("Yedek dosyası doğrulanamadı. Dosya biçimi veya portföy verileri geçersiz.");
         return;
       }
+      const restored = parsedRestored.map(normalizePortfolioWorkflow);
+      const demotedToDraftCount = parsedRestored.filter(
+        (property, index) => property.status !== restored[index].status,
+      ).length;
 
       const confirmed = window.confirm(
         `${restored.length} portföy kaydı geri yüklenecek. Bu işlem bu tarayıcıdaki mevcut yerel portföy kayıtlarının yerini alır. Devam edilsin mi?`,
@@ -454,7 +480,7 @@ export default function YonetimPage() {
       setProperties([...restored, ...initialProperties]);
       setReviewNoteDrafts({});
       if (editingId !== null) resetDraft();
-      setNotice(`${restored.length} portföy kaydı fotoğraflarıyla birlikte bu tarayıcıya geri yüklendi.`);
+      setNotice(`${restored.length} portföy kaydı fotoğraflarıyla birlikte bu tarayıcıya geri yüklendi.${demotedToDraftCount > 0 ? ` ${demotedToDraftCount} kayıt editoryal inceleme için taslağa alındı.` : ""}`);
     } catch (error) {
       console.error("YESA Realty portfolio backup restore error:", error);
       setNotice("Yedek geri yüklenemedi. Tarayıcı depolama alanında yeterli yer olduğundan emin olun.");
@@ -700,9 +726,7 @@ export default function YonetimPage() {
     const propertyId = editingId ?? Date.now();
     const identity = createPortfolioIdentity(draft.title.trim(), propertyId);
     const savedAt = new Date().toISOString();
-    const nextStatus = editingId === null
-      ? "Taslak"
-      : existingProperty?.status ?? "Taslak";
+    const nextStatus: PropertyStatus = "Taslak";
     const nextProperty: PreviewProperty = {
       id: propertyId,
       slug: existingProperty?.slug ?? identity.slug,
@@ -730,12 +754,7 @@ export default function YonetimPage() {
       photos: [...photos],
       coverIndex: Math.min(coverIndex, Math.max(photos.length - 1, 0)),
     };
-    const readinessIssues = nextStatus === "Yayına hazır (önizleme)"
-      ? getPortfolioReadinessIssues(nextProperty)
-      : [];
-    const propertyToSave: PreviewProperty = readinessIssues.length > 0
-      ? { ...nextProperty, status: "Taslak" }
-      : nextProperty;
+    const propertyToSave: PreviewProperty = nextProperty;
 
     saveInProgressRef.current = true;
     try {
@@ -755,9 +774,7 @@ export default function YonetimPage() {
     }
 
     const message = editingId !== null
-      ? readinessIssues.length > 0
-        ? `Portföy güncellendi; eksik bilgiler nedeniyle taslağa alındı: ${readinessIssues.join(", ")}. Kayıt bu tarayıcıda saklanır ve herkese açık değildir.`
-        : "Portföy güncellendi ve bu tarayıcıya kaydedildi. Henüz herkese açık değildir."
+      ? "Portföy güncellendi ve editoryal kontrolün yeniden yapılması için taslak durumuna alındı. Kayıt bu tarayıcıda saklanır; henüz herkese açık değildir."
       : "Portföy taslak olarak kaydedildi. Kayıt bu tarayıcıda saklanır; henüz yayımlanmadı.";
     resetDraft();
     setSection("properties");
@@ -801,6 +818,10 @@ export default function YonetimPage() {
         setNotice(
           `“${currentProperty.title}” henüz hazır değil. Önce şu alanları tamamlayın: ${missingFields.join(", ")}. Düzenle bölümünden eksikleri ekleyebilirsiniz.`,
         );
+        return;
+      }
+      if (currentProperty.editorialReviewStatus !== "İçerik kontrol edildi") {
+        setNotice("Önce Kalite kontrolü bölümünde editoryal incelemeyi tamamlayın. İçerik kontrolü olmadan hazır önizleme durumuna geçilemez.");
         return;
       }
     }
@@ -972,7 +993,7 @@ export default function YonetimPage() {
             <div className="yd-stat-grid">
               <article className="yd-stat-card"><span>PORTFÖY KAYITLARI</span><strong>{properties.length.toString().padStart(2, "0")}</strong><small>Tasarım örnekleri ve bu tarayıcıdaki kayıtlar</small></article>
               <article className="yd-stat-card"><span>TASLAKLAR</span><strong>{draftCount.toString().padStart(2, "0")}</strong><small>Henüz yayımlanmayan yerel taslak kayıtları</small></article>
-              <article className="yd-stat-card"><span>YAYINA HAZIR · ÖNİZLEME</span><strong>{readyCount.toString().padStart(2, "0")}</strong><small>Hazır işaretlendi; sitede yayımlanmadı</small></article>
+              <article className="yd-stat-card"><span>YAYINA HAZIR · ÖNİZLEME</span><strong>{readyCount.toString().padStart(2, "0")}</strong><small>Editoryal kontrol sonrası işaretlenir; sitede yayımlanmaz</small></article>
             </div>
 
             <div className="yd-section-heading"><div><p className="yd-eyebrow">SON KAYITLAR</p><h3>Portföy vitrini</h3></div><button type="button" className="yd-text-button" onClick={() => changeSection("properties")}>Tüm portföyler <span>→</span></button></div>
@@ -991,7 +1012,7 @@ export default function YonetimPage() {
 
         {section === "properties" && (
           <section className="yd-content">
-            <div className="yd-section-heading yd-list-heading"><div><p className="yd-eyebrow">PORTFÖY YÖNETİMİ</p><h2>Portföyler</h2><p className="yd-muted">Yerel kayıtları düzenleyebilir, taslak veya yayına hazır önizleme durumuna alabilirsiniz. Hiçbiri gerçek sitede yayımlanmaz.</p></div><button type="button" className="yd-primary-button" onClick={openCreate}>Yeni portföy <span>＋</span></button></div>
+            <div className="yd-section-heading yd-list-heading"><div><p className="yd-eyebrow">PORTFÖY YÖNETİMİ</p><h2>Portföyler</h2><p className="yd-muted">Yerel kayıtları düzenleyebilir ve editoryal kontrol tamamlandıktan sonra hazır önizleme durumuna alabilirsiniz. Hiçbiri gerçek sitede yayımlanmaz.</p></div><button type="button" className="yd-primary-button" onClick={openCreate}>Yeni portföy <span>＋</span></button></div>
             <div className="yd-toolbar">
               <label className="yd-search"><span>⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Portföy veya konum ara" /></label>
               <select value={filter} onChange={(event) => setFilter(event.target.value)} aria-label="Gayrimenkul türüne göre filtrele"><option>Tümü</option><option>Konut</option><option>Müstakil</option><option>Arsa</option><option>Ticari</option></select>
@@ -1013,7 +1034,19 @@ export default function YonetimPage() {
                   {property.status === "Tasarım örneği" ? <Link href={property.type === "Konut" ? "/portfoy/ornek-konut" : property.type === "Müstakil" ? "/portfoy/ornek-villa" : property.type === "Ticari" ? "/portfoy/ornek-ticari" : "/portfoy/ornek-arsa"} target="_blank">Önizle</Link> : <>
                     <button type="button" className="yd-manage-button" onClick={() => openPropertyPreview(property)}>Önizle</button>
                     <button type="button" className="yd-manage-button" onClick={() => startEdit(property)}>Düzenle</button>
-                    <button type="button" className="yd-manage-button yd-status-toggle" onClick={() => changePreviewStatus(property.id)}>{property.status === "Taslak" ? "Hazır işaretle" : "Taslağa al"}</button>
+                    <button
+                      type="button"
+                      className="yd-manage-button yd-status-toggle"
+                      onClick={() => changePreviewStatus(property.id)}
+                      disabled={property.status === "Taslak" && property.editorialReviewStatus !== "İçerik kontrol edildi"}
+                      title={property.status === "Taslak" && property.editorialReviewStatus !== "İçerik kontrol edildi" ? "Önce kalite merkezinde editoryal kontrolü tamamlayın." : undefined}
+                    >{property.status === "Taslak"
+                        ? property.editorialReviewStatus === "İçerik kontrol edildi"
+                          ? "Hazır işaretle"
+                          : property.editorialReviewStatus === "Düzeltme gerekli"
+                            ? "Düzeltme bekleniyor"
+                            : "Önce kontrol et"
+                        : "Taslağa al"}</button>
                     <button type="button" className="yd-manage-button yd-remove-button" onClick={() => removePreviewProperty(property.id)}>Kaldır</button>
                   </>}
                 </div></td>
