@@ -174,6 +174,13 @@ function formatStorageBytes(bytes: number | null): string {
   return `${(bytes / 1024 ** exponent).toFixed(1)} ${units[exponent - 1]}`;
 }
 
+function createPreviewPropertyId(): number | null {
+  if (typeof crypto === "undefined" || typeof crypto.getRandomValues !== "function") return null;
+  const values = new Uint32Array(2);
+  crypto.getRandomValues(values);
+  const id = (values[0] & 0x001fffff) * 0x100000000 + values[1];
+  return Number.isSafeInteger(id) && id > 4 ? id : 5;
+}
 function estimateStoredPhotoBytes(photo: string): number {
   return Math.ceil(photo.length * 0.75);
 }
@@ -776,7 +783,12 @@ export default function YonetimPage() {
     const existingProperty = editingId === null
       ? undefined
       : properties.find((property) => property.id === editingId);
-    const propertyId = editingId ?? Date.now();
+    const generatedId = editingId === null ? createPreviewPropertyId() : editingId;
+    if (generatedId === null) {
+      setNotice("Bu tarayıcı güvenli portföy kimliği üretemiyor. Tarayıcıyı güncelleyip yeniden deneyin.");
+      return;
+    }
+    const propertyId = generatedId;
     const identity = createPortfolioIdentity(draft.title.trim(), propertyId);
     const savedAt = new Date().toISOString();
     const nextStatus: PropertyStatus = "Taslak";
