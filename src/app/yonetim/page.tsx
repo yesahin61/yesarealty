@@ -6,6 +6,7 @@ import Link from "next/link";
 import { deletePreviewProperty as deletePreviewPropertyFromStorage, loadPreviewProperties as loadPreviewPropertiesFromStorage, replacePreviewProperties as replacePreviewPropertiesInStorage, savePreviewProperty as savePreviewPropertyToStorage } from "@/lib/property-preview-storage";
 import type { Operation, PropertyDetails, PropertyListing, PropertyStatus, PropertyType } from "@/lib/property-listing";
 import { portfolioShowcaseProperties } from "@/lib/portfolio-showcase-data";
+import { getPortfolioReadinessIssues } from "@/lib/portfolio-readiness";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 
@@ -226,32 +227,7 @@ function parsePortfolioBackup(value: unknown): PreviewProperty[] | null {
   return restored;
 }
 
-function getPortfolioReadinessIssues(property: PreviewProperty): string[] {
-  const issues: string[] = [];
-  const requiredDetailKeys: Record<PropertyType, string[]> = {
-    Konut: ["rooms", "grossNet"],
-    "Müstakil": ["rooms", "grossNet"],
-    Arsa: ["zoning"],
-    Ticari: ["commercialType", "grossNet"],
-  };
 
-  if (!property.title.trim()) issues.push("portföy başlığı");
-  if (!property.location.trim()) issues.push("ilçe / konum");
-  if (!property.price.trim() || property.price.trim() === "Belirtilmedi") issues.push("fiyat bilgisi");
-  if (!property.area.trim() || property.area.trim() === "—") issues.push("alan bilgisi");
-  if (!property.description?.trim()) issues.push("portföy açıklaması");
-  if (!property.photos?.length) issues.push("en az bir fotoğraf");
-
-  const missingDetails = requiredDetailKeys[property.type]
-    .filter((key) => !property.details?.[key]?.trim())
-    .map((key) => detailFields[property.type].find((field) => field.key === key)?.label ?? key);
-
-  if (missingDetails.length > 0) {
-    issues.push(`temel özellikler (${missingDetails.join(", ")})`);
-  }
-
-  return issues;
-}
 
 export default function YonetimPage() {
   const [section, setSection] = useState<Section>("overview");
