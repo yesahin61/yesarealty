@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import styles from "./ValuationRequestForm.module.css";
+import FormPreviewNotice from "./FormPreviewNotice";
 import { NON_WHITESPACE_PATTERN, NON_WHITESPACE_TITLE, TURKISH_MOBILE_PHONE_PATTERN, TURKISH_MOBILE_PHONE_TITLE } from "@/lib/form-validation";
 
 const districts = [
@@ -107,6 +108,8 @@ export default function ValuationRequestForm({ initialDistrict }: { initialDistr
             </div>
             <span className={styles.previewTag}>FORM ÖNİZLEMESİ</span>
           </div>
+
+          <FormPreviewNotice />
 
           {selectedDistrict && (
             <p className={styles.formNotice}>

@@ -1,0 +1,36 @@
+.notice {
+  margin: -13px 0 22px;
+  padding: 14px 16px;
+  border: 1px solid #e5dfd1;
+  border-left: 3px solid #a18d63;
+  background: #f8f6f0;
+}
+
+.title {
+  display: block;
+  margin-bottom: 6px;
+  color: #526156;
+  font-family: Arial, sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .09em;
+}
+
+.copy {
+  margin: 0;
+  color: #6c756b;
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+@media (max-width: 640px) {
+  .notice {
+    margin-bottom: 18px;
+    padding: 12px 13px;
+  }
+
+  .copy {
+    font-size: 11px;
+  }
+}

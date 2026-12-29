@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import styles from "./PropertySearchForm.module.css";
+import FormPreviewNotice from "./FormPreviewNotice";
 import { NON_WHITESPACE_PATTERN, NON_WHITESPACE_TITLE, TURKISH_MOBILE_PHONE_PATTERN, TURKISH_MOBILE_PHONE_TITLE } from "@/lib/form-validation";
 
 const districts = ["Ortahisar", "Akçaabat", "Yomra", "Çarşıbaşı", "Vakfıkebir", "Beşikdüzü", "Diğer"];
@@ -111,6 +112,8 @@ export default function PropertySearchForm() {
             <div><p className={styles.eyebrow}>ARAMA TERCİHLERİNİZ</p><h2>Nasıl bir mülk arıyorsunuz?</h2><p>Yıldız (*) işaretli alanlar zorunludur.</p></div>
             <span className={styles.previewTag}>FORM ÖNİZLEMESİ</span>
           </div>
+
+          <FormPreviewNotice />
 
           {hasPrefilledPreferences && (
             <p className={styles.formNotice}>
