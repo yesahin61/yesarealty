@@ -174,12 +174,15 @@ function formatStorageBytes(bytes: number | null): string {
   return `${(bytes / 1024 ** exponent).toFixed(1)} ${units[exponent - 1]}`;
 }
 
-function createPreviewPropertyId(): number | null {
+function createPreviewPropertyId(existingIds: number[]): number | null {
   if (typeof crypto === "undefined" || typeof crypto.getRandomValues !== "function") return null;
-  const values = new Uint32Array(2);
-  crypto.getRandomValues(values);
-  const id = (values[0] & 0x001fffff) * 0x100000000 + values[1];
-  return Number.isSafeInteger(id) && id > 4 ? id : 5;
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const values = new Uint32Array(2);
+    crypto.getRandomValues(values);
+    const id = (values[0] & 0x001fffff) * 0x100000000 + values[1];
+    if (Number.isSafeInteger(id) && id > 4 && !existingIds.includes(id)) return id;
+  }
+  return null;
 }
 function estimateStoredPhotoBytes(photo: string): number {
   return Math.ceil(photo.length * 0.75);
@@ -783,7 +786,7 @@ export default function YonetimPage() {
     const existingProperty = editingId === null
       ? undefined
       : properties.find((property) => property.id === editingId);
-    const generatedId = editingId === null ? createPreviewPropertyId() : editingId;
+    const generatedId = editingId === null ? createPreviewPropertyId(properties.map((property) => property.id)) : editingId;
     if (generatedId === null) {
       setNotice("Bu tarayıcı güvenli portföy kimliği üretemiyor. Tarayıcıyı güncelleyip yeniden deneyin.");
       return;
