@@ -4,6 +4,7 @@ import Image from "next/image";
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { portfolioShowcaseProperties } from "@/lib/portfolio-showcase-data";
 
 type Listing = {
   slug: string;
@@ -15,44 +16,15 @@ type Listing = {
   description: string;
 };
 
-const listings: Listing[] = [
-  {
-    slug: "ornek-konut",
-    title: "Modern yaşam için seçkin bir adres",
-    category: "Konut",
-    operation: "Satılık",
-    location: "Trabzon · Ortahisar",
-    image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2400&q=94",
-    description: "Aydınlık yaşam alanları ve yalın mimari detaylarla hazırlanmış örnek konut sunumu.",
-  },
-  {
-    slug: "ornek-villa",
-    title: "Size ait, sakin ve özel bir yaşam",
-    category: "Müstakil",
-    operation: "Satılık",
-    location: "Trabzon",
-    image: "https://images.pexels.com/photos/13752348/pexels-photo-13752348.jpeg?auto=compress&cs=tinysrgb&w=2400&q=94",
-    description: "Bağımsız yaşam fikrini öne çıkaran örnek müstakil konut sunumu.",
-  },
-  {
-    slug: "ornek-arsa",
-    title: "Geleceğe değer katacak bir alan",
-    category: "Arsa",
-    operation: "Satılık",
-    location: "Trabzon",
-    image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=2400&q=94",
-    description: "Konum ve imar bilgilerinin doğrulanarak sunulacağı örnek arsa portföyü.",
-  },
-  {
-    slug: "ornek-ticari",
-    title: "İşiniz için doğru konumda bir ticari alan",
-    category: "Ticari",
-    operation: "Kiralık",
-    location: "Trabzon",
-    image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=2400&q=94",
-    description: "Ofis, mağaza ve ticari kullanım seçenekleri için hazırlanmış örnek portföy sunumu.",
-  },
-];
+const listings: Listing[] = Object.values(portfolioShowcaseProperties).map((property) => ({
+  slug: property.slug,
+  title: property.title,
+  category: property.category,
+  operation: property.operation,
+  location: property.location,
+  image: property.gallery[0].url,
+  description: property.catalogDescription,
+}));
 
 const categories = ["Tümü", "Konut", "Müstakil", "Arsa", "Ticari"] as const;
 const operations = ["Tümü", "Satılık", "Kiralık"] as const;
