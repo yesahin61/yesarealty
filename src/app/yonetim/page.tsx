@@ -961,6 +961,12 @@ export default function YonetimPage() {
     setNotice("Portföy bu tarayıcının kayıtlarından kaldırıldı.");
   }
 
+  const localPreviewProperties = properties.filter((property) => property.status !== "Tasarım örneği");
+  const localPreviewPhotoCount = localPreviewProperties.reduce((total, property) => total + (property.photos?.length ?? 0), 0);
+  const localPreviewPhotoBytes = localPreviewProperties.reduce(
+    (total, property) => total + (property.photos ?? []).reduce((photoTotal, photo) => photoTotal + estimateStoredPhotoBytes(photo), 0),
+    0,
+  );
   const draftCount = properties.filter((property) => property.status === "Taslak").length;
   const readyCount = properties.filter((property) => property.status === "Yayına hazır (önizleme)").length;
   const portfolioQuality = properties
