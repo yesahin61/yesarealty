@@ -40,3 +40,19 @@ export function createPortfolioIdentity(title: string, id: number): PortfolioIde
     listingCode: `YESA-${suffix.toUpperCase()}`,
   };
 }
+
+/**
+ * Fills identity fields on legacy browser-local records without changing
+ * existing slugs or reference codes.
+ */
+export function ensurePortfolioIdentity<
+  T extends { id: number; title: string; slug?: string; listingCode?: string },
+>(property: T): T & { slug: string; listingCode: string } {
+  const identity = createPortfolioIdentity(property.title, property.id);
+
+  return {
+    ...property,
+    slug: property.slug ?? identity.slug,
+    listingCode: property.listingCode ?? identity.listingCode,
+  };
+}
