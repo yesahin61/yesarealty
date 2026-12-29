@@ -19,7 +19,7 @@ export type PortfolioShowcaseProperty = {
   location: string;
   summary: string;
   slug: string;
-  gallery: PortfolioShowcaseImage[];
+  gallery: [PortfolioShowcaseImage, ...PortfolioShowcaseImage[]];
   specs: PortfolioShowcaseSpec[];
   locationNote: string;
 };
