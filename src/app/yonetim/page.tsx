@@ -452,6 +452,7 @@ export default function YonetimPage() {
 
       await replacePreviewPropertiesInStorage(restored);
       setProperties([...restored, ...initialProperties]);
+      setReviewNoteDrafts({});
       if (editingId !== null) resetDraft();
       setNotice(`${restored.length} portföy kaydı fotoğraflarıyla birlikte bu tarayıcıya geri yüklendi.`);
     } catch (error) {
@@ -1027,15 +1028,24 @@ export default function YonetimPage() {
               <div>
                 <p className="yd-eyebrow">PORTFÖY KALİTESİ</p>
                 <h2>Bilgi tamamlama merkezi</h2>
-                <p className="yd-muted">Yerel portföy kayıtlarının temel içerik alanlarını tek ekranda inceleyin. Eksik bilgileri doğrudan ilgili portföyü düzenleyerek tamamlayabilirsiniz.</p>
+                <p className="yd-muted">Bilgi tamlığını ve editoryal inceleme kararlarını ayrı ayrı takip edin. Bu ekran resmî belge doğrulaması veya yayın işlemi yapmaz.</p>
               </div>
               <button type="button" className="yd-secondary-button" onClick={() => changeSection("properties")}>Portföy listesine dön <span>→</span></button>
             </div>
 
             <div className="yd-stat-grid yd-quality-stats">
               <article className="yd-stat-card"><span>YEREL PORTFÖYLER</span><strong>{portfolioQuality.length.toString().padStart(2, "0")}</strong><small>Tasarım örnekleri hariç kayıtlar</small></article>
-              <article className="yd-stat-card"><span>BİLGİLERİ TAMAM</span><strong>{completePortfolioCount.toString().padStart(2, "0")}</strong><small>Kontrol listesindeki alanları tamamlananlar</small></article>
+              <article className="yd-stat-card"><span>BİLGİLERİ TAMAM</span><strong>{completePortfolioCount.toString().padStart(2, "0")}</strong><small>Temel içerik alanları tamamlananlar</small></article>
               <article className="yd-stat-card"><span>EKSİK BİLGİ VAR</span><strong>{incompletePortfolioCount.toString().padStart(2, "0")}</strong><small>Düzenleme bekleyen yerel kayıtlar</small></article>
+            </div>
+
+            <div className="yd-section-heading yd-editorial-summary-heading">
+              <div><p className="yd-eyebrow">EDİTORYAL SÜREÇ</p><h3>İçerik inceleme durumu</h3></div>
+            </div>
+            <div className="yd-stat-grid yd-quality-stats yd-editorial-stats">
+              <article className="yd-stat-card"><span>KONTROL BEKLİYOR</span><strong>{editorialPendingCount.toString().padStart(2, "0")}</strong><small>Henüz editoryal karar verilmedi</small></article>
+              <article className="yd-stat-card"><span>İÇERİK KONTROL EDİLDİ</span><strong>{editorialReviewedCount.toString().padStart(2, "0")}</strong><small>İçerik incelemesi işaretlendi</small></article>
+              <article className="yd-stat-card"><span>DÜZELTME GEREKLİ</span><strong>{editorialChangesCount.toString().padStart(2, "0")}</strong><small>Not eklenmiş düzeltme talebi</small></article>
             </div>
 
             {readyWithIssuesCount > 0 && (
@@ -1050,7 +1060,10 @@ export default function YonetimPage() {
                 {([
                   { label: "Tümü", count: portfolioQuality.length },
                   { label: "Eksik bilgiler", count: incompletePortfolioCount },
-                  { label: "Kontrol tamamlandı", count: completePortfolioCount },
+                  { label: "Bilgiler tamam", count: completePortfolioCount },
+                  { label: "Kontrol bekliyor", count: editorialPendingCount },
+                  { label: "İçerik kontrol edildi", count: editorialReviewedCount },
+                  { label: "Düzeltme gerekli", count: editorialChangesCount },
                 ] as const).map((item) => (
                   <button
                     key={item.label}
@@ -1080,7 +1093,7 @@ export default function YonetimPage() {
                       <div className="yd-quality-card-top">
                         <span className="yd-quality-type">{property.type} · {property.operation}</span>
                         <span className={"yd-quality-state " + (issues.length > 0 ? "is-incomplete" : "is-complete")}>
-                          {issues.length > 0 ? "Bilgi eksik" : "Kontrol tamamlandı"}
+                          {issues.length > 0 ? "Bilgi eksik" : "Bilgiler tamam"}
                         </span>
                       </div>
                       <h3>{property.title}</h3>
@@ -1094,6 +1107,32 @@ export default function YonetimPage() {
                         ) : (
                           <p>Mevcut temel bilgi, açıklama ve fotoğraf kontrol listesi tamamlandı.</p>
                         )}
+                      </div>
+                      <div className="yd-editorial-review">
+                        <div className="yd-editorial-review-heading">
+                          <strong>Editoryal kontrol</strong>
+                          <span className={"yd-editorial-review-status " + ((property.editorialReviewStatus ?? "Bekliyor") === "İçerik kontrol edildi" ? "is-reviewed" : (property.editorialReviewStatus ?? "Bekliyor") === "Düzeltme gerekli" ? "needs-changes" : "is-pending")}>
+                            {property.editorialReviewStatus ?? "Bekliyor"}
+                          </span>
+                        </div>
+                        {property.editorialReviewAt && (
+                          <small className="yd-editorial-review-date">Son karar: {formatPortfolioTimestamp(property.editorialReviewAt)}</small>
+                        )}
+                        <label className="yd-editorial-review-note">
+                          <span>Kontrol notu / düzeltme açıklaması</span>
+                          <textarea
+                            rows={3}
+                            maxLength={600}
+                            value={reviewNoteDrafts[property.id] ?? property.editorialReviewNote ?? ""}
+                            onChange={(event) => setReviewNoteDrafts((current) => ({ ...current, [property.id]: event.target.value }))}
+                            placeholder="Gerekli gördüğünüz içerik düzeltmelerini buraya yazın."
+                          />
+                        </label>
+                        <div className="yd-editorial-review-actions">
+                          <button type="button" disabled={issues.length > 0} onClick={() => updateEditorialReview(property.id, "İçerik kontrol edildi")}>İçerik kontrol edildi</button>
+                          <button type="button" disabled={(reviewNoteDrafts[property.id] ?? property.editorialReviewNote ?? "").trim().length < 8} onClick={() => updateEditorialReview(property.id, "Düzeltme gerekli")}>Düzeltme gerekli</button>
+                        </div>
+                        {issues.length > 0 && <small className="yd-editorial-review-hint">İçerik kontrolü işaretlenmeden önce eksik bilgi alanlarını tamamlayın.</small>}
                       </div>
                     </div>
                     <div className="yd-quality-card-actions">
@@ -1112,7 +1151,7 @@ export default function YonetimPage() {
               </div>
             )}
 
-            <p className="yd-quality-footnote">Bu ekran yalnızca içerik tamlığını kontrol eder. Tapu, imar, fiyat veya diğer bilgilerin resmî doğrulamasını yapmaz; kayıtlar bu tarayıcıda kalır ve herkese açık yayımlanmaz.</p>
+            <p className="yd-quality-footnote">“İçerik kontrol edildi” işareti yalnızca editoryal incelemeyi belirtir; tapu, imar, yetki belgesi, fiyat veya diğer bilgilerin resmî doğrulaması değildir ve ilanı yayımlamaz. Kayıtlar bu tarayıcıda kalır.</p>
           </section>
         )}
 
