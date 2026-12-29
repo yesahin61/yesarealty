@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- These gallery images are browser-local FileReader data URLs from the IndexedDB preview flow; they are rendered directly instead of being sent to the remote image optimizer. */
 
 import Link from "next/link";
-import { deletePreviewProperty as deletePreviewPropertyFromStorage, loadPreviewProperties as loadPreviewPropertiesFromStorage, replacePreviewProperties as replacePreviewPropertiesInStorage, savePreviewProperty as savePreviewPropertyToStorage } from "@/lib/property-preview-storage";
+import { deletePreviewProperty as deletePreviewPropertyFromStorage, getPreviewStorageStatus as getPreviewStorageStatusFromStorage, loadPreviewProperties as loadPreviewPropertiesFromStorage, replacePreviewProperties as replacePreviewPropertiesInStorage, requestPreviewStoragePersistence as requestPreviewStoragePersistenceFromStorage, savePreviewProperty as savePreviewPropertyToStorage, type PreviewStorageStatus } from "@/lib/property-preview-storage";
 import type { EditorialReviewStatus, Operation, PropertyDetails, PropertyListing, PropertyStatus, PropertyType } from "@/lib/property-listing";
 import { portfolioShowcaseProperties } from "@/lib/portfolio-showcase-data";
 import { getPortfolioReadinessIssues } from "@/lib/portfolio-readiness";
@@ -166,6 +166,24 @@ function formatPortfolioTimestamp(value?: string): string {
   return new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium", timeStyle: "short" }).format(date);
 }
 
+function formatStorageBytes(bytes: number | null): string {
+  if (bytes === null || !Number.isFinite(bytes) || bytes < 0) return "Bilinmiyor";
+  if (bytes < 1024) return `${Math.round(bytes)} B`;
+  const units = ["KB", "MB", "GB", "TB"];
+  const exponent = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length);
+  return `${(bytes / 1024 ** exponent).toFixed(1)} ${units[exponent - 1]}`;
+}
+
+function createPreviewPropertyId(existingIds: number[]): number | null {
+  if (typeof crypto === "undefined" || typeof crypto.getRandomValues !== "function") return null;
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const values = new Uint32Array(2);
+    crypto.getRandomValues(values);
+    const id = (values[0] & 0x001fffff) * 0x100000000 + values[1];
+    if (Number.isSafeInteger(id) && id > 4 && !existingIds.includes(id)) return id;
+  }
+  return null;
+}
 function estimateStoredPhotoBytes(photo: string): number {
   return Math.ceil(photo.length * 0.75);
 }
@@ -276,6 +294,9 @@ export default function YonetimPage() {
   const [statusFilter, setStatusFilter] = useState("Tüm durumlar");
   const [qualityFilter, setQualityFilter] = useState<"Tümü" | "Eksik bilgiler" | "Bilgiler tamam" | "Kontrol bekliyor" | "İçerik kontrol edildi" | "Düzeltme gerekli">("Tümü");
   const [reviewNoteDrafts, setReviewNoteDrafts] = useState<Record<number, string>>({});
+  const [browserStorageStatus, setBrowserStorageStatus] = useState<PreviewStorageStatus | null>(null);
+  const [browserStorageLoading, setBrowserStorageLoading] = useState(false);
+  const [browserStorageRequesting, setBrowserStorageRequesting] = useState(false);
   const [draft, setDraft] = useState(emptyDraft);
   const [photos, setPhotos] = useState<string[]>([]);
   const [coverIndex, setCoverIndex] = useState(0);
@@ -379,6 +400,48 @@ export default function YonetimPage() {
       cancelled = true;
     };
   }, []);
+
+  async function refreshBrowserStorageStatus() {
+    setBrowserStorageLoading(true);
+    try {
+      const status = await getPreviewStorageStatusFromStorage();
+      setBrowserStorageStatus(status);
+    } catch (error) {
+      console.error("YESA Realty browser storage status error:", error);
+      setBrowserStorageStatus({ supported: false, persisted: null, usage: null, quota: null });
+    } finally {
+      setBrowserStorageLoading(false);
+    }
+  }
+
+  async function requestBrowserStoragePersistence() {
+    setBrowserStorageRequesting(true);
+    try {
+      const granted = await requestPreviewStoragePersistenceFromStorage();
+      await refreshBrowserStorageStatus();
+      setNotice(granted === true
+        ? "Tarayıcı bu site için kalıcı depolama isteğini kabul etti. Bu durum kullanıcının elle veri silmesini engellemez; düzenli JSON yedeği almaya devam edin."
+        : granted === false
+          ? "Tarayıcı kalıcı depolama isteğini kabul etmedi. Veriler otomatik temizleme riskine karşı korunmuyor; düzenli JSON yedeği alın."
+          : "Bu tarayıcı kalıcı depolama isteğini desteklemiyor. Düzenli JSON yedeği alın.");
+    } catch (error) {
+      console.error("YESA Realty browser storage persistence request error:", error);
+      setNotice("Tarayıcı depolama koruması isteği tamamlanamadı. JSON yedeği alarak devam edin.");
+    } finally {
+      setBrowserStorageRequesting(false);
+    }
+  }
+
+  useEffect(() => {
+    let cancelled = false;
+    void getPreviewStorageStatusFromStorage()
+      .then((status) => { if (!cancelled) setBrowserStorageStatus(status); })
+      .catch((error) => {
+        console.error("YESA Realty browser storage status error:", error);
+        if (!cancelled) setBrowserStorageStatus({ supported: false, persisted: null, usage: null, quota: null });
+      });
+    return () => { cancelled = true; };
+  }, [properties]);
 
   const visibleProperties = useMemo(() => {
     const term = search.trim().toLocaleLowerCase("tr-TR");
@@ -723,7 +786,12 @@ export default function YonetimPage() {
     const existingProperty = editingId === null
       ? undefined
       : properties.find((property) => property.id === editingId);
-    const propertyId = editingId ?? Date.now();
+    const generatedId = editingId === null ? createPreviewPropertyId(properties.map((property) => property.id)) : editingId;
+    if (generatedId === null) {
+      setNotice("Bu tarayıcı güvenli portföy kimliği üretemiyor. Tarayıcıyı güncelleyip yeniden deneyin.");
+      return;
+    }
+    const propertyId = generatedId;
     const identity = createPortfolioIdentity(draft.title.trim(), propertyId);
     const savedAt = new Date().toISOString();
     const nextStatus: PropertyStatus = "Taslak";
@@ -908,6 +976,12 @@ export default function YonetimPage() {
     setNotice("Portföy bu tarayıcının kayıtlarından kaldırıldı.");
   }
 
+  const localPreviewProperties = properties.filter((property) => property.status !== "Tasarım örneği");
+  const localPreviewPhotoCount = localPreviewProperties.reduce((total, property) => total + (property.photos?.length ?? 0), 0);
+  const localPreviewPhotoBytes = localPreviewProperties.reduce(
+    (total, property) => total + (property.photos ?? []).reduce((photoTotal, photo) => photoTotal + estimateStoredPhotoBytes(photo), 0),
+    0,
+  );
   const draftCount = properties.filter((property) => property.status === "Taslak").length;
   const readyCount = properties.filter((property) => property.status === "Yayına hazır (önizleme)").length;
   const portfolioQuality = properties
@@ -1311,7 +1385,48 @@ export default function YonetimPage() {
           </section>
         )}
 {section === "settings" && (
-          <section className="yd-content"><div className="yd-section-heading"><div><p className="yd-eyebrow">YAYIN VE KİMLİK</p><h2>Site ayarları</h2><p className="yd-muted">Kurumsal site ayarlarının yönetim ekranı.</p></div></div><div className="yd-settings-list"><div><span>Marka adı</span><strong>YESA Realty</strong></div><div><span>Tipografi referansı</span><strong>GFS Didot</strong></div><div><span>Çalışma bölgesi</span><strong>Trabzon</strong></div><div><span>Veritabanı bağlantısı</span><strong className="yd-unavailable">Henüz kurulmadı</strong></div><div><span>Giriş koruması</span><strong>Canlı ortamda ortam değişkenleriyle geçici HTTP Basic Auth</strong></div></div></section>
+          <section className="yd-content">
+            <div className="yd-section-heading"><div><p className="yd-eyebrow">YAYIN VE KİMLİK</p><h2>Site ayarları</h2><p className="yd-muted">Kurumsal site ayarları ve yerel portföy depolama durumu.</p></div></div>
+            <div className="yd-settings-list">
+              <div><span>Marka adı</span><strong>YESA Realty</strong></div>
+              <div><span>Tipografi referansı</span><strong>GFS Didot</strong></div>
+              <div><span>Çalışma bölgesi</span><strong>Trabzon</strong></div>
+              <div><span>Veritabanı bağlantısı</span><strong className="yd-unavailable">Henüz kurulmadı</strong></div>
+              <div><span>Giriş koruması</span><strong>Canlı ortamda ortam değişkenleriyle geçici HTTP Basic Auth</strong></div>
+            </div>
+
+            <section className="yd-storage-panel" aria-labelledby="yd-storage-title">
+              <div className="yd-storage-heading">
+                <div><p className="yd-eyebrow">YEREL DEPOLAMA</p><h3 id="yd-storage-title">Portföy ve fotoğraf güvenliği</h3></div>
+                <span className="yd-storage-mode">Bu tarayıcıya özel</span>
+              </div>
+              <p className="yd-storage-description">Portföy fotoğrafları şu anda bu tarayıcının IndexedDB alanında tutulur. Fotoğraf boyutu yerel portföy fotoğraflarının yaklaşık toplamıdır; tarayıcı kullanım ve kota bilgisi ise bu alan adındaki tüm site verilerini kapsar.</p>
+              <div className="yd-storage-metrics">
+                <article><span>YEREL PORTFÖY</span><strong>{localPreviewProperties.length.toString().padStart(2, "0")}</strong></article>
+                <article><span>FOTOĞRAF</span><strong>{localPreviewPhotoCount.toString().padStart(2, "0")}</strong></article>
+                <article><span>FOTOĞRAF BOYUTU · YAKLAŞIK</span><strong>{formatStorageBytes(localPreviewPhotoBytes)}</strong></article>
+                <article><span>TARAYICI KULLANIMI / KOTA</span><strong>{browserStorageStatus?.supported ? formatStorageBytes(browserStorageStatus.usage) + " / " + formatStorageBytes(browserStorageStatus.quota) : "Kullanılamıyor"}</strong></article>
+              </div>
+              <div className="yd-storage-persistence">
+                <div>
+                  <strong>Otomatik temizlemeye karşı koruma</strong>
+                  <p>{browserStorageStatus?.persisted === true
+                    ? "Tarayıcı bu site için kalıcı depolamayı kabul etmiş."
+                    : browserStorageStatus?.persisted === false
+                      ? "Kalıcı depolama henüz verilmemiş; tarayıcı alanı ihtiyaç durumunda temizleyebilir."
+                      : browserStorageStatus?.supported === false
+                        ? "Bu tarayıcıda depolama durumu okunamıyor veya ilgili API desteklenmiyor."
+                        : "Tarayıcı depolama durumu kontrol ediliyor."}</p>
+                </div>
+                <div className="yd-storage-actions">
+                  <button type="button" className="yd-secondary-button" onClick={refreshBrowserStorageStatus} disabled={browserStorageLoading || browserStorageRequesting}>{browserStorageLoading ? "Kontrol ediliyor…" : "Durumu yenile"}</button>
+                  <button type="button" className="yd-primary-button" onClick={requestBrowserStoragePersistence} disabled={!browserStorageStatus?.supported || browserStorageStatus.persisted === true || browserStorageRequesting}>{browserStorageRequesting ? "İstek gönderiliyor…" : browserStorageStatus?.persisted === true ? "Depolama koruması etkin" : "Tarayıcıdan koruma iste"}</button>
+                  <button type="button" className="yd-secondary-button" onClick={exportPortfolioBackup}>JSON yedeği indir</button>
+                </div>
+              </div>
+              <p className="yd-storage-warning">Bu koruma isteği kabul edilse bile tarayıcıdaki verilerin elle silinmesini veya cihaz kaybını önlemez. Fotoğraflar ve portföy kayıtları ortak sunucuda değildir. Önemli kayıtlar için düzenli JSON yedeği alın; gerçek portföyleri henüz bu önizleme alanına girmeyin.</p>
+            </section>
+          </section>
         )}
 
         <footer className="yd-footer"><span>YESA REALTY · YÖNETİM ÖNİZLEMESİ</span><Link href="/">Ana siteye dön ↗</Link></footer>

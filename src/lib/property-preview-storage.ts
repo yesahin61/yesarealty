@@ -197,3 +197,40 @@ export async function replacePreviewProperties<T extends { id: number }>(propert
     }
   }
 }
+
+/** Approximate storage status for this browser origin; it is not a backup. */
+export type PreviewStorageStatus = {
+  supported: boolean;
+  persisted: boolean | null;
+  usage: number | null;
+  quota: number | null;
+};
+
+export async function getPreviewStorageStatus(): Promise<PreviewStorageStatus> {
+  if (typeof navigator === "undefined" || !navigator.storage || typeof navigator.storage.estimate !== "function") {
+    return { supported: false, persisted: null, usage: null, quota: null };
+  }
+
+  const storage = navigator.storage;
+  const [estimate, persisted] = await Promise.all([
+    storage.estimate().catch(() => ({ usage: undefined, quota: undefined })),
+    typeof storage.persisted === "function"
+      ? storage.persisted().catch(() => null)
+      : Promise.resolve(null),
+  ]);
+
+  return {
+    supported: true,
+    persisted,
+    usage: typeof estimate.usage === "number" ? estimate.usage : null,
+    quota: typeof estimate.quota === "number" ? estimate.quota : null,
+  };
+}
+
+export async function requestPreviewStoragePersistence(): Promise<boolean | null> {
+  if (typeof navigator === "undefined" || !navigator.storage || typeof navigator.storage.persist !== "function") {
+    return null;
+  }
+
+  return navigator.storage.persist();
+}
