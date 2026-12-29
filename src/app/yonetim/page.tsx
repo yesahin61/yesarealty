@@ -7,6 +7,7 @@ import { deletePreviewProperty as deletePreviewPropertyFromStorage, loadPreviewP
 import type { Operation, PropertyDetails, PropertyListing, PropertyStatus, PropertyType } from "@/lib/property-listing";
 import { portfolioShowcaseProperties } from "@/lib/portfolio-showcase-data";
 import { getPortfolioReadinessIssues } from "@/lib/portfolio-readiness";
+import { createPortfolioIdentity } from "@/lib/portfolio-identity";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 
@@ -177,9 +178,11 @@ function parsePortfolioBackup(value: unknown): PreviewProperty[] | null {
 
   for (const item of value.properties) {
     if (!isBackupRecord(item)) return null;
-    const { id, title, type, operation, location, district, neighborhood, price, area, status, description, details, photos, coverIndex, latitude, longitude } = item;
+    const { id, title, type, operation, location, district, neighborhood, price, area, status, description, details, photos, coverIndex, latitude, longitude, slug, listingCode } = item;
     if (!Number.isSafeInteger(id) || (id as number) <= 4 || ids.has(id as number)) return null;
     if (typeof title !== "string" || title.trim().length < 1 || title.length > 90) return null;
+    if (slug !== undefined && (typeof slug !== "string" || slug.length > 160 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))) return null;
+    if (listingCode !== undefined && (typeof listingCode !== "string" || listingCode.length > 40 || !/^YESA-[A-Z0-9]+$/.test(listingCode))) return null;
     if (!["Konut", "Müstakil", "Arsa", "Ticari"].includes(String(type))) return null;
     if (operation !== "Satılık" && operation !== "Kiralık") return null;
     if (typeof location !== "string" || location.trim().length < 1 || location.length > 242) return null;
@@ -205,8 +208,11 @@ function parsePortfolioBackup(value: unknown): PreviewProperty[] | null {
     if (longitude !== undefined && (typeof longitude !== "number" || !Number.isFinite(longitude) || longitude < -180 || longitude > 180)) return null;
 
     ids.add(id as number);
+    const identity = createPortfolioIdentity(title, id as number);
     restored.push({
       id: id as number,
+      slug: typeof slug === "string" ? slug : identity.slug,
+      listingCode: typeof listingCode === "string" ? listingCode : identity.listingCode,
       title,
       type: type as PropertyType,
       operation,
@@ -373,7 +379,14 @@ export default function YonetimPage() {
       format: "yesa-realty-portfolio-backup",
       version: 1,
       exportedAt: new Date().toISOString(),
-      properties: exportable,
+      properties: exportable.map((property) => {
+        const identity = createPortfolioIdentity(property.title, property.id);
+        return {
+          ...property,
+          slug: property.slug ?? identity.slug,
+          listingCode: property.listingCode ?? identity.listingCode,
+        };
+      }),
     };
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -641,11 +654,18 @@ export default function YonetimPage() {
         return;
       }
     }
+    const existingProperty = editingId === null
+      ? undefined
+      : properties.find((property) => property.id === editingId);
+    const propertyId = editingId ?? Date.now();
+    const identity = createPortfolioIdentity(draft.title.trim(), propertyId);
     const nextStatus = editingId === null
       ? "Taslak"
-      : properties.find((property) => property.id === editingId)?.status ?? "Taslak";
+      : existingProperty?.status ?? "Taslak";
     const nextProperty: PreviewProperty = {
-      id: editingId ?? Date.now(),
+      id: propertyId,
+      slug: existingProperty?.slug ?? identity.slug,
+      listingCode: existingProperty?.listingCode ?? identity.listingCode,
       title: draft.title.trim(),
       type: draft.type,
       operation: draft.operation,
@@ -882,7 +902,8 @@ export default function YonetimPage() {
             <p className="yd-backup-note">JSON yedeği fotoğrafları da içerir. Geri yükleme, bu tarayıcıdaki mevcut yerel portföy kayıtlarının yerini alır; işlem öncesinde onay istenir.</p>
             <div className="yd-table-wrap"><table className="yd-table"><thead><tr><th>PORTFÖY</th><th>TÜR</th><th>KONUM</th><th>FİYAT</th><th>DURUM</th><th>İŞLEM</th></tr></thead><tbody>
               {visibleProperties.map((property) => <tr key={property.id}>
-                <td><div className="yd-table-property">{property.photos?.[property.coverIndex ?? 0] && <img src={property.photos[property.coverIndex ?? 0]} alt="" />}<div><strong>{property.title}</strong><small>{property.operation} · {property.area}</small></div></div></td>
+                <td><div className="yd-table-property">{property.photos?.[property.coverIndex ?? 0] && <img src={property.photos[property.coverIndex ?? 0]} alt="" />}<div><strong>{property.title}</strong><small>{property.operation} · {property.area}</small>
+                    {property.status !== "Tasarım örneği" && <small>YESA KODU · {property.listingCode ?? createPortfolioIdentity(property.title, property.id).listingCode}</small>}</div></div></td>
                 <td>{property.type}</td><td><div className="yd-property-location-cell">{property.location}{typeof property.latitude === "number" && typeof property.longitude === "number" && <small>Harita konumu seçildi</small>}</div></td><td>{property.price}</td>
                 <td><span className={`yd-status ${property.status === "Taslak" ? "yd-status-draft" : property.status === "Yayına hazır (önizleme)" ? "yd-status-ready" : ""}`}>{property.status}</span></td>
                 <td><div className="yd-row-actions">
