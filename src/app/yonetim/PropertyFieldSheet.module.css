@@ -1,0 +1,274 @@
+.root {
+  width: 100%;
+  max-width: 1180px;
+  padding: 0 0 48px;
+  color: #293a30;
+}
+.toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 0 0 22px;
+}
+.eyebrow {
+  margin: 0 0 10px;
+  color: #998665;
+  font: 600 10px/1.4 Arial, sans-serif;
+  letter-spacing: .18em;
+}
+.toolbar h2 {
+  margin: 0;
+  color: #283b30;
+  font: 400 clamp(31px, 4vw, 43px)/1.08 var(--serif, Georgia, serif);
+  letter-spacing: -.035em;
+}
+.toolbar p:last-child {
+  max-width: 610px;
+  margin: 11px 0 0;
+  color: #73796f;
+  font: 14px/1.65 Arial, sans-serif;
+}
+.toolbar button {
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  padding: 0 17px;
+  border: 1px solid #173f35;
+  background: #173f35;
+  color: #fff;
+  font: 600 12px/1 Arial, sans-serif;
+  cursor: pointer;
+}
+.toolbar button:hover { background: #285747; }
+.toolbar button span { color: #dfd1b1; font-size: 20px; }
+.screenNotice {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  margin: 0 0 23px;
+  padding: 14px 17px;
+  border: 1px solid #e2d9c5;
+  background: #f1eee5;
+}
+.screenNotice strong {
+  flex: 0 0 auto;
+  color: #655c48;
+  font: 600 11px/1.6 Arial, sans-serif;
+}
+.screenNotice p {
+  margin: 0;
+  color: #77786e;
+  font: 12px/1.6 Arial, sans-serif;
+}
+.printRoot { display: grid; gap: 22px; }
+.paper {
+  width: 100%;
+  padding: 35px 39px 25px;
+  border: 1px solid #e2ded3;
+  background: #fffefa;
+  box-shadow: 0 12px 34px rgba(36, 48, 39, .045);
+}
+.paperHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e6e0d3;
+}
+.wordmark { display: flex; align-items: baseline; gap: 7px; color: #173f35; }
+.wordmark strong {
+  font: 400 25px/1 var(--didot, Georgia, serif);
+  letter-spacing: .13em;
+}
+.wordmark span {
+  color: #8d7958;
+  font: 600 8px/1 Arial, sans-serif;
+  letter-spacing: .22em;
+}
+.paperHeader > span {
+  color: #8b897e;
+  font: 600 8px/1.4 Arial, sans-serif;
+  letter-spacing: .12em;
+  text-align: right;
+}
+.titleBlock {
+  position: relative;
+  padding: 23px 0 19px;
+}
+.titleBlock > p {
+  margin: 0 0 8px;
+  color: #9b8864;
+  font: 600 8px/1.4 Arial, sans-serif;
+  letter-spacing: .17em;
+}
+.titleBlock h1 {
+  margin: 0;
+  color: #273a30;
+  font: 400 34px/1.05 var(--serif, Georgia, serif);
+  letter-spacing: -.035em;
+}
+.titleBlock h1 em {
+  color: #8c7855;
+  font-family: var(--display, Georgia, serif);
+  font-weight: 400;
+}
+.titleBlock > span {
+  position: absolute;
+  right: 0;
+  bottom: 20px;
+  color: #9a907d;
+  font: 600 8px/1 Arial, sans-serif;
+  letter-spacing: .12em;
+}
+.formSection, .notesSection {
+  margin: 0 0 18px;
+  padding-top: 13px;
+  border-top: 1px solid #e4e0d6;
+  break-inside: avoid;
+}
+.sectionHeading {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin: 0 0 13px;
+}
+.sectionHeading > span {
+  padding-top: 1px;
+  color: #a48e66;
+  font: 400 16px/1 var(--didot, Georgia, serif);
+}
+.sectionHeading h2 {
+  margin: 0;
+  color: #324438;
+  font: 400 16px/1.25 var(--serif, Georgia, serif);
+}
+.sectionHeading small {
+  display: block;
+  margin-top: 3px;
+  color: #969186;
+  font: 9px/1.35 Arial, sans-serif;
+}
+.fieldGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 24px;
+  row-gap: 12px;
+}
+.field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.field > span {
+  color: #777b71;
+  font: 9px/1.3 Arial, sans-serif;
+}
+.field > i {
+  display: block;
+  height: 14px;
+  border-bottom: 1px solid #cfcabe;
+}
+.checkRows {
+  display: grid;
+  gap: 9px;
+  margin: 2px 0 13px;
+}
+.checkRows > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 15px;
+}
+.checkRows b {
+  min-width: 112px;
+  color: #777b71;
+  font: 600 9px/1.4 Arial, sans-serif;
+}
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #606a60;
+  font: 9px/1.45 Arial, sans-serif;
+}
+.check > i {
+  width: 11px;
+  height: 11px;
+  flex: 0 0 11px;
+  border: 1px solid #aaa18e;
+}
+.checkGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px 18px;
+}
+.notesSection { margin-bottom: 10px; }
+.noteLines { display: grid; gap: 11px; margin: 4px 0 14px; }
+.noteLines i { height: 12px; border-bottom: 1px solid #cfcabe; }
+.paperFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid #e6e0d3;
+  color: #999386;
+  font: 600 7px/1.4 Arial, sans-serif;
+  letter-spacing: .11em;
+}
+@media (max-width: 760px) {
+  .toolbar { align-items: flex-start; flex-direction: column; }
+  .toolbar button { width: 100%; }
+  .screenNotice { flex-direction: column; gap: 4px; }
+  .paper { padding: 24px 20px 20px; }
+  .titleBlock h1 { font-size: 30px; }
+  .checkRows > div { align-items: flex-start; }
+  .checkRows b { min-width: 100%; }
+}
+@page { size: A4 portrait; margin: 11mm; }
+@media print {
+  :global(body) { background: #fff !important; }
+  :global(body *) { visibility: hidden !important; }
+  .root, .root * { visibility: visible !important; }
+  .root {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    background: #fff;
+  }
+  .toolbar, .screenNotice { display: none !important; }
+  .printRoot { display: block; }
+  .paper {
+    width: 100%;
+    min-height: 273mm;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: #fff;
+    break-after: page;
+    page-break-after: always;
+  }
+  .paper:last-child { break-after: auto; page-break-after: auto; }
+  .paperHeader { padding-top: 1mm; }
+  .titleBlock { padding-top: 6mm; padding-bottom: 4mm; }
+  .formSection, .notesSection { margin-bottom: 4mm; padding-top: 3mm; }
+  .sectionHeading { margin-bottom: 3mm; }
+  .fieldGrid { row-gap: 3.5mm; }
+  .field > i { height: 4mm; }
+  .checkRows { gap: 2mm; margin-bottom: 3mm; }
+  .checkGrid { gap: 2.5mm 5mm; }
+  .noteLines { gap: 3mm; }
+  .noteLines i { height: 4mm; }
+}
