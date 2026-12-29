@@ -6552,3 +6552,198 @@ h2,
     font-size: 11px;
   }
 }
+
+
+/* YESA ADMIN - REFINED LOCAL PORTFOLIO PHOTO GALLERY */
+.yd-admin .yd-photo-upload {
+  grid-template-columns: minmax(250px, 340px) minmax(0, 1fr);
+  gap: 20px;
+  padding: 18px;
+  border: 1px solid #e4e1d7;
+  border-radius: 11px;
+  background: linear-gradient(145deg, #faf9f5 0%, #f1f2ec 100%);
+}
+.yd-admin .yd-photo-picker {
+  min-height: 158px;
+  padding: 18px;
+  border: 1px dashed #bfc4b8;
+  border-radius: 8px;
+  background: rgba(255, 254, 250, .94);
+}
+.yd-admin .yd-photo-picker:hover {
+  border-color: #788d7e;
+  background: #fffefa;
+}
+.yd-admin .yd-photo-picker-icon {
+  width: 42px;
+  height: 42px;
+  border-color: #d5cfbf;
+  background: #f7f5ee;
+  color: #8a7855;
+}
+.yd-admin .yd-photo-picker strong {
+  color: #294438;
+  font-size: 15px;
+}
+.yd-admin .yd-photo-picker small,
+.yd-admin .yd-photo-local-note {
+  color: #777d73;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.yd-admin .yd-photo-local-note {
+  max-width: 360px;
+}
+.yd-admin .yd-photo-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 165px), 1fr)) !important;
+  gap: 14px !important;
+  align-items: stretch !important;
+}
+.yd-admin .yd-photo-item {
+  position: relative;
+  width: 100% !important;
+  max-width: none !important;
+  overflow: hidden;
+  border: 1px solid #e3e0d6;
+  border-radius: 9px;
+  background: #fffefa;
+  box-shadow: 0 3px 10px rgba(32, 45, 36, .045);
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.yd-admin .yd-photo-item:hover {
+  transform: translateY(-2px);
+  border-color: #c8c3b4;
+  box-shadow: 0 8px 18px rgba(32, 45, 36, .09);
+}
+.yd-admin .yd-photo-item.is-cover {
+  border: 1px solid #7d927f;
+  box-shadow: 0 0 0 2px rgba(23, 63, 53, .08), 0 5px 14px rgba(32, 45, 36, .08);
+}
+.yd-admin .yd-photo-item.is-cover::before {
+  content: "KAPAK";
+  position: absolute;
+  z-index: 2;
+  top: 9px;
+  left: 9px;
+  padding: 5px 8px;
+  border-radius: 3px;
+  background: #173f35;
+  color: #fffefa;
+  font: 600 9px/1 Arial, sans-serif;
+  letter-spacing: .12em;
+}
+.yd-admin .yd-photo-item > img {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  aspect-ratio: 4 / 3;
+  object-fit: cover !important;
+  object-position: center;
+  background: #eeece5;
+}
+.yd-admin .yd-photo-actions {
+  display: flex;
+  min-height: 58px !important;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 7px !important;
+  padding: 8px !important;
+  border-top: 1px solid #efede6;
+  background: #fffefa;
+}
+.yd-admin .yd-photo-order,
+.yd-admin .yd-photo-choices {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+}
+.yd-admin .yd-photo-order {
+  color: #777c72;
+  font: 10px/1.2 Arial, sans-serif;
+}
+.yd-admin .yd-photo-order span {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.yd-admin .yd-photo-move {
+  width: 28px;
+  min-width: 28px;
+  height: 25px;
+  border: 1px solid #dedbd1;
+  border-radius: 4px;
+  background: #f7f6f1;
+  color: #385444;
+  font-size: 14px;
+  cursor: pointer;
+}
+.yd-admin .yd-photo-move:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+.yd-admin .yd-cover-button {
+  flex: 1 1 auto;
+  min-height: 32px;
+  padding: 7px 9px !important;
+  border: 1px solid #dedbd1;
+  border-radius: 5px;
+  background: #f7f6f1;
+  color: #425b4a;
+  font: 600 11px/1.2 Arial, sans-serif !important;
+  cursor: pointer;
+}
+.yd-admin .yd-cover-button:hover {
+  border-color: #aab6a8;
+  background: #eff2ec;
+}
+.yd-admin .yd-photo-item.is-cover .yd-cover-button {
+  border-color: #c5d0c2;
+  background: #edf2eb;
+  color: #294b39;
+}
+.yd-admin .yd-remove-photo {
+  display: inline-grid;
+  width: 32px !important;
+  min-width: 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  place-items: center;
+  border: 1px solid #e5dcd7;
+  border-radius: 5px;
+  background: #fffefa;
+  color: #96685d;
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+}
+.yd-admin .yd-remove-photo:hover {
+  border-color: #d5b8ae;
+  background: #faf0ed;
+}
+.yd-admin .yd-photo-move:focus-visible,
+.yd-admin .yd-cover-button:focus-visible,
+.yd-admin .yd-remove-photo:focus-visible {
+  outline: 2px solid #9a8868;
+  outline-offset: 2px;
+}
+@media (max-width: 900px) {
+  .yd-admin .yd-photo-upload {
+    grid-template-columns: 1fr;
+  }
+  .yd-admin .yd-photo-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important;
+  }
+}
+@media (max-width: 600px) {
+  .yd-admin .yd-photo-upload {
+    gap: 13px;
+    padding: 12px;
+  }
+  .yd-admin .yd-photo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+}
