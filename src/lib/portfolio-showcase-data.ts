@@ -35,8 +35,8 @@ export function getPortfolioTypeLabel(property: Pick<PortfolioShowcaseProperty, 
   return `${property.operation.toLocaleUpperCase("tr-TR")} · ${portfolioCategoryLabels[property.category]}`;
 }
 
-export const portfolioShowcaseProperties: Record<string, PortfolioShowcaseProperty> = {
-"ornek-konut": {
+export const portfolioShowcaseProperties: PortfolioShowcaseProperty[] = [
+  {
     category: "Konut",
     operation: "Satılık",
     catalogDescription: "Aydınlık yaşam alanları ve yalın mimari detaylarla hazırlanmış örnek konut sunumu.",
@@ -70,7 +70,7 @@ export const portfolioShowcaseProperties: Record<string, PortfolioShowcaseProper
     locationNote:
       "İlçe, mahalle, harita konumu ve yakın çevre bilgileri doğrulanmış ilan kaydı oluşturulduğunda burada gösterilecektir.",
   },
-  "ornek-villa": {
+  {
     category: "Müstakil",
     operation: "Satılık",
     catalogDescription: "Bağımsız yaşam fikrini öne çıkaran örnek müstakil konut sunumu.",
@@ -104,7 +104,7 @@ export const portfolioShowcaseProperties: Record<string, PortfolioShowcaseProper
     locationNote:
       "İlçe, mahalle, parsel bilgisi, harita konumu ve yakın çevre ayrıntıları doğrulanmış ilan kaydıyla eklenecektir.",
   },
-  "ornek-arsa": {
+  {
     category: "Arsa",
     operation: "Satılık",
     catalogDescription: "Konum ve imar bilgilerinin doğrulanarak sunulacağı örnek arsa portföyü.",
@@ -138,7 +138,7 @@ export const portfolioShowcaseProperties: Record<string, PortfolioShowcaseProper
     locationNote:
       "İlçe, mahalle, ada-parsel, imar planı ve harita konumu resmî kayıtlar üzerinden doğrulandıktan sonra yayınlanacaktır.",
   },
-  "ornek-ticari": {
+  {
     category: "Ticari",
     operation: "Kiralık",
     catalogDescription: "Ofis, mağaza ve ticari kullanım seçenekleri için hazırlanmış örnek portföy sunumu.",
@@ -172,4 +172,4 @@ export const portfolioShowcaseProperties: Record<string, PortfolioShowcaseProper
     locationNote:
       "İlçe, cadde veya konum, yaya ve araç erişimi, ticari kullanım koşulları ve yakın çevre bilgileri doğrulanmış ilan kaydıyla eklenecektir.",
   },
-};
+];
