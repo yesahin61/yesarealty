@@ -211,7 +211,8 @@ function parsePortfolioBackup(value: unknown): PreviewProperty[] | null {
   if (!isBackupRecord(value)
     || value.format !== "yesa-realty-portfolio-backup"
     || value.version !== 1
-    || !Array.isArray(value.properties)) return null;
+    || !Array.isArray(value.properties)
+    || value.properties.length === 0) return null;
 
   const ids = new Set<number>();
   const restored: PreviewProperty[] = [];
@@ -533,17 +534,53 @@ export default function YonetimPage() {
       const demotedToDraftCount = parsedRestored.filter(
         (property, index) => property.status !== restored[index].status,
       ).length;
-
-      const confirmed = window.confirm(
-        `${restored.length} portföy kaydı geri yüklenecek. Bu işlem bu tarayıcıdaki mevcut yerel portföy kayıtlarının yerini alır. Devam edilsin mi?`,
+      const currentLocalProperties = properties.filter((property) => property.status !== "Tasarım örneği");
+      const currentIds = new Set(currentLocalProperties.map((property) => property.id));
+      const matchingCount = restored.filter((property) => currentIds.has(property.id)).length;
+      const incomingPhotoCount = restored.reduce((total, property) => total + (property.photos?.length ?? 0), 0);
+      const incomingPhotoBytes = restored.reduce(
+        (total, property) => total + (property.photos ?? []).reduce(
+          (photoTotal, photo) => photoTotal + estimateStoredPhotoBytes(photo),
+          0,
+        ),
+        0,
       );
+      const currentPhotoCount = currentLocalProperties.reduce(
+        (total, property) => total + (property.photos?.length ?? 0),
+        0,
+      );
+      const currentBackupNote = currentLocalProperties.length > 0
+        ? `\n\nGÜVENLİK: Mevcut ${currentLocalProperties.length} kaydın yedeği, geri yükleme öncesinde ayrıca JSON dosyası olarak indirilecek.`
+        : "\n\nMevcut yerel portföy kaydı bulunmadığı için ek yedek indirilmeyecek.";
+      const summary = [
+        "YEDEK GERİ YÜKLEME ÖZETİ",
+        "",
+        `Yedek dosyası: ${file.name} (${formatStorageBytes(file.size)})`,
+        `Geri yüklenecek portföy: ${restored.length}`,
+        `Geri yüklenecek fotoğraf: ${incomingPhotoCount}`,
+        `Fotoğrafların yaklaşık boyutu: ${formatStorageBytes(incomingPhotoBytes)}`,
+        "",
+        `Mevcut yerel portföy: ${currentLocalProperties.length}`,
+        `Mevcut fotoğraf: ${currentPhotoCount}`,
+        `Aynı kimlikle eşleşen kayıt: ${matchingCount}`,
+        `Yeni kimlikle eklenecek kayıt: ${restored.length - matchingCount}`,
+        "",
+        "DİKKAT: Geri yükleme mevcut yerel portföy kayıtlarının tamamının yerini alır. Tasarım örnekleri korunur.",
+        currentBackupNote,
+        "",
+        "Devam etmek istiyor musunuz?",
+      ].join("\n");
+      const confirmed = window.confirm(summary);
       if (!confirmed) return;
+
+      // Keep a downloadable recovery copy of the current local records before replacing them.
+      if (currentLocalProperties.length > 0) exportPortfolioBackup();
 
       await replacePreviewPropertiesInStorage(restored);
       setProperties([...restored, ...initialProperties]);
       setReviewNoteDrafts({});
       if (editingId !== null) resetDraft();
-      setNotice(`${restored.length} portföy kaydı fotoğraflarıyla birlikte bu tarayıcıya geri yüklendi.${demotedToDraftCount > 0 ? ` ${demotedToDraftCount} kayıt editoryal inceleme için taslağa alındı.` : ""}`);
+      setNotice(`${restored.length} portföy kaydı ve ${incomingPhotoCount} fotoğraf geri yüklendi. Mevcut kayıtların yedeği geri yükleme öncesinde indirildi.${demotedToDraftCount > 0 ? ` ${demotedToDraftCount} kayıt editoryal inceleme için taslağa alındı.` : ""}`);
     } catch (error) {
       console.error("YESA Realty portfolio backup restore error:", error);
       setNotice("Yedek geri yüklenemedi. Tarayıcı depolama alanında yeterli yer olduğundan emin olun.");
