@@ -1,6 +1,7 @@
 export type PropertyType = "Konut" | "Müstakil" | "Arsa" | "Ticari";
 export type Operation = "Satılık" | "Kiralık";
 export type PropertyStatus = "Tasarım örneği" | "Taslak" | "Yayına hazır (önizleme)";
+export type EditorialReviewStatus = "Bekliyor" | "İçerik kontrol edildi" | "Düzeltme gerekli";
 export type PropertyDetails = Record<string, string>;
 
 export type PropertyListing = {
@@ -12,6 +13,12 @@ export type PropertyListing = {
   createdAt?: string;
   /** ISO timestamp for the most recent local save. */
   updatedAt?: string;
+  /** Local editorial review marker; it is not legal verification or publication approval. */
+  editorialReviewStatus?: EditorialReviewStatus;
+  /** ISO timestamp of the latest editorial review decision. */
+  editorialReviewAt?: string;
+  /** Optional note recorded with the latest editorial review decision. */
+  editorialReviewNote?: string;
   id: number;
   title: string;
   type: PropertyType;

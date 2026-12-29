@@ -4,7 +4,7 @@
 
 import Link from "next/link";
 import { deletePreviewProperty as deletePreviewPropertyFromStorage, loadPreviewProperties as loadPreviewPropertiesFromStorage, replacePreviewProperties as replacePreviewPropertiesInStorage, savePreviewProperty as savePreviewPropertyToStorage } from "@/lib/property-preview-storage";
-import type { Operation, PropertyDetails, PropertyListing, PropertyStatus, PropertyType } from "@/lib/property-listing";
+import type { EditorialReviewStatus, Operation, PropertyDetails, PropertyListing, PropertyStatus, PropertyType } from "@/lib/property-listing";
 import { portfolioShowcaseProperties } from "@/lib/portfolio-showcase-data";
 import { getPortfolioReadinessIssues } from "@/lib/portfolio-readiness";
 import { createPortfolioIdentity, ensurePortfolioIdentity } from "@/lib/portfolio-identity";
@@ -191,13 +191,17 @@ function parsePortfolioBackup(value: unknown): PreviewProperty[] | null {
 
   for (const item of value.properties) {
     if (!isBackupRecord(item)) return null;
-    const { id, title, type, operation, location, district, neighborhood, price, area, status, description, details, photos, coverIndex, latitude, longitude, slug, listingCode, createdAt, updatedAt } = item;
+    const { id, title, type, operation, location, district, neighborhood, price, area, status, description, details, photos, coverIndex, latitude, longitude, slug, listingCode, createdAt, updatedAt, editorialReviewStatus, editorialReviewAt, editorialReviewNote } = item;
     if (!Number.isSafeInteger(id) || (id as number) <= 4 || ids.has(id as number)) return null;
     if (typeof title !== "string" || title.trim().length < 1 || title.length > 90) return null;
     if (slug !== undefined && (typeof slug !== "string" || slug.length > 160 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))) return null;
     if (listingCode !== undefined && (typeof listingCode !== "string" || listingCode.length > 40 || !/^YESA-[A-Z0-9]+$/.test(listingCode))) return null;
     if (createdAt !== undefined && !isValidPortfolioTimestamp(createdAt)) return null;
     if (updatedAt !== undefined && !isValidPortfolioTimestamp(updatedAt)) return null;
+    if (editorialReviewStatus !== undefined && !["Bekliyor", "İçerik kontrol edildi", "Düzeltme gerekli"].includes(String(editorialReviewStatus))) return null;
+    if (editorialReviewAt !== undefined && !isValidPortfolioTimestamp(editorialReviewAt)) return null;
+    if (editorialReviewNote !== undefined && (typeof editorialReviewNote !== "string" || editorialReviewNote.length > 600)) return null;
+    if (editorialReviewStatus !== undefined && editorialReviewStatus !== "Bekliyor" && editorialReviewAt === undefined) return null;
     if (!["Konut", "Müstakil", "Arsa", "Ticari"].includes(String(type))) return null;
     if (operation !== "Satılık" && operation !== "Kiralık") return null;
     if (typeof location !== "string" || location.trim().length < 1 || location.length > 242) return null;
@@ -230,6 +234,9 @@ function parsePortfolioBackup(value: unknown): PreviewProperty[] | null {
       listingCode: typeof listingCode === "string" ? listingCode : identity.listingCode,
       ...(typeof createdAt === "string" ? { createdAt } : {}),
       ...(typeof updatedAt === "string" ? { updatedAt } : {}),
+      ...(typeof editorialReviewStatus === "string" ? { editorialReviewStatus: editorialReviewStatus as EditorialReviewStatus } : {}),
+      ...(typeof editorialReviewAt === "string" ? { editorialReviewAt } : {}),
+      ...(typeof editorialReviewNote === "string" ? { editorialReviewNote } : {}),
       title,
       type: type as PropertyType,
       operation,
@@ -258,7 +265,8 @@ export default function YonetimPage() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("Tümü");
   const [statusFilter, setStatusFilter] = useState("Tüm durumlar");
-  const [qualityFilter, setQualityFilter] = useState<"Tümü" | "Eksik bilgiler" | "Kontrol tamamlandı">("Tümü");
+  const [qualityFilter, setQualityFilter] = useState<"Tümü" | "Eksik bilgiler" | "Bilgiler tamam" | "Kontrol bekliyor" | "İçerik kontrol edildi" | "Düzeltme gerekli">("Tümü");
+  const [reviewNoteDrafts, setReviewNoteDrafts] = useState<Record<number, string>>({});
   const [draft, setDraft] = useState(emptyDraft);
   const [photos, setPhotos] = useState<string[]>([]);
   const [coverIndex, setCoverIndex] = useState(0);
@@ -444,6 +452,7 @@ export default function YonetimPage() {
 
       await replacePreviewPropertiesInStorage(restored);
       setProperties([...restored, ...initialProperties]);
+      setReviewNoteDrafts({});
       if (editingId !== null) resetDraft();
       setNotice(`${restored.length} portföy kaydı fotoğraflarıyla birlikte bu tarayıcıya geri yüklendi.`);
     } catch (error) {
@@ -463,8 +472,9 @@ export default function YonetimPage() {
 
     const columns = [
       "Portföy kodu", "URL kısa adı", "Oluşturulma zamanı", "Son güncelleme",
-      "Başlık", "İşlem türü", "Gayrimenkul türü", "İlçe", "Mahalle", "Fiyat",
-      "Alan", "Durum", "Açıklama", "Özellikler", "Enlem", "Boylam",
+      "Editoryal kontrol", "Kontrol tarihi", "Kontrol notu", "Başlık", "İşlem türü",
+      "Gayrimenkul türü", "İlçe", "Mahalle", "Fiyat", "Alan", "Durum", "Açıklama",
+      "Özellikler", "Enlem", "Boylam",
     ];
     const escapeCsv = (value: unknown) => {
       const text = value == null ? "" : typeof value === "string" ? value : String(value);
@@ -481,6 +491,9 @@ export default function YonetimPage() {
         property.slug ?? identity.slug,
         property.createdAt ?? "",
         property.updatedAt ?? "",
+        property.editorialReviewStatus ?? "Bekliyor",
+        property.editorialReviewAt ?? "",
+        property.editorialReviewNote ?? "",
         property.title,
         property.operation,
         property.type,
@@ -698,6 +711,9 @@ export default function YonetimPage() {
         ? { createdAt: existingProperty.createdAt }
         : editingId === null ? { createdAt: savedAt } : {}),
       updatedAt: savedAt,
+      editorialReviewStatus: "Bekliyor",
+      editorialReviewAt: undefined,
+      editorialReviewNote: undefined,
       title: draft.title.trim(),
       type: draft.type,
       operation: draft.operation,
@@ -733,6 +749,7 @@ export default function YonetimPage() {
 
     if (editingId !== null) {
       setProperties((current) => current.map((property) => property.id === editingId ? propertyToSave : property));
+      setReviewNoteDrafts((current) => { const next = { ...current }; delete next[editingId]; return next; });
     } else {
       setProperties((current) => [propertyToSave, ...current]);
     }
@@ -804,6 +821,46 @@ export default function YonetimPage() {
       : "Portföy yayına hazır olarak işaretlendi ve bu tarayıcıya kaydedildi; siteye yayımlanmadı. Gerçek yayın için ortak veritabanı ve yönetici girişi gerekir.");
   }
 
+  async function updateEditorialReview(
+    id: number,
+    decision: Exclude<EditorialReviewStatus, "Bekliyor">,
+  ) {
+    const currentProperty = properties.find((property) => property.id === id);
+    if (!currentProperty || currentProperty.status === "Tasarım örneği") return;
+
+    const note = (reviewNoteDrafts[id] ?? currentProperty.editorialReviewNote ?? "").trim();
+    if (decision === "İçerik kontrol edildi") {
+      const issues = getPortfolioReadinessIssues(currentProperty);
+      if (issues.length > 0) {
+        setNotice("İçerik kontrolü tamamlanamaz. Önce eksik alanları tamamlayın: " + issues.join(", ") + ".");
+        return;
+      }
+    }
+    if (decision === "Düzeltme gerekli" && note.length < 8) {
+      setNotice("Düzeltme talebinde en az 8 karakterlik açıklama yazın.");
+      return;
+    }
+
+    const updatedProperty: PreviewProperty = {
+      ...currentProperty,
+      editorialReviewStatus: decision,
+      editorialReviewAt: new Date().toISOString(),
+      editorialReviewNote: note || undefined,
+    };
+
+    try {
+      await savePreviewPropertyToStorage(updatedProperty);
+    } catch (error) {
+      console.error("YESA Realty editorial review save error:", error);
+      setNotice("Editoryal kontrol kaydedilemedi. Tarayıcı depolama alanını kontrol edin.");
+      return;
+    }
+
+    setProperties((current) => current.map((property) => property.id === id ? updatedProperty : property));
+    setReviewNoteDrafts((current) => ({ ...current, [id]: note }));
+    setNotice(decision + " olarak işaretlendi ve bu tarayıcıya kaydedildi. Bu işlem resmî evrak doğrulaması veya siteye yayın onayı değildir.");
+  }
+
   async function removePreviewProperty(id: number) {
     const property = properties.find((item) => item.id === id);
     if (!property || property.status === "Tasarım örneği") {
@@ -825,6 +882,7 @@ export default function YonetimPage() {
     }
 
     setProperties((current) => current.filter((item) => item.id !== id));
+    setReviewNoteDrafts((current) => { const next = { ...current }; delete next[id]; return next; });
     if (editingId === id) resetDraft();
     setNotice("Portföy bu tarayıcının kayıtlarından kaldırıldı.");
   }
@@ -836,12 +894,24 @@ export default function YonetimPage() {
     .map((property) => ({ property, issues: getPortfolioReadinessIssues(property) }))
     .sort((left, right) => right.issues.length - left.issues.length);
   const incompletePortfolioCount = portfolioQuality.filter((item) => item.issues.length > 0).length;
-  const filteredPortfolioQuality = portfolioQuality.filter(({ issues }) => {
+  const completePortfolioCount = portfolioQuality.length - incompletePortfolioCount;
+  const editorialPendingCount = portfolioQuality.filter(
+    ({ property }) => (property.editorialReviewStatus ?? "Bekliyor") === "Bekliyor",
+  ).length;
+  const editorialReviewedCount = portfolioQuality.filter(
+    ({ property }) => property.editorialReviewStatus === "İçerik kontrol edildi",
+  ).length;
+  const editorialChangesCount = portfolioQuality.filter(
+    ({ property }) => property.editorialReviewStatus === "Düzeltme gerekli",
+  ).length;
+  const filteredPortfolioQuality = portfolioQuality.filter(({ property, issues }) => {
     if (qualityFilter === "Eksik bilgiler") return issues.length > 0;
-    if (qualityFilter === "Kontrol tamamlandı") return issues.length === 0;
+    if (qualityFilter === "Bilgiler tamam") return issues.length === 0;
+    if (qualityFilter === "Kontrol bekliyor") return (property.editorialReviewStatus ?? "Bekliyor") === "Bekliyor";
+    if (qualityFilter === "İçerik kontrol edildi") return property.editorialReviewStatus === "İçerik kontrol edildi";
+    if (qualityFilter === "Düzeltme gerekli") return property.editorialReviewStatus === "Düzeltme gerekli";
     return true;
   });
-  const completePortfolioCount = portfolioQuality.length - incompletePortfolioCount;
   const readyWithIssuesCount = portfolioQuality.filter(
     (item) => item.property.status === "Yayına hazır (önizleme)" && item.issues.length > 0,
   ).length;
@@ -959,15 +1029,24 @@ export default function YonetimPage() {
               <div>
                 <p className="yd-eyebrow">PORTFÖY KALİTESİ</p>
                 <h2>Bilgi tamamlama merkezi</h2>
-                <p className="yd-muted">Yerel portföy kayıtlarının temel içerik alanlarını tek ekranda inceleyin. Eksik bilgileri doğrudan ilgili portföyü düzenleyerek tamamlayabilirsiniz.</p>
+                <p className="yd-muted">Bilgi tamlığını ve editoryal inceleme kararlarını ayrı ayrı takip edin. Bu ekran resmî belge doğrulaması veya yayın işlemi yapmaz.</p>
               </div>
               <button type="button" className="yd-secondary-button" onClick={() => changeSection("properties")}>Portföy listesine dön <span>→</span></button>
             </div>
 
             <div className="yd-stat-grid yd-quality-stats">
               <article className="yd-stat-card"><span>YEREL PORTFÖYLER</span><strong>{portfolioQuality.length.toString().padStart(2, "0")}</strong><small>Tasarım örnekleri hariç kayıtlar</small></article>
-              <article className="yd-stat-card"><span>BİLGİLERİ TAMAM</span><strong>{completePortfolioCount.toString().padStart(2, "0")}</strong><small>Kontrol listesindeki alanları tamamlananlar</small></article>
+              <article className="yd-stat-card"><span>BİLGİLERİ TAMAM</span><strong>{completePortfolioCount.toString().padStart(2, "0")}</strong><small>Temel içerik alanları tamamlananlar</small></article>
               <article className="yd-stat-card"><span>EKSİK BİLGİ VAR</span><strong>{incompletePortfolioCount.toString().padStart(2, "0")}</strong><small>Düzenleme bekleyen yerel kayıtlar</small></article>
+            </div>
+
+            <div className="yd-section-heading yd-editorial-summary-heading">
+              <div><p className="yd-eyebrow">EDİTORYAL SÜREÇ</p><h3>İçerik inceleme durumu</h3></div>
+            </div>
+            <div className="yd-stat-grid yd-quality-stats yd-editorial-stats">
+              <article className="yd-stat-card"><span>KONTROL BEKLİYOR</span><strong>{editorialPendingCount.toString().padStart(2, "0")}</strong><small>Henüz editoryal karar verilmedi</small></article>
+              <article className="yd-stat-card"><span>İÇERİK KONTROL EDİLDİ</span><strong>{editorialReviewedCount.toString().padStart(2, "0")}</strong><small>İçerik incelemesi işaretlendi</small></article>
+              <article className="yd-stat-card"><span>DÜZELTME GEREKLİ</span><strong>{editorialChangesCount.toString().padStart(2, "0")}</strong><small>Not eklenmiş düzeltme talebi</small></article>
             </div>
 
             {readyWithIssuesCount > 0 && (
@@ -982,7 +1061,10 @@ export default function YonetimPage() {
                 {([
                   { label: "Tümü", count: portfolioQuality.length },
                   { label: "Eksik bilgiler", count: incompletePortfolioCount },
-                  { label: "Kontrol tamamlandı", count: completePortfolioCount },
+                  { label: "Bilgiler tamam", count: completePortfolioCount },
+                  { label: "Kontrol bekliyor", count: editorialPendingCount },
+                  { label: "İçerik kontrol edildi", count: editorialReviewedCount },
+                  { label: "Düzeltme gerekli", count: editorialChangesCount },
                 ] as const).map((item) => (
                   <button
                     key={item.label}
@@ -1012,7 +1094,7 @@ export default function YonetimPage() {
                       <div className="yd-quality-card-top">
                         <span className="yd-quality-type">{property.type} · {property.operation}</span>
                         <span className={"yd-quality-state " + (issues.length > 0 ? "is-incomplete" : "is-complete")}>
-                          {issues.length > 0 ? "Bilgi eksik" : "Kontrol tamamlandı"}
+                          {issues.length > 0 ? "Bilgi eksik" : "Bilgiler tamam"}
                         </span>
                       </div>
                       <h3>{property.title}</h3>
@@ -1026,6 +1108,32 @@ export default function YonetimPage() {
                         ) : (
                           <p>Mevcut temel bilgi, açıklama ve fotoğraf kontrol listesi tamamlandı.</p>
                         )}
+                      </div>
+                      <div className="yd-editorial-review">
+                        <div className="yd-editorial-review-heading">
+                          <strong>Editoryal kontrol</strong>
+                          <span className={"yd-editorial-review-status " + ((property.editorialReviewStatus ?? "Bekliyor") === "İçerik kontrol edildi" ? "is-reviewed" : (property.editorialReviewStatus ?? "Bekliyor") === "Düzeltme gerekli" ? "needs-changes" : "is-pending")}>
+                            {property.editorialReviewStatus ?? "Bekliyor"}
+                          </span>
+                        </div>
+                        {property.editorialReviewAt && (
+                          <small className="yd-editorial-review-date">Son karar: {formatPortfolioTimestamp(property.editorialReviewAt)}</small>
+                        )}
+                        <label className="yd-editorial-review-note">
+                          <span>Kontrol notu / düzeltme açıklaması</span>
+                          <textarea
+                            rows={3}
+                            maxLength={600}
+                            value={reviewNoteDrafts[property.id] ?? property.editorialReviewNote ?? ""}
+                            onChange={(event) => setReviewNoteDrafts((current) => ({ ...current, [property.id]: event.target.value }))}
+                            placeholder="Gerekli gördüğünüz içerik düzeltmelerini buraya yazın."
+                          />
+                        </label>
+                        <div className="yd-editorial-review-actions">
+                          <button type="button" disabled={issues.length > 0} onClick={() => updateEditorialReview(property.id, "İçerik kontrol edildi")}>İçerik kontrol edildi</button>
+                          <button type="button" disabled={(reviewNoteDrafts[property.id] ?? property.editorialReviewNote ?? "").trim().length < 8} onClick={() => updateEditorialReview(property.id, "Düzeltme gerekli")}>Düzeltme gerekli</button>
+                        </div>
+                        {issues.length > 0 && <small className="yd-editorial-review-hint">İçerik kontrolü işaretlenmeden önce eksik bilgi alanlarını tamamlayın.</small>}
                       </div>
                     </div>
                     <div className="yd-quality-card-actions">
@@ -1044,7 +1152,7 @@ export default function YonetimPage() {
               </div>
             )}
 
-            <p className="yd-quality-footnote">Bu ekran yalnızca içerik tamlığını kontrol eder. Tapu, imar, fiyat veya diğer bilgilerin resmî doğrulamasını yapmaz; kayıtlar bu tarayıcıda kalır ve herkese açık yayımlanmaz.</p>
+            <p className="yd-quality-footnote">“İçerik kontrol edildi” işareti yalnızca editoryal incelemeyi belirtir; tapu, imar, yetki belgesi, fiyat veya diğer bilgilerin resmî doğrulaması değildir ve ilanı yayımlamaz. Kayıtlar bu tarayıcıda kalır.</p>
           </section>
         )}
 
