@@ -2,6 +2,7 @@ import Image from "next/image";
 import { createSiteMetadata } from "@/lib/site-metadata";
 import Link from "next/link";
 import PortfolioShowcaseGallery from "../PortfolioShowcaseGallery";
+import SharePortfolioButton from "../SharePortfolioButton";
 import { notFound } from "next/navigation";
 import { getPortfolioTypeLabel, portfolioCategoryLabels, portfolioShowcaseProperties } from "@/lib/portfolio-showcase-data";
 
@@ -23,11 +24,30 @@ export async function generateMetadata({
     };
   }
 
+  const title = `${property.title} | YESA Realty`;
+  const description = `${getPortfolioTypeLabel(property)} · ${property.location}. ${property.summary} Bu sayfa tasarım örneğidir; gerçek ilan değildir.`;
+  const image = property.gallery[0];
+
   return {
     ...createSiteMetadata({
-      title: `${property.title} | YESA Realty`,
-      description: `${getPortfolioTypeLabel(property)} · ${property.location}. ${property.summary}`,
+      title,
+      description,
+      canonicalPath: `/portfoy/${property.slug}`,
     }),
+    openGraph: {
+      type: "website",
+      locale: "tr_TR",
+      siteName: "YESA Realty",
+      title,
+      description,
+      images: [{ url: image.url, alt: image.alt }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [image.url],
+    },
     // These routes currently contain presentation-only sample listings, not live properties.
     robots: { index: false, follow: true },
   };
@@ -89,6 +109,10 @@ export default async function PropertyDetailPage({
               <p className="property-showcase-eyebrow">YESA REALTY SUNUM ÖRNEĞİ <span>·</span> {propertyTypeLabel}</p>
               <h1>{property.title}</h1>
               <p className="property-showcase-location"><span aria-hidden="true">⌖</span> {property.location} <i>·</i> Detaylı konum ilan kaydında belirtilecektir</p>
+              <SharePortfolioButton
+                title={property.title}
+                description={`${property.summary} Bu sayfa tasarım örneğidir; gerçek ilan değildir.`}
+              />
             </div>
             <span className="property-showcase-demo"><i /> TASARIM ÖRNEĞİ</span>
           </section>
