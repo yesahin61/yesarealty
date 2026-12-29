@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 /* eslint-disable @next/next/no-img-element -- These gallery images are browser-local FileReader data URLs from the IndexedDB preview flow; they are rendered directly instead of being sent to the remote image optimizer. */
 
@@ -882,6 +882,7 @@ export default function YonetimPage() {
     }
 
     setProperties((current) => current.filter((item) => item.id !== id));
+    setReviewNoteDrafts((current) => { const next = { ...current }; delete next[id]; return next; });
     if (editingId === id) resetDraft();
     setNotice("Portföy bu tarayıcının kayıtlarından kaldırıldı.");
   }
