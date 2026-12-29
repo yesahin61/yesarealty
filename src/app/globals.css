@@ -6472,3 +6472,7 @@ h2,
 .yd-editorial-review-actions button:disabled{opacity:.45;cursor:not-allowed}
 .yd-editorial-review-hint{display:block;margin-top:8px;color:#806a43;font:10px/1.5 Arial,sans-serif}
 @media(max-width:650px){.yd-editorial-review-actions{display:grid;grid-template-columns:1fr}.yd-editorial-review-actions button{width:100%}}
+
+/* Require editorial review before a local portfolio can be marked preview-ready. */
+.yd-row-actions .yd-status-toggle:disabled{opacity:.48;cursor:not-allowed}
+.yd-row-actions .yd-status-toggle:disabled:hover{border-color:#d8d0bc;background:#f5f2e9;color:#786744}
