@@ -635,10 +635,16 @@ export default function YonetimPage() {
       photos: [...photos],
       coverIndex: Math.min(coverIndex, Math.max(photos.length - 1, 0)),
     };
+    const readinessIssues = nextStatus === "Yayına hazır (önizleme)"
+      ? getPortfolioReadinessIssues(nextProperty)
+      : [];
+    const propertyToSave: PreviewProperty = readinessIssues.length > 0
+      ? { ...nextProperty, status: "Taslak" }
+      : nextProperty;
 
     saveInProgressRef.current = true;
     try {
-      await savePreviewPropertyToStorage(nextProperty);
+      await savePreviewPropertyToStorage(propertyToSave);
     } catch (error) {
       console.error("YESA Realty portfolio save error:", error);
       setNotice("Portföy bu tarayıcıya kaydedilemedi. Depolama alanını kontrol edin ve yeniden deneyin.");
@@ -647,13 +653,15 @@ export default function YonetimPage() {
     }
 
     if (editingId !== null) {
-      setProperties((current) => current.map((property) => property.id === editingId ? nextProperty : property));
+      setProperties((current) => current.map((property) => property.id === editingId ? propertyToSave : property));
     } else {
-      setProperties((current) => [nextProperty, ...current]);
+      setProperties((current) => [propertyToSave, ...current]);
     }
 
     const message = editingId !== null
-      ? "Portföy güncellendi ve bu tarayıcıya kaydedildi. Henüz herkese açık değildir."
+      ? readinessIssues.length > 0
+        ? `Portföy güncellendi; eksik bilgiler nedeniyle taslağa alındı: ${readinessIssues.join(", ")}. Kayıt bu tarayıcıda saklanır ve herkese açık değildir.`
+        : "Portföy güncellendi ve bu tarayıcıya kaydedildi. Henüz herkese açık değildir."
       : "Portföy taslak olarak kaydedildi. Kayıt bu tarayıcıda saklanır; henüz yayımlanmadı.";
     resetDraft();
     setSection("properties");
