@@ -3,10 +3,10 @@ import { createSiteMetadata } from "@/lib/site-metadata";
 import Link from "next/link";
 import PortfolioShowcaseGallery from "../PortfolioShowcaseGallery";
 import { notFound } from "next/navigation";
-import { getPortfolioTypeLabel, portfolioCategoryLabels, portfolioShowcaseProperties as properties } from "@/lib/portfolio-showcase-data";
+import { getPortfolioTypeLabel, portfolioCategoryLabels, portfolioShowcaseProperties } from "@/lib/portfolio-showcase-data";
 
 export function generateStaticParams() {
-  return Object.keys(properties).map((slug) => ({ slug }));
+  return portfolioShowcaseProperties.map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({
@@ -15,7 +15,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const property = properties[slug];
+  const property = portfolioShowcaseProperties.find((item) => item.slug === slug);
   if (!property) {
     return {
       title: "Portföy bulunamadı | YESA Realty",
@@ -39,7 +39,7 @@ export default async function PropertyDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const property = properties[slug];
+  const property = portfolioShowcaseProperties.find((item) => item.slug === slug);
 
   if (!property) notFound();
 
@@ -55,7 +55,7 @@ export default async function PropertyDetailPage({
   };
   const searchTypeValue = searchTypeByCategory[categoryLabel] ?? "Diğer";
   const propertySearchHref = `/mulk-ariyorum?operation=${encodeURIComponent(operationValue)}&propertyType=${encodeURIComponent(searchTypeValue)}`;
-  const relatedProperties = Object.values(properties).filter((item) => item.slug !== property.slug);
+  const relatedProperties = portfolioShowcaseProperties.filter((item) => item.slug !== property.slug);
 
   return (
     <main className="property-showcase-page">
