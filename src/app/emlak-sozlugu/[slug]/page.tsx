@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { Metadata } from "next";
 import { createSiteMetadata } from "@/lib/site-metadata";
+import { getSiteUrl } from "@/lib/site-url";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -63,6 +64,55 @@ export default async function GlossaryTermPage({ params }: PageProps) {
 
   if (!item) notFound();
 
+  const siteUrl = getSiteUrl();
+  const glossaryUrl = siteUrl
+    ? new URL("/emlak-sozlugu", siteUrl).toString()
+    : undefined;
+  const termUrl = siteUrl
+    ? new URL(`/emlak-sozlugu/${item.slug}`, siteUrl).toString()
+    : undefined;
+  const glossaryId = glossaryUrl ? `${glossaryUrl}#terim-seti` : undefined;
+
+  const termStructuredData = {
+    "@context": "https://schema.org",
+    "@type": "DefinedTerm",
+    name: item.term,
+    description: item.summary,
+    termCode: item.slug,
+    ...(termUrl ? { url: termUrl } : {}),
+    inDefinedTermSet: {
+      "@type": "DefinedTermSet",
+      name: "Türkiye Emlak Sözlüğü",
+      ...(glossaryId ? { "@id": glossaryId } : {}),
+      ...(glossaryUrl ? { url: glossaryUrl } : {}),
+    },
+  };
+
+  const breadcrumbStructuredData = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Ana sayfa",
+        ...(siteUrl ? { item: new URL("/", siteUrl).toString() } : {}),
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Türkiye Emlak Sözlüğü",
+        ...(glossaryUrl ? { item: glossaryUrl } : {}),
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: item.term,
+        ...(termUrl ? { item: termUrl } : {}),
+      },
+    ],
+  };
+
   const relatedTerms = getRelatedTerms(item);
   const sources = item.sources.map((key) => ({
     key,
@@ -71,6 +121,19 @@ export default async function GlossaryTermPage({ params }: PageProps) {
   const initialLetter = item.term.slice(0, 1).toLocaleUpperCase("tr-TR");
 
   return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(termStructuredData).replace(/</g, "\\u003c"),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(breadcrumbStructuredData).replace(/</g, "\\u003c"),
+        }}
+      />
     <main className={styles.page}>
       <header className={styles.header}>
         <Brand />
@@ -185,5 +248,6 @@ export default async function GlossaryTermPage({ params }: PageProps) {
         <Link href="/emlak-sozlugu">Sözlüğe dön <Arrow /></Link>
       </footer>
     </main>
+    </>
   );
 }
