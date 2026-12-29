@@ -1274,7 +1274,7 @@ export default function YonetimPage() {
             </div>
 
             <p className="yd-quality-advisory-summary">
-              {recommendationPortfolioCount} portföyde sunumu güçlendirecek öneri bulunuyor. Bu öneriler bilgi eksiklerinden ayrıdır; editoryal kontrolü veya hazır önizleme durumunu tek başına engellemez.
+              {recommendationPortfolioCount} portföyde sunumu güçlendirecek öneri bulunuyor. Bu öneriler bilgi eksiklerinden ayrıdır; editoryal kontrolü veya hazır önizleme durumunu tek başına engellemez. Fotoğraf çözünürlükleri yalnızca bu tarayıcıda kontrol edilir; dosyalar gönderilmez.
             </p>
 
             <div className="yd-section-heading yd-editorial-summary-heading">
