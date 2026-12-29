@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- These gallery images are browser-local FileReader data URLs from the IndexedDB preview flow; they are rendered directly instead of being sent to the remote image optimizer. */
 
 import Link from "next/link";
-import { deletePreviewProperty as deletePreviewPropertyFromStorage, loadPreviewProperties as loadPreviewPropertiesFromStorage, replacePreviewProperties as replacePreviewPropertiesInStorage, savePreviewProperty as savePreviewPropertyToStorage } from "@/lib/property-preview-storage";
+import { deletePreviewProperty as deletePreviewPropertyFromStorage, getPreviewStorageStatus as getPreviewStorageStatusFromStorage, loadPreviewProperties as loadPreviewPropertiesFromStorage, replacePreviewProperties as replacePreviewPropertiesInStorage, requestPreviewStoragePersistence as requestPreviewStoragePersistenceFromStorage, savePreviewProperty as savePreviewPropertyToStorage, type PreviewStorageStatus } from "@/lib/property-preview-storage";
 import type { EditorialReviewStatus, Operation, PropertyDetails, PropertyListing, PropertyStatus, PropertyType } from "@/lib/property-listing";
 import { portfolioShowcaseProperties } from "@/lib/portfolio-showcase-data";
 import { getPortfolioReadinessIssues } from "@/lib/portfolio-readiness";
@@ -166,6 +166,14 @@ function formatPortfolioTimestamp(value?: string): string {
   return new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium", timeStyle: "short" }).format(date);
 }
 
+function formatStorageBytes(bytes: number | null): string {
+  if (bytes === null || !Number.isFinite(bytes) || bytes < 0) return "Bilinmiyor";
+  if (bytes < 1024) return `${Math.round(bytes)} B`;
+  const units = ["KB", "MB", "GB", "TB"];
+  const exponent = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length);
+  return `${(bytes / 1024 ** exponent).toFixed(1)} ${units[exponent - 1]}`;
+}
+
 function estimateStoredPhotoBytes(photo: string): number {
   return Math.ceil(photo.length * 0.75);
 }
@@ -276,6 +284,9 @@ export default function YonetimPage() {
   const [statusFilter, setStatusFilter] = useState("Tüm durumlar");
   const [qualityFilter, setQualityFilter] = useState<"Tümü" | "Eksik bilgiler" | "Bilgiler tamam" | "Kontrol bekliyor" | "İçerik kontrol edildi" | "Düzeltme gerekli">("Tümü");
   const [reviewNoteDrafts, setReviewNoteDrafts] = useState<Record<number, string>>({});
+  const [browserStorageStatus, setBrowserStorageStatus] = useState<PreviewStorageStatus | null>(null);
+  const [browserStorageLoading, setBrowserStorageLoading] = useState(false);
+  const [browserStorageRequesting, setBrowserStorageRequesting] = useState(false);
   const [draft, setDraft] = useState(emptyDraft);
   const [photos, setPhotos] = useState<string[]>([]);
   const [coverIndex, setCoverIndex] = useState(0);
