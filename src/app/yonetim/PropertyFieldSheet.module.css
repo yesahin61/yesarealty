@@ -234,15 +234,14 @@
 }
 @page { size: A4 portrait; margin: 11mm; }
 @media print {
-  :global(body) { background: #fff !important; }
-  :global(body *) { visibility: hidden !important; }
-  .root, .root * { visibility: visible !important; }
   .root {
     position: absolute;
     top: 0;
     left: 0;
+    z-index: 9999;
     width: 100%;
     max-width: none;
+    min-height: 100vh;
     margin: 0;
     padding: 0;
     background: #fff;
