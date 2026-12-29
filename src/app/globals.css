@@ -6331,3 +6331,55 @@ h2,
 .yd-quality-filter-empty h3{margin:0 0 8px;color:#34483b;font:400 23px/1.25 var(--serif,Georgia,serif)}
 .yd-quality-filter-empty p{margin:0 0 16px;color:#85877e;font:12px/1.6 Arial,sans-serif}
 @media(max-width:520px){.yd-quality-filters{display:grid;grid-template-columns:1fr}.yd-quality-filters button{justify-content:space-between}}
+
+
+/* YESA ADMIN - PORTFOLIO PHOTO ORDER CONTROLS */
+.yd-admin .yd-photo-actions {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+  gap: 5px !important;
+}
+.yd-admin .yd-photo-order,
+.yd-admin .yd-photo-choices {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.yd-admin .yd-photo-order {
+  justify-content: flex-start;
+  color: #777c72;
+  font: 10px/1.2 Arial, sans-serif;
+}
+.yd-admin .yd-photo-order span {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.yd-admin .yd-photo-move {
+  display: inline-flex;
+  width: 24px;
+  min-width: 24px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #ded9cc;
+  background: #f7f5ee;
+  color: #385444;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+.yd-admin .yd-photo-move:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+.yd-admin .yd-photo-move:focus-visible,
+.yd-admin .yd-cover-button:focus-visible,
+.yd-admin .yd-remove-photo:focus-visible {
+  outline: 2px solid #9a8868;
+  outline-offset: 2px;
+}
+.yd-admin .yd-photo-choices {
+  justify-content: space-between;
+}
