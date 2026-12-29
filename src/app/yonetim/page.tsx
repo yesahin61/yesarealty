@@ -1370,7 +1370,48 @@ export default function YonetimPage() {
           </section>
         )}
 {section === "settings" && (
-          <section className="yd-content"><div className="yd-section-heading"><div><p className="yd-eyebrow">YAYIN VE KİMLİK</p><h2>Site ayarları</h2><p className="yd-muted">Kurumsal site ayarlarının yönetim ekranı.</p></div></div><div className="yd-settings-list"><div><span>Marka adı</span><strong>YESA Realty</strong></div><div><span>Tipografi referansı</span><strong>GFS Didot</strong></div><div><span>Çalışma bölgesi</span><strong>Trabzon</strong></div><div><span>Veritabanı bağlantısı</span><strong className="yd-unavailable">Henüz kurulmadı</strong></div><div><span>Giriş koruması</span><strong>Canlı ortamda ortam değişkenleriyle geçici HTTP Basic Auth</strong></div></div></section>
+          <section className="yd-content">
+            <div className="yd-section-heading"><div><p className="yd-eyebrow">YAYIN VE KİMLİK</p><h2>Site ayarları</h2><p className="yd-muted">Kurumsal site ayarları ve yerel portföy depolama durumu.</p></div></div>
+            <div className="yd-settings-list">
+              <div><span>Marka adı</span><strong>YESA Realty</strong></div>
+              <div><span>Tipografi referansı</span><strong>GFS Didot</strong></div>
+              <div><span>Çalışma bölgesi</span><strong>Trabzon</strong></div>
+              <div><span>Veritabanı bağlantısı</span><strong className="yd-unavailable">Henüz kurulmadı</strong></div>
+              <div><span>Giriş koruması</span><strong>Canlı ortamda ortam değişkenleriyle geçici HTTP Basic Auth</strong></div>
+            </div>
+
+            <section className="yd-storage-panel" aria-labelledby="yd-storage-title">
+              <div className="yd-storage-heading">
+                <div><p className="yd-eyebrow">YEREL DEPOLAMA</p><h3 id="yd-storage-title">Portföy ve fotoğraf güvenliği</h3></div>
+                <span className="yd-storage-mode">Bu tarayıcıya özel</span>
+              </div>
+              <p className="yd-storage-description">Portföy fotoğrafları şu anda bu tarayıcının IndexedDB alanında tutulur. Fotoğraf boyutu yerel portföy fotoğraflarının yaklaşık toplamıdır; tarayıcı kullanım ve kota bilgisi ise bu alan adındaki tüm site verilerini kapsar.</p>
+              <div className="yd-storage-metrics">
+                <article><span>YEREL PORTFÖY</span><strong>{localPreviewProperties.length.toString().padStart(2, "0")}</strong></article>
+                <article><span>FOTOĞRAF</span><strong>{localPreviewPhotoCount.toString().padStart(2, "0")}</strong></article>
+                <article><span>FOTOĞRAF BOYUTU · YAKLAŞIK</span><strong>{formatStorageBytes(localPreviewPhotoBytes)}</strong></article>
+                <article><span>TARAYICI KULLANIMI / KOTA</span><strong>{browserStorageStatus?.supported ? formatStorageBytes(browserStorageStatus.usage) + " / " + formatStorageBytes(browserStorageStatus.quota) : "Kullanılamıyor"}</strong></article>
+              </div>
+              <div className="yd-storage-persistence">
+                <div>
+                  <strong>Otomatik temizlemeye karşı koruma</strong>
+                  <p>{browserStorageStatus?.persisted === true
+                    ? "Tarayıcı bu site için kalıcı depolamayı kabul etmiş."
+                    : browserStorageStatus?.persisted === false
+                      ? "Kalıcı depolama henüz verilmemiş; tarayıcı alanı ihtiyaç durumunda temizleyebilir."
+                      : browserStorageStatus?.supported === false
+                        ? "Bu tarayıcıda depolama durumu okunamıyor veya ilgili API desteklenmiyor."
+                        : "Tarayıcı depolama durumu kontrol ediliyor."}</p>
+                </div>
+                <div className="yd-storage-actions">
+                  <button type="button" className="yd-secondary-button" onClick={refreshBrowserStorageStatus} disabled={browserStorageLoading || browserStorageRequesting}>{browserStorageLoading ? "Kontrol ediliyor…" : "Durumu yenile"}</button>
+                  <button type="button" className="yd-primary-button" onClick={requestBrowserStoragePersistence} disabled={!browserStorageStatus?.supported || browserStorageStatus.persisted === true || browserStorageRequesting}>{browserStorageRequesting ? "İstek gönderiliyor…" : browserStorageStatus?.persisted === true ? "Depolama koruması etkin" : "Tarayıcıdan koruma iste"}</button>
+                  <button type="button" className="yd-secondary-button" onClick={exportPortfolioBackup}>JSON yedeği indir</button>
+                </div>
+              </div>
+              <p className="yd-storage-warning">Bu koruma isteği kabul edilse bile tarayıcıdaki verilerin elle silinmesini veya cihaz kaybını önlemez. Fotoğraflar ve portföy kayıtları ortak sunucuda değildir. Önemli kayıtlar için düzenli JSON yedeği alın; gerçek portföyleri henüz bu önizleme alanına girmeyin.</p>
+            </section>
+          </section>
         )}
 
         <footer className="yd-footer"><span>YESA REALTY · YÖNETİM ÖNİZLEMESİ</span><Link href="/">Ana siteye dön ↗</Link></footer>
