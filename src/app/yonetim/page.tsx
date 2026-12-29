@@ -471,8 +471,9 @@ export default function YonetimPage() {
 
     const columns = [
       "Portföy kodu", "URL kısa adı", "Oluşturulma zamanı", "Son güncelleme",
-      "Başlık", "İşlem türü", "Gayrimenkul türü", "İlçe", "Mahalle", "Fiyat",
-      "Alan", "Durum", "Açıklama", "Özellikler", "Enlem", "Boylam",
+      "Editoryal kontrol", "Kontrol tarihi", "Kontrol notu", "Başlık", "İşlem türü",
+      "Gayrimenkul türü", "İlçe", "Mahalle", "Fiyat", "Alan", "Durum", "Açıklama",
+      "Özellikler", "Enlem", "Boylam",
     ];
     const escapeCsv = (value: unknown) => {
       const text = value == null ? "" : typeof value === "string" ? value : String(value);
@@ -489,6 +490,9 @@ export default function YonetimPage() {
         property.slug ?? identity.slug,
         property.createdAt ?? "",
         property.updatedAt ?? "",
+        property.editorialReviewStatus ?? "Bekliyor",
+        property.editorialReviewAt ?? "",
+        property.editorialReviewNote ?? "",
         property.title,
         property.operation,
         property.type,
@@ -816,6 +820,46 @@ export default function YonetimPage() {
       : "Portföy yayına hazır olarak işaretlendi ve bu tarayıcıya kaydedildi; siteye yayımlanmadı. Gerçek yayın için ortak veritabanı ve yönetici girişi gerekir.");
   }
 
+  async function updateEditorialReview(
+    id: number,
+    decision: Exclude<EditorialReviewStatus, "Bekliyor">,
+  ) {
+    const currentProperty = properties.find((property) => property.id === id);
+    if (!currentProperty || currentProperty.status === "Tasarım örneği") return;
+
+    const note = (reviewNoteDrafts[id] ?? currentProperty.editorialReviewNote ?? "").trim();
+    if (decision === "İçerik kontrol edildi") {
+      const issues = getPortfolioReadinessIssues(currentProperty);
+      if (issues.length > 0) {
+        setNotice("İçerik kontrolü tamamlanamaz. Önce eksik alanları tamamlayın: " + issues.join(", ") + ".");
+        return;
+      }
+    }
+    if (decision === "Düzeltme gerekli" && note.length < 8) {
+      setNotice("Düzeltme talebinde en az 8 karakterlik açıklama yazın.");
+      return;
+    }
+
+    const updatedProperty: PreviewProperty = {
+      ...currentProperty,
+      editorialReviewStatus: decision,
+      editorialReviewAt: new Date().toISOString(),
+      editorialReviewNote: note || undefined,
+    };
+
+    try {
+      await savePreviewPropertyToStorage(updatedProperty);
+    } catch (error) {
+      console.error("YESA Realty editorial review save error:", error);
+      setNotice("Editoryal kontrol kaydedilemedi. Tarayıcı depolama alanını kontrol edin.");
+      return;
+    }
+
+    setProperties((current) => current.map((property) => property.id === id ? updatedProperty : property));
+    setReviewNoteDrafts((current) => ({ ...current, [id]: note }));
+    setNotice(decision + " olarak işaretlendi ve bu tarayıcıya kaydedildi. Bu işlem resmî evrak doğrulaması veya siteye yayın onayı değildir.");
+  }
+
   async function removePreviewProperty(id: number) {
     const property = properties.find((item) => item.id === id);
     if (!property || property.status === "Tasarım örneği") {
@@ -848,12 +892,24 @@ export default function YonetimPage() {
     .map((property) => ({ property, issues: getPortfolioReadinessIssues(property) }))
     .sort((left, right) => right.issues.length - left.issues.length);
   const incompletePortfolioCount = portfolioQuality.filter((item) => item.issues.length > 0).length;
-  const filteredPortfolioQuality = portfolioQuality.filter(({ issues }) => {
+  const completePortfolioCount = portfolioQuality.length - incompletePortfolioCount;
+  const editorialPendingCount = portfolioQuality.filter(
+    ({ property }) => (property.editorialReviewStatus ?? "Bekliyor") === "Bekliyor",
+  ).length;
+  const editorialReviewedCount = portfolioQuality.filter(
+    ({ property }) => property.editorialReviewStatus === "İçerik kontrol edildi",
+  ).length;
+  const editorialChangesCount = portfolioQuality.filter(
+    ({ property }) => property.editorialReviewStatus === "Düzeltme gerekli",
+  ).length;
+  const filteredPortfolioQuality = portfolioQuality.filter(({ property, issues }) => {
     if (qualityFilter === "Eksik bilgiler") return issues.length > 0;
-    if (qualityFilter === "Kontrol tamamlandı") return issues.length === 0;
+    if (qualityFilter === "Bilgiler tamam") return issues.length === 0;
+    if (qualityFilter === "Kontrol bekliyor") return (property.editorialReviewStatus ?? "Bekliyor") === "Bekliyor";
+    if (qualityFilter === "İçerik kontrol edildi") return property.editorialReviewStatus === "İçerik kontrol edildi";
+    if (qualityFilter === "Düzeltme gerekli") return property.editorialReviewStatus === "Düzeltme gerekli";
     return true;
   });
-  const completePortfolioCount = portfolioQuality.length - incompletePortfolioCount;
   const readyWithIssuesCount = portfolioQuality.filter(
     (item) => item.property.status === "Yayına hazır (önizleme)" && item.issues.length > 0,
   ).length;
