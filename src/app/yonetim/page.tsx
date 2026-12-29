@@ -445,8 +445,9 @@ export default function YonetimPage() {
     }
 
     const columns = [
-      "Başlık", "İşlem türü", "Gayrimenkul türü", "İlçe", "Mahalle",
-      "Fiyat", "Alan", "Durum", "Açıklama", "Özellikler", "Enlem", "Boylam",
+      "Portföy kodu", "URL kısa adı", "Başlık", "İşlem türü", "Gayrimenkul türü",
+      "İlçe", "Mahalle", "Fiyat", "Alan", "Durum", "Açıklama", "Özellikler",
+      "Enlem", "Boylam",
     ];
     const escapeCsv = (value: unknown) => {
       const text = value == null ? "" : typeof value === "string" ? value : String(value);
@@ -456,20 +457,25 @@ export default function YonetimPage() {
         : text;
       return `"${safeText.replace(/"/g, '""')}"`;
     };
-    const rows = exportable.map((property) => [
-      property.title,
-      property.operation,
-      property.type,
-      property.district ?? property.location,
-      property.neighborhood ?? "",
-      property.price,
-      property.area,
-      property.status,
-      property.description ?? "",
-      JSON.stringify(property.details ?? {}),
-      property.latitude ?? "",
-      property.longitude ?? "",
-    ]);
+    const rows = exportable.map((property) => {
+      const identity = createPortfolioIdentity(property.title, property.id);
+      return [
+        property.listingCode ?? identity.listingCode,
+        property.slug ?? identity.slug,
+        property.title,
+        property.operation,
+        property.type,
+        property.district ?? property.location,
+        property.neighborhood ?? "",
+        property.price,
+        property.area,
+        property.status,
+        property.description ?? "",
+        JSON.stringify(property.details ?? {}),
+        property.latitude ?? "",
+        property.longitude ?? "",
+      ];
+    });
     const csv = "\uFEFF" + [columns, ...rows].map((row) => row.map(escapeCsv).join(";")).join("\r\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
