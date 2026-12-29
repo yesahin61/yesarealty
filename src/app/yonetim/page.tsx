@@ -131,6 +131,24 @@ async function readImage(file: File): Promise<string> {
   });
 }
 
+function readImageDimensions(file: File): Promise<{ width: number; height: number }> {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      const dimensions = { width: image.naturalWidth, height: image.naturalHeight };
+      URL.revokeObjectURL(objectUrl);
+      if (dimensions.width > 0 && dimensions.height > 0) resolve(dimensions);
+      else reject(new Error("Görsel boyutları okunamadı."));
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("Görsel boyutları okunamadı."));
+    };
+    image.src = objectUrl;
+  });
+}
+
 function estimateStoredPhotoBytes(photo: string): number {
   return Math.ceil(photo.length * 0.75);
 }
@@ -551,14 +569,22 @@ export default function YonetimPage() {
         return;
       }
 
-      const loaded = await Promise.all(files.map(readImage));
+      const [loaded, dimensions] = await Promise.all([
+        Promise.all(files.map(readImage)),
+        Promise.all(files.map(readImageDimensions)),
+      ]);
       if (selectionSession !== photoSelectionSessionRef.current) {
         setNotice("Form değiştiği için tamamlanmakta olan fotoğraf seçimi iptal edildi.");
         return;
       }
       setPhotos((current) => [...current, ...loaded]);
       if (photos.length === 0) setCoverIndex(0);
-      setNotice(`${loaded.length} fotoğraf önizlemeye eklendi. Sunucuya yüklenmedi.`);
+      const lowResolutionCount = dimensions.filter(({ width, height }) =>
+        Math.min(width, height) < 800 || Math.max(width, height) < 1200
+      ).length;
+      setNotice(lowResolutionCount > 0
+        ? `${loaded.length} fotoğraf önizlemeye eklendi. ${lowResolutionCount} fotoğraf 1200 × 800 px önerilen minimum çözünürlüğün altında; daha yüksek çözünürlüklü görsel kullanmanız önerilir. Fotoğraflar sunucuya yüklenmedi.`
+        : `${loaded.length} fotoğraf önizlemeye eklendi. Çözünürlük kontrolü tamamlandı. Sunucuya yüklenmedi.`);
     } catch {
       setNotice("Fotoğraflardan biri okunamadı. Lütfen farklı görseller deneyin.");
     } finally {
