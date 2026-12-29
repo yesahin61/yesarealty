@@ -1326,10 +1326,9 @@ export default function YonetimPage() {
               </div>
             ) : (
               <div className="yd-quality-list">
-                {filteredPortfolioQuality.map(({ property, issues, recommendations }) => (
-                  (() => {
-                    const diagnostics = photoResolutionDiagnostics[property.id];
-                    return (
+                {filteredPortfolioQuality.map(({ property, issues, recommendations }) => {
+                  const diagnostics = photoResolutionDiagnostics[property.id];
+                  return (
 
                   <article className={"yd-quality-card " + (issues.length > 0 ? "has-issues" : "is-complete")} key={property.id}>
                     <div className="yd-quality-card-main">
@@ -1420,9 +1419,8 @@ export default function YonetimPage() {
                       <button type="button" className="yd-manage-button" onClick={() => startEdit(property)}>Portföyü düzenle <span>→</span></button>
                     </div>
                   </article>
-                    );
-                  })()
-                ))}
+                  );
+                })}
               </div>
             )}
             {portfolioQuality.length > 0 && filteredPortfolioQuality.length === 0 && (
