@@ -161,6 +161,10 @@ export default function PropertyPreviewPage() {
                   aria-label="Kapak fotoğrafını görüntüle"
                 >
                   <img src={photos[0]} alt={`${property.title} — kapak fotoğrafı`} />
+                  <span className="yp-gallery-cover-meta" aria-hidden="true">
+                    <span>KAPAK FOTOĞRAFI</span>
+                    <small>01 / {String(photos.length).padStart(2, "0")}</small>
+                  </span>
                 </button>
               </div>
               {photos.length > 1 && (
