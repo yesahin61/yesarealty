@@ -159,8 +159,21 @@ function readImageDimensions(file: File): Promise<{ width: number; height: numbe
   });
 }
 
+function formatPortfolioTimestamp(value?: string): string {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return "—";
+  return new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium", timeStyle: "short" }).format(date);
+}
+
 function estimateStoredPhotoBytes(photo: string): number {
   return Math.ceil(photo.length * 0.75);
+}
+
+function isValidPortfolioTimestamp(value: unknown): value is string {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value)) return false;
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.toISOString() === value;
 }
 
 function isBackupRecord(value: unknown): value is Record<string, unknown> {
@@ -178,11 +191,13 @@ function parsePortfolioBackup(value: unknown): PreviewProperty[] | null {
 
   for (const item of value.properties) {
     if (!isBackupRecord(item)) return null;
-    const { id, title, type, operation, location, district, neighborhood, price, area, status, description, details, photos, coverIndex, latitude, longitude, slug, listingCode } = item;
+    const { id, title, type, operation, location, district, neighborhood, price, area, status, description, details, photos, coverIndex, latitude, longitude, slug, listingCode, createdAt, updatedAt } = item;
     if (!Number.isSafeInteger(id) || (id as number) <= 4 || ids.has(id as number)) return null;
     if (typeof title !== "string" || title.trim().length < 1 || title.length > 90) return null;
     if (slug !== undefined && (typeof slug !== "string" || slug.length > 160 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))) return null;
     if (listingCode !== undefined && (typeof listingCode !== "string" || listingCode.length > 40 || !/^YESA-[A-Z0-9]+$/.test(listingCode))) return null;
+    if (createdAt !== undefined && !isValidPortfolioTimestamp(createdAt)) return null;
+    if (updatedAt !== undefined && !isValidPortfolioTimestamp(updatedAt)) return null;
     if (!["Konut", "Müstakil", "Arsa", "Ticari"].includes(String(type))) return null;
     if (operation !== "Satılık" && operation !== "Kiralık") return null;
     if (typeof location !== "string" || location.trim().length < 1 || location.length > 242) return null;
@@ -213,6 +228,8 @@ function parsePortfolioBackup(value: unknown): PreviewProperty[] | null {
       id: id as number,
       slug: typeof slug === "string" ? slug : identity.slug,
       listingCode: typeof listingCode === "string" ? listingCode : identity.listingCode,
+      ...(typeof createdAt === "string" ? { createdAt } : {}),
+      ...(typeof updatedAt === "string" ? { updatedAt } : {}),
       title,
       type: type as PropertyType,
       operation,
@@ -445,9 +462,9 @@ export default function YonetimPage() {
     }
 
     const columns = [
-      "Portföy kodu", "URL kısa adı", "Başlık", "İşlem türü", "Gayrimenkul türü",
-      "İlçe", "Mahalle", "Fiyat", "Alan", "Durum", "Açıklama", "Özellikler",
-      "Enlem", "Boylam",
+      "Portföy kodu", "URL kısa adı", "Oluşturulma zamanı", "Son güncelleme",
+      "Başlık", "İşlem türü", "Gayrimenkul türü", "İlçe", "Mahalle", "Fiyat",
+      "Alan", "Durum", "Açıklama", "Özellikler", "Enlem", "Boylam",
     ];
     const escapeCsv = (value: unknown) => {
       const text = value == null ? "" : typeof value === "string" ? value : String(value);
@@ -462,6 +479,8 @@ export default function YonetimPage() {
       return [
         property.listingCode ?? identity.listingCode,
         property.slug ?? identity.slug,
+        property.createdAt ?? "",
+        property.updatedAt ?? "",
         property.title,
         property.operation,
         property.type,
@@ -667,6 +686,7 @@ export default function YonetimPage() {
       : properties.find((property) => property.id === editingId);
     const propertyId = editingId ?? Date.now();
     const identity = createPortfolioIdentity(draft.title.trim(), propertyId);
+    const savedAt = new Date().toISOString();
     const nextStatus = editingId === null
       ? "Taslak"
       : existingProperty?.status ?? "Taslak";
@@ -674,6 +694,10 @@ export default function YonetimPage() {
       id: propertyId,
       slug: existingProperty?.slug ?? identity.slug,
       listingCode: existingProperty?.listingCode ?? identity.listingCode,
+      ...(existingProperty?.createdAt
+        ? { createdAt: existingProperty.createdAt }
+        : editingId === null ? { createdAt: savedAt } : {}),
+      updatedAt: savedAt,
       title: draft.title.trim(),
       type: draft.type,
       operation: draft.operation,
@@ -911,7 +935,8 @@ export default function YonetimPage() {
             <div className="yd-table-wrap"><table className="yd-table"><thead><tr><th>PORTFÖY</th><th>TÜR</th><th>KONUM</th><th>FİYAT</th><th>DURUM</th><th>İŞLEM</th></tr></thead><tbody>
               {visibleProperties.map((property) => <tr key={property.id}>
                 <td><div className="yd-table-property">{property.photos?.[property.coverIndex ?? 0] && <img src={property.photos[property.coverIndex ?? 0]} alt="" />}<div><strong>{property.title}</strong><small>{property.operation} · {property.area}</small>
-                    {property.status !== "Tasarım örneği" && <small>YESA KODU · {property.listingCode ?? createPortfolioIdentity(property.title, property.id).listingCode}</small>}</div></div></td>
+                    {property.status !== "Tasarım örneği" && <small>YESA KODU · {property.listingCode ?? createPortfolioIdentity(property.title, property.id).listingCode}</small>}
+                    {property.status !== "Tasarım örneği" && <small>SON GÜNCELLEME · {formatPortfolioTimestamp(property.updatedAt)}</small>}</div></div></td>
                 <td>{property.type}</td><td><div className="yd-property-location-cell">{property.location}{typeof property.latitude === "number" && typeof property.longitude === "number" && <small>Harita konumu seçildi</small>}</div></td><td>{property.price}</td>
                 <td><span className={`yd-status ${property.status === "Taslak" ? "yd-status-draft" : property.status === "Yayına hazır (önizleme)" ? "yd-status-ready" : ""}`}>{property.status}</span></td>
                 <td><div className="yd-row-actions">

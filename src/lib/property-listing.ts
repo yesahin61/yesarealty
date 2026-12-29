@@ -8,6 +8,10 @@ export type PropertyListing = {
   slug?: string;
   /** Human-readable YESA reference code, retained when the title changes. */
   listingCode?: string;
+  /** ISO timestamp for the first save, when known. */
+  createdAt?: string;
+  /** ISO timestamp for the most recent local save. */
+  updatedAt?: string;
   id: number;
   title: string;
   type: PropertyType;
