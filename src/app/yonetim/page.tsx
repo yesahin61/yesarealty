@@ -726,11 +726,7 @@ export default function YonetimPage() {
     const propertyId = editingId ?? Date.now();
     const identity = createPortfolioIdentity(draft.title.trim(), propertyId);
     const savedAt = new Date().toISOString();
-    const nextStatus: PropertyStatus = editingId === null
-      ? "Taslak"
-      : existingProperty?.status === "Yayına hazır (önizleme)"
-        ? "Taslak"
-        : existingProperty?.status ?? "Taslak";
+    const nextStatus: PropertyStatus = "Taslak";
     const nextProperty: PreviewProperty = {
       id: propertyId,
       slug: existingProperty?.slug ?? identity.slug,
@@ -758,12 +754,7 @@ export default function YonetimPage() {
       photos: [...photos],
       coverIndex: Math.min(coverIndex, Math.max(photos.length - 1, 0)),
     };
-    const readinessIssues = nextStatus === "Yayına hazır (önizleme)"
-      ? getPortfolioReadinessIssues(nextProperty)
-      : [];
-    const propertyToSave: PreviewProperty = readinessIssues.length > 0
-      ? { ...nextProperty, status: "Taslak" }
-      : nextProperty;
+    const propertyToSave: PreviewProperty = nextProperty;
 
     saveInProgressRef.current = true;
     try {
@@ -783,9 +774,7 @@ export default function YonetimPage() {
     }
 
     const message = editingId !== null
-      ? readinessIssues.length > 0
-        ? `Portföy güncellendi; eksik bilgiler nedeniyle taslağa alındı: ${readinessIssues.join(", ")}. Kayıt bu tarayıcıda saklanır ve herkese açık değildir.`
-        : "Portföy güncellendi ve bu tarayıcıya kaydedildi. Henüz herkese açık değildir."
+      ? "Portföy güncellendi ve editoryal kontrolün yeniden yapılması için taslak durumuna alındı. Kayıt bu tarayıcıda saklanır; henüz herkese açık değildir."
       : "Portföy taslak olarak kaydedildi. Kayıt bu tarayıcıda saklanır; henüz yayımlanmadı.";
     resetDraft();
     setSection("properties");
