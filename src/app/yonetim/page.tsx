@@ -391,6 +391,48 @@ export default function YonetimPage() {
     };
   }, []);
 
+  async function refreshBrowserStorageStatus() {
+    setBrowserStorageLoading(true);
+    try {
+      const status = await getPreviewStorageStatusFromStorage();
+      setBrowserStorageStatus(status);
+    } catch (error) {
+      console.error("YESA Realty browser storage status error:", error);
+      setBrowserStorageStatus({ supported: false, persisted: null, usage: null, quota: null });
+    } finally {
+      setBrowserStorageLoading(false);
+    }
+  }
+
+  async function requestBrowserStoragePersistence() {
+    setBrowserStorageRequesting(true);
+    try {
+      const granted = await requestPreviewStoragePersistenceFromStorage();
+      await refreshBrowserStorageStatus();
+      setNotice(granted === true
+        ? "Tarayıcı bu site için kalıcı depolama isteğini kabul etti. Bu durum kullanıcının elle veri silmesini engellemez; düzenli JSON yedeği almaya devam edin."
+        : granted === false
+          ? "Tarayıcı kalıcı depolama isteğini kabul etmedi. Veriler otomatik temizleme riskine karşı korunmuyor; düzenli JSON yedeği alın."
+          : "Bu tarayıcı kalıcı depolama isteğini desteklemiyor. Düzenli JSON yedeği alın.");
+    } catch (error) {
+      console.error("YESA Realty browser storage persistence request error:", error);
+      setNotice("Tarayıcı depolama koruması isteği tamamlanamadı. JSON yedeği alarak devam edin.");
+    } finally {
+      setBrowserStorageRequesting(false);
+    }
+  }
+
+  useEffect(() => {
+    let cancelled = false;
+    void getPreviewStorageStatusFromStorage()
+      .then((status) => { if (!cancelled) setBrowserStorageStatus(status); })
+      .catch((error) => {
+        console.error("YESA Realty browser storage status error:", error);
+        if (!cancelled) setBrowserStorageStatus({ supported: false, persisted: null, usage: null, quota: null });
+      });
+    return () => { cancelled = true; };
+  }, [properties]);
+
   const visibleProperties = useMemo(() => {
     const term = search.trim().toLocaleLowerCase("tr-TR");
     return properties.filter((property) => {
