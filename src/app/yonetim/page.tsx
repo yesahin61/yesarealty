@@ -1,10 +1,10 @@
-﻿"use client";
+"use client";
 
 /* eslint-disable @next/next/no-img-element -- These gallery images are browser-local FileReader data URLs from the IndexedDB preview flow; they are rendered directly instead of being sent to the remote image optimizer. */
 
 import Link from "next/link";
 import { deletePreviewProperty as deletePreviewPropertyFromStorage, loadPreviewProperties as loadPreviewPropertiesFromStorage, replacePreviewProperties as replacePreviewPropertiesInStorage, savePreviewProperty as savePreviewPropertyToStorage } from "@/lib/property-preview-storage";
-import type { Operation, PropertyDetails, PropertyListing, PropertyStatus, PropertyType } from "@/lib/property-listing";
+import type { EditorialReviewStatus, Operation, PropertyDetails, PropertyListing, PropertyStatus, PropertyType } from "@/lib/property-listing";
 import { portfolioShowcaseProperties } from "@/lib/portfolio-showcase-data";
 import { getPortfolioReadinessIssues } from "@/lib/portfolio-readiness";
 import { createPortfolioIdentity, ensurePortfolioIdentity } from "@/lib/portfolio-identity";
@@ -191,13 +191,17 @@ function parsePortfolioBackup(value: unknown): PreviewProperty[] | null {
 
   for (const item of value.properties) {
     if (!isBackupRecord(item)) return null;
-    const { id, title, type, operation, location, district, neighborhood, price, area, status, description, details, photos, coverIndex, latitude, longitude, slug, listingCode, createdAt, updatedAt } = item;
+    const { id, title, type, operation, location, district, neighborhood, price, area, status, description, details, photos, coverIndex, latitude, longitude, slug, listingCode, createdAt, updatedAt, editorialReviewStatus, editorialReviewAt, editorialReviewNote } = item;
     if (!Number.isSafeInteger(id) || (id as number) <= 4 || ids.has(id as number)) return null;
     if (typeof title !== "string" || title.trim().length < 1 || title.length > 90) return null;
     if (slug !== undefined && (typeof slug !== "string" || slug.length > 160 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))) return null;
     if (listingCode !== undefined && (typeof listingCode !== "string" || listingCode.length > 40 || !/^YESA-[A-Z0-9]+$/.test(listingCode))) return null;
     if (createdAt !== undefined && !isValidPortfolioTimestamp(createdAt)) return null;
     if (updatedAt !== undefined && !isValidPortfolioTimestamp(updatedAt)) return null;
+    if (editorialReviewStatus !== undefined && !["Bekliyor", "İçerik kontrol edildi", "Düzeltme gerekli"].includes(String(editorialReviewStatus))) return null;
+    if (editorialReviewAt !== undefined && !isValidPortfolioTimestamp(editorialReviewAt)) return null;
+    if (editorialReviewNote !== undefined && (typeof editorialReviewNote !== "string" || editorialReviewNote.length > 600)) return null;
+    if (editorialReviewStatus !== undefined && editorialReviewStatus !== "Bekliyor" && editorialReviewAt === undefined) return null;
     if (!["Konut", "Müstakil", "Arsa", "Ticari"].includes(String(type))) return null;
     if (operation !== "Satılık" && operation !== "Kiralık") return null;
     if (typeof location !== "string" || location.trim().length < 1 || location.length > 242) return null;
@@ -230,6 +234,9 @@ function parsePortfolioBackup(value: unknown): PreviewProperty[] | null {
       listingCode: typeof listingCode === "string" ? listingCode : identity.listingCode,
       ...(typeof createdAt === "string" ? { createdAt } : {}),
       ...(typeof updatedAt === "string" ? { updatedAt } : {}),
+      ...(typeof editorialReviewStatus === "string" ? { editorialReviewStatus: editorialReviewStatus as EditorialReviewStatus } : {}),
+      ...(typeof editorialReviewAt === "string" ? { editorialReviewAt } : {}),
+      ...(typeof editorialReviewNote === "string" ? { editorialReviewNote } : {}),
       title,
       type: type as PropertyType,
       operation,
@@ -258,7 +265,8 @@ export default function YonetimPage() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("Tümü");
   const [statusFilter, setStatusFilter] = useState("Tüm durumlar");
-  const [qualityFilter, setQualityFilter] = useState<"Tümü" | "Eksik bilgiler" | "Kontrol tamamlandı">("Tümü");
+  const [qualityFilter, setQualityFilter] = useState<"Tümü" | "Eksik bilgiler" | "Bilgiler tamam" | "Kontrol bekliyor" | "İçerik kontrol edildi" | "Düzeltme gerekli">("Tümü");
+  const [reviewNoteDrafts, setReviewNoteDrafts] = useState<Record<number, string>>({});
   const [draft, setDraft] = useState(emptyDraft);
   const [photos, setPhotos] = useState<string[]>([]);
   const [coverIndex, setCoverIndex] = useState(0);
@@ -698,6 +706,9 @@ export default function YonetimPage() {
         ? { createdAt: existingProperty.createdAt }
         : editingId === null ? { createdAt: savedAt } : {}),
       updatedAt: savedAt,
+      editorialReviewStatus: "Bekliyor",
+      editorialReviewAt: undefined,
+      editorialReviewNote: undefined,
       title: draft.title.trim(),
       type: draft.type,
       operation: draft.operation,
@@ -733,6 +744,7 @@ export default function YonetimPage() {
 
     if (editingId !== null) {
       setProperties((current) => current.map((property) => property.id === editingId ? propertyToSave : property));
+      setReviewNoteDrafts((current) => { const next = { ...current }; delete next[editingId]; return next; });
     } else {
       setProperties((current) => [propertyToSave, ...current]);
     }
