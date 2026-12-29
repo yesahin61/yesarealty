@@ -602,6 +602,23 @@ export default function YonetimPage() {
     });
   }
 
+  function movePhoto(index: number, direction: -1 | 1) {
+    const targetIndex = index + direction;
+    if (targetIndex < 0 || targetIndex >= photos.length) return;
+
+    setPhotos((current) => {
+      const next = [...current];
+      [next[index], next[targetIndex]] = [next[targetIndex], next[index]];
+      return next;
+    });
+    setCoverIndex((current) => {
+      if (current === index) return targetIndex;
+      if (current === targetIndex) return index;
+      return current;
+    });
+    setNotice(`${index + 1}. fotoğrafın sırası güncellendi.`);
+  }
+
   async function savePreviewProperty(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (saveInProgressRef.current) {
@@ -1043,7 +1060,7 @@ export default function YonetimPage() {
                 <label className="yd-photo-picker"><input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={handlePhotoSelect} /><span className="yd-photo-picker-icon">＋</span><strong>Fotoğraf seçin</strong><small>JPG, PNG veya WebP · En fazla 8 görsel · Her biri 8 MB · Toplam 32 MB</small></label>
                 <p className="yd-photo-local-note">Fotoğraflar bu tarayıcının yerel önizleme alanında tutulur; sunucuya yüklenmez.</p>
               </div>
-              {photos.length > 0 && <div className="yd-photo-grid">{photos.map((photo, index) => <article className={`yd-photo-item ${coverIndex === index ? "is-cover" : ""}`} key={`${index}-${photo.slice(0, 24)}`}><img src={photo} alt={`Seçilen portföy fotoğrafı ${index + 1}`} /><div className="yd-photo-actions"><button type="button" className="yd-cover-button" onClick={() => setCoverIndex(index)}>{coverIndex === index ? "Kapak fotoğrafı" : "Kapak yap"}</button><button type="button" className="yd-remove-photo" onClick={() => removePhoto(index)} aria-label={`${index + 1}. fotoğrafı kaldır`}>×</button></div></article>)}</div>}
+              {photos.length > 0 && <div className="yd-photo-grid">{photos.map((photo, index) => <article className={`yd-photo-item ${coverIndex === index ? "is-cover" : ""}`} key={`${index}-${photo.slice(0, 24)}`}><img src={photo} alt={`Seçilen portföy fotoğrafı ${index + 1}`} /><div className="yd-photo-actions"><div className="yd-photo-order"><button type="button" className="yd-photo-move" onClick={() => movePhoto(index, -1)} disabled={index === 0} aria-label={`${index + 1}. fotoğrafı sola taşı`} title="Sola taşı">←</button><button type="button" className="yd-photo-move" onClick={() => movePhoto(index, 1)} disabled={index === photos.length - 1} aria-label={`${index + 1}. fotoğrafı sağa taşı`} title="Sağa taşı">→</button><span>{index + 1}/{photos.length}</span></div><div className="yd-photo-choices"><button type="button" className="yd-cover-button" onClick={() => setCoverIndex(index)}>{coverIndex === index ? "Kapak fotoğrafı" : "Kapak yap"}</button><button type="button" className="yd-remove-photo" onClick={() => removePhoto(index)} aria-label={`${index + 1}. fotoğrafı kaldır`}>×</button></div></div></article>)}</div>}
 
               <div className="yd-form-actions"><button type="button" className="yd-secondary-button" onClick={() => { resetDraft(); changeSection("properties"); }}>Vazgeç</button><button type="submit" className="yd-primary-button">{editingId !== null ? "Değişiklikleri kaydet" : "Taslak olarak kaydet"} <span>→</span></button></div>
             </form>
