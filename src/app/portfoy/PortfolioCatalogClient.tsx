@@ -4,55 +4,11 @@ import Image from "next/image";
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { portfolioShowcaseProperties, type PortfolioShowcaseProperty } from "@/lib/portfolio-showcase-data";
 
-type Listing = {
-  slug: string;
-  title: string;
-  category: "Konut" | "Müstakil" | "Arsa" | "Ticari";
-  operation: "Satılık" | "Kiralık";
-  location: string;
-  image: string;
-  description: string;
-};
+type Listing = PortfolioShowcaseProperty;
 
-const listings: Listing[] = [
-  {
-    slug: "ornek-konut",
-    title: "Modern yaşam için seçkin bir adres",
-    category: "Konut",
-    operation: "Satılık",
-    location: "Trabzon · Ortahisar",
-    image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2400&q=94",
-    description: "Aydınlık yaşam alanları ve yalın mimari detaylarla hazırlanmış örnek konut sunumu.",
-  },
-  {
-    slug: "ornek-villa",
-    title: "Size ait, sakin ve özel bir yaşam",
-    category: "Müstakil",
-    operation: "Satılık",
-    location: "Trabzon",
-    image: "https://images.pexels.com/photos/13752348/pexels-photo-13752348.jpeg?auto=compress&cs=tinysrgb&w=2400&q=94",
-    description: "Bağımsız yaşam fikrini öne çıkaran örnek müstakil konut sunumu.",
-  },
-  {
-    slug: "ornek-arsa",
-    title: "Geleceğe değer katacak bir alan",
-    category: "Arsa",
-    operation: "Satılık",
-    location: "Trabzon",
-    image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=2400&q=94",
-    description: "Konum ve imar bilgilerinin doğrulanarak sunulacağı örnek arsa portföyü.",
-  },
-  {
-    slug: "ornek-ticari",
-    title: "İşiniz için doğru konumda bir ticari alan",
-    category: "Ticari",
-    operation: "Kiralık",
-    location: "Trabzon",
-    image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=2400&q=94",
-    description: "Ofis, mağaza ve ticari kullanım seçenekleri için hazırlanmış örnek portföy sunumu.",
-  },
-];
+const listings: Listing[] = portfolioShowcaseProperties;
 
 const categories = ["Tümü", "Konut", "Müstakil", "Arsa", "Ticari"] as const;
 const operations = ["Tümü", "Satılık", "Kiralık"] as const;
@@ -96,7 +52,7 @@ export default function PortfolioCatalogClient({
         listing.location,
         listing.category,
         listing.operation,
-        listing.description,
+        listing.catalogDescription,
       ].join(" ").toLocaleLowerCase("tr-TR");
       const matchesSearch = !query || searchableText.includes(query);
       return matchesCategory && matchesOperation && matchesSearch;
@@ -224,7 +180,7 @@ export default function PortfolioCatalogClient({
             {filteredListings.map((listing, index) => (
               <article className={index === 0 || (filteredListings.length >= 4 && index === filteredListings.length - 1) ? "portfolio-catalogue-card is-featured" : "portfolio-catalogue-card"} key={listing.slug}>
                 <Link href={"/portfoy/" + listing.slug} className="portfolio-catalogue-image" aria-label={listing.title + " detay tasarım örneğini incele"}>
-                  <Image src={listing.image} alt={listing.title} fill sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 40vw" loading="lazy" />
+                  <Image src={listing.gallery[0].url} alt={listing.title} fill sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 40vw" loading="lazy" />
                   <span className="portfolio-catalogue-demo">TASARIM ÖRNEĞİ</span>
                   <span className="portfolio-catalogue-image-arrow"><Arrow /></span>
                   <span className="portfolio-catalogue-image-title">{listing.title}</span>
@@ -235,7 +191,7 @@ export default function PortfolioCatalogClient({
                     <span>{listing.location}</span>
                   </div>
                   <h3>{listing.title}</h3>
-                  <p>{listing.description}</p>
+                  <p>{listing.catalogDescription}</p>
                   <div className="portfolio-catalogue-card-bottom">
                     <span>Örnek sunum · Gerçek ilan değildir</span>
                     <Link href={"/portfoy/" + listing.slug}>Detayları incele <Arrow /></Link>
