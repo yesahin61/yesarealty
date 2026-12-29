@@ -6,7 +6,7 @@ import Link from "next/link";
 import { loadPreviewProperty } from "@/lib/property-preview-storage";
 import type { PropertyListing } from "@/lib/property-listing";
 import { useParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import PropertyLocationExperience from "@/components/property/PropertyLocationExperience";
 
 type PreviewProperty = PropertyListing;
@@ -27,6 +27,10 @@ export default function PropertyPreviewPage() {
   const [property, setProperty] = useState<PreviewProperty | null>(null);
   const [checked, setChecked] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const lightboxDialogRef = useRef<HTMLDivElement>(null);
+  const lightboxCloseButtonRef = useRef<HTMLButtonElement>(null);
+  const lightboxTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const isLightboxOpen = lightboxIndex !== null;
 
   useEffect(() => {
     let cancelled = false;
@@ -88,6 +92,51 @@ export default function PropertyPreviewPage() {
   const detailEntries = useMemo(() => Object.entries(property?.details ?? {}).filter(([, value]) => value.trim()), [property]);
   const hasCoordinates = typeof property?.latitude === "number" && Number.isFinite(property.latitude)
     && typeof property?.longitude === "number" && Number.isFinite(property.longitude);
+
+  useEffect(() => {
+    if (!isLightboxOpen) return;
+
+    const dialog = lightboxDialogRef.current;
+    if (!dialog) return;
+
+    lightboxCloseButtonRef.current?.focus();
+
+    function keepFocusInside(event: KeyboardEvent) {
+      if (event.key !== "Tab") return;
+
+      const focusable = Array.from(
+        dialog.querySelectorAll<HTMLButtonElement>("button:not([disabled])"),
+      );
+      if (focusable.length === 0) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const focusIsOutside = !dialog.contains(document.activeElement);
+
+      if (focusIsOutside) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    dialog.addEventListener("keydown", keepFocusInside);
+    return () => {
+      dialog.removeEventListener("keydown", keepFocusInside);
+      if (lightboxTriggerRef.current?.isConnected) {
+        lightboxTriggerRef.current.focus();
+      }
+    };
+  }, [isLightboxOpen]);
 
   useEffect(() => {
     if (lightboxIndex === null) return;
@@ -157,7 +206,7 @@ export default function PropertyPreviewPage() {
                   type="button"
                   className="yp-gallery-trigger yp-gallery-main-trigger"
                   onClickCapture={(event) => event.preventDefault()}
-                  onClick={(event) => { event.preventDefault(); event.stopPropagation(); setLightboxIndex(0); }}
+                  onClick={(event) => { event.preventDefault(); event.stopPropagation(); lightboxTriggerRef.current = event.currentTarget; setLightboxIndex(0); }}
                   aria-label="Kapak fotoğrafını görüntüle"
                 >
                   <img src={photos[0]} alt={`${property.title} — kapak fotoğrafı`} />
@@ -175,7 +224,7 @@ export default function PropertyPreviewPage() {
                       className="yp-gallery-trigger"
                       key={`${index}-${photo.slice(0, 24)}`}
                       onClickCapture={(event) => event.preventDefault()}
-                      onClick={(event) => { event.preventDefault(); event.stopPropagation(); setLightboxIndex(index + 1); }}
+                      onClick={(event) => { event.preventDefault(); event.stopPropagation(); lightboxTriggerRef.current = event.currentTarget; setLightboxIndex(index + 1); }}
                       aria-label={`Fotoğraf ${index + 2} / ${photos.length} görüntüle`}
                     >
                       <img src={photo} alt={`${property.title} — fotoğraf ${index + 2}`} />
@@ -196,8 +245,8 @@ export default function PropertyPreviewPage() {
         </section>
 
         {lightboxIndex !== null && photos.length > 0 && (
-          <div className="yp-lightbox" role="dialog" aria-modal="true" aria-label="Portföy fotoğraf galerisi" onClick={() => setLightboxIndex(null)}>
-            <button type="button" className="yp-lightbox-close" onClick={(event) => { event.stopPropagation(); setLightboxIndex(null); }} aria-label="Galeriyi kapat">×</button>
+          <div ref={lightboxDialogRef} className="yp-lightbox" role="dialog" tabIndex={-1} aria-modal="true" aria-label="Portföy fotoğraf galerisi" onClick={() => setLightboxIndex(null)}>
+            <button ref={lightboxCloseButtonRef} type="button" className="yp-lightbox-close" onClick={(event) => { event.stopPropagation(); setLightboxIndex(null); }} aria-label="Galeriyi kapat">×</button>
             {photos.length > 1 && (
               <button type="button" className="yp-lightbox-nav yp-lightbox-prev" onClick={(event) => { event.stopPropagation(); setLightboxIndex((current) => current === null ? null : (current - 1 + photos.length) % photos.length); }} aria-label="Önceki fotoğraf">‹</button>
             )}
