@@ -4,6 +4,10 @@ export type PropertyStatus = "Tasarım örneği" | "Taslak" | "Yayına hazır (�
 export type PropertyDetails = Record<string, string>;
 
 export type PropertyListing = {
+  /** Stable URL identifier reserved for future public portfolio routes. */
+  slug?: string;
+  /** Human-readable YESA reference code, retained when the title changes. */
+  listingCode?: string;
   id: number;
   title: string;
   type: PropertyType;
