@@ -6,7 +6,7 @@ import Link from "next/link";
 import { deletePreviewProperty as deletePreviewPropertyFromStorage, getPreviewStorageStatus as getPreviewStorageStatusFromStorage, loadPreviewProperties as loadPreviewPropertiesFromStorage, replacePreviewProperties as replacePreviewPropertiesInStorage, requestPreviewStoragePersistence as requestPreviewStoragePersistenceFromStorage, savePreviewProperty as savePreviewPropertyToStorage, type PreviewStorageStatus } from "@/lib/property-preview-storage";
 import type { EditorialReviewStatus, Operation, PropertyDetails, PropertyListing, PropertyStatus, PropertyType } from "@/lib/property-listing";
 import { portfolioShowcaseProperties } from "@/lib/portfolio-showcase-data";
-import { getPortfolioReadinessIssues } from "@/lib/portfolio-readiness";
+import { getPortfolioQualityRecommendations, getPortfolioReadinessIssues } from "@/lib/portfolio-readiness";
 import { createPortfolioIdentity, ensurePortfolioIdentity } from "@/lib/portfolio-identity";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
@@ -36,6 +36,7 @@ type PreviewProperty = PropertyListing;
    summary: string;
  };
 type DetailField = { key: string; label: string; placeholder: string };
+type PhotoResolutionDiagnostics = { status: "checking" | "complete"; lowResolutionIndexes: number[]; unreadableIndexes: number[] };
 
 const initialProperties: PreviewProperty[] = portfolioShowcaseProperties.map((property, index) => ({
   id: index + 1,
@@ -156,6 +157,19 @@ function readImageDimensions(file: File): Promise<{ width: number; height: numbe
       reject(new Error("Görsel boyutları okunamadı."));
     };
     image.src = objectUrl;
+  });
+}
+
+function readStoredImageDimensions(source: string): Promise<{ width: number; height: number }> {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => {
+      const dimensions = { width: image.naturalWidth, height: image.naturalHeight };
+      if (dimensions.width > 0 && dimensions.height > 0) resolve(dimensions);
+      else reject(new Error("Görsel boyutları okunamadı."));
+    };
+    image.onerror = () => reject(new Error("Görsel boyutları okunamadı."));
+    image.src = source;
   });
 }
 
@@ -293,8 +307,9 @@ export default function YonetimPage() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("Tümü");
   const [statusFilter, setStatusFilter] = useState("Tüm durumlar");
-  const [qualityFilter, setQualityFilter] = useState<"Tümü" | "Eksik bilgiler" | "Bilgiler tamam" | "Kontrol bekliyor" | "İçerik kontrol edildi" | "Düzeltme gerekli">("Tümü");
+  const [qualityFilter, setQualityFilter] = useState<"Tümü" | "Eksik bilgiler" | "Bilgiler tamam" | "İyileştirme önerisi" | "Kontrol bekliyor" | "İçerik kontrol edildi" | "Düzeltme gerekli">("Tümü");
   const [reviewNoteDrafts, setReviewNoteDrafts] = useState<Record<number, string>>({});
+  const [photoResolutionDiagnostics, setPhotoResolutionDiagnostics] = useState<Record<number, PhotoResolutionDiagnostics>>({});
   const [browserStorageStatus, setBrowserStorageStatus] = useState<PreviewStorageStatus | null>(null);
   const [browserStorageLoading, setBrowserStorageLoading] = useState(false);
   const [browserStorageRequesting, setBrowserStorageRequesting] = useState(false);
@@ -401,6 +416,64 @@ export default function YonetimPage() {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (section !== "quality") return;
+
+    let cancelled = false;
+    const candidates = properties.filter(
+      (property) => property.status !== "Tasarım örneği" && (property.photos?.length ?? 0) > 0,
+    );
+
+    const checkingDiagnostics = Object.fromEntries(
+      candidates.map((property) => [property.id, {
+        status: "checking" as const,
+        lowResolutionIndexes: [],
+        unreadableIndexes: [],
+      }]),
+    );
+
+    async function scanPhotoResolutions() {
+      for (const property of candidates) {
+        const lowResolutionIndexes: number[] = [];
+        const unreadableIndexes: number[] = [];
+        const photosToCheck = property.photos ?? [];
+
+        for (let index = 0; index < photosToCheck.length; index += 1) {
+          if (cancelled) return;
+
+          try {
+            const { width, height } = await readStoredImageDimensions(photosToCheck[index]);
+            if (Math.min(width, height) < 800 || Math.max(width, height) < 1200) {
+              lowResolutionIndexes.push(index);
+            }
+          } catch {
+            unreadableIndexes.push(index);
+          }
+        }
+
+        if (!cancelled) {
+          setPhotoResolutionDiagnostics((current) => ({
+            ...current,
+            [property.id]: {
+              status: "complete",
+              lowResolutionIndexes,
+              unreadableIndexes,
+            },
+          }));
+        }
+      }
+    }
+
+    void Promise.resolve().then(() => {
+      if (cancelled) return;
+      setPhotoResolutionDiagnostics(checkingDiagnostics);
+      return scanPhotoResolutions();
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [properties, section]);
 
   async function refreshBrowserStorageStatus() {
     setBrowserStorageLoading(true);
@@ -1024,10 +1097,23 @@ export default function YonetimPage() {
   const readyCount = properties.filter((property) => property.status === "Yayına hazır (önizleme)").length;
   const portfolioQuality = properties
     .filter((property) => property.status !== "Tasarım örneği")
-    .map((property) => ({ property, issues: getPortfolioReadinessIssues(property) }))
-    .sort((left, right) => right.issues.length - left.issues.length);
+    .map((property) => ({
+      property,
+      issues: getPortfolioReadinessIssues(property),
+      recommendations: getPortfolioQualityRecommendations(property),
+    }))
+    .sort((left, right) =>
+      right.issues.length - left.issues.length
+      || right.recommendations.length - left.recommendations.length,
+    );
   const incompletePortfolioCount = portfolioQuality.filter((item) => item.issues.length > 0).length;
   const completePortfolioCount = portfolioQuality.length - incompletePortfolioCount;
+  const recommendationPortfolioCount = portfolioQuality.filter(({ property, recommendations }) => {
+    const diagnostics = photoResolutionDiagnostics[property.id];
+    return recommendations.length > 0
+      || (diagnostics?.lowResolutionIndexes.length ?? 0) > 0
+      || (diagnostics?.unreadableIndexes.length ?? 0) > 0;
+  }).length;
   const editorialPendingCount = portfolioQuality.filter(
     ({ property }) => (property.editorialReviewStatus ?? "Bekliyor") === "Bekliyor",
   ).length;
@@ -1037,9 +1123,15 @@ export default function YonetimPage() {
   const editorialChangesCount = portfolioQuality.filter(
     ({ property }) => property.editorialReviewStatus === "Düzeltme gerekli",
   ).length;
-  const filteredPortfolioQuality = portfolioQuality.filter(({ property, issues }) => {
+  const filteredPortfolioQuality = portfolioQuality.filter(({ property, issues, recommendations }) => {
     if (qualityFilter === "Eksik bilgiler") return issues.length > 0;
     if (qualityFilter === "Bilgiler tamam") return issues.length === 0;
+    if (qualityFilter === "İyileştirme önerisi") {
+      const diagnostics = photoResolutionDiagnostics[property.id];
+      return recommendations.length > 0
+        || (diagnostics?.lowResolutionIndexes.length ?? 0) > 0
+        || (diagnostics?.unreadableIndexes.length ?? 0) > 0;
+    }
     if (qualityFilter === "Kontrol bekliyor") return (property.editorialReviewStatus ?? "Bekliyor") === "Bekliyor";
     if (qualityFilter === "İçerik kontrol edildi") return property.editorialReviewStatus === "İçerik kontrol edildi";
     if (qualityFilter === "Düzeltme gerekli") return property.editorialReviewStatus === "Düzeltme gerekli";
@@ -1185,6 +1277,10 @@ export default function YonetimPage() {
               <article className="yd-stat-card"><span>EKSİK BİLGİ VAR</span><strong>{incompletePortfolioCount.toString().padStart(2, "0")}</strong><small>Düzenleme bekleyen yerel kayıtlar</small></article>
             </div>
 
+            <p className="yd-quality-advisory-summary">
+              {recommendationPortfolioCount} portföyde sunumu güçlendirecek öneri bulunuyor. Bu öneriler bilgi eksiklerinden ayrıdır; editoryal kontrolü veya hazır önizleme durumunu tek başına engellemez. Fotoğraf çözünürlükleri yalnızca bu tarayıcıda kontrol edilir; dosyalar gönderilmez.
+            </p>
+
             <div className="yd-section-heading yd-editorial-summary-heading">
               <div><p className="yd-eyebrow">EDİTORYAL SÜREÇ</p><h3>İçerik inceleme durumu</h3></div>
             </div>
@@ -1207,6 +1303,7 @@ export default function YonetimPage() {
                   { label: "Tümü", count: portfolioQuality.length },
                   { label: "Eksik bilgiler", count: incompletePortfolioCount },
                   { label: "Bilgiler tamam", count: completePortfolioCount },
+                  { label: "İyileştirme önerisi", count: recommendationPortfolioCount },
                   { label: "Kontrol bekliyor", count: editorialPendingCount },
                   { label: "İçerik kontrol edildi", count: editorialReviewedCount },
                   { label: "Düzeltme gerekli", count: editorialChangesCount },
@@ -1233,7 +1330,10 @@ export default function YonetimPage() {
               </div>
             ) : (
               <div className="yd-quality-list">
-                {filteredPortfolioQuality.map(({ property, issues }) => (
+                {filteredPortfolioQuality.map(({ property, issues, recommendations }) => {
+                  const diagnostics = photoResolutionDiagnostics[property.id];
+                  return (
+
                   <article className={"yd-quality-card " + (issues.length > 0 ? "has-issues" : "is-complete")} key={property.id}>
                     <div className="yd-quality-card-main">
                       <div className="yd-quality-card-top">
@@ -1253,6 +1353,43 @@ export default function YonetimPage() {
                         ) : (
                           <p>Mevcut temel bilgi, açıklama ve fotoğraf kontrol listesi tamamlandı.</p>
                         )}
+                      </div>
+                      <div className="yd-quality-recommendations">
+                        <strong>Sunumu güçlendirmek için öneriler</strong>
+                        {recommendations.length > 0 ? (
+                          <ul>
+                            {recommendations.map((recommendation) => <li key={property.id + "-" + recommendation}>{recommendation}</li>)}
+                          </ul>
+                        ) : (
+                          <p>Bu kayıt için ek içerik önerisi bulunmuyor.</p>
+                        )}
+                        {diagnostics?.status === "checking" && (
+                          <p role="status">Fotoğrafların çözünürlüğü kontrol ediliyor…</p>
+                        )}
+                        {diagnostics?.status === "complete" && diagnostics.lowResolutionIndexes.length > 0 && (
+                          <ul>
+                            {diagnostics.lowResolutionIndexes.map((index) => (
+                              <li key={property.id + "-low-" + index}>
+                                {index + 1}. fotoğraf 1200 × 800 px önerilen çözünürlük eşiğinin altında.
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        {diagnostics?.status === "complete" && diagnostics.unreadableIndexes.length > 0 && (
+                          <ul>
+                            {diagnostics.unreadableIndexes.map((index) => (
+                              <li key={property.id + "-unreadable-" + index}>
+                                {index + 1}. fotoğrafın çözünürlüğü okunamadı; dosyayı yeniden kontrol edin.
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        {diagnostics?.status === "complete"
+                          && diagnostics.lowResolutionIndexes.length === 0
+                          && diagnostics.unreadableIndexes.length === 0
+                          && (property.photos?.length ?? 0) > 0 && (
+                            <p>Fotoğraflar önerilen çözünürlük eşiğinde.</p>
+                          )}
                       </div>
                       <div className="yd-editorial-review">
                         <div className="yd-editorial-review-heading">
@@ -1286,7 +1423,8 @@ export default function YonetimPage() {
                       <button type="button" className="yd-manage-button" onClick={() => startEdit(property)}>Portföyü düzenle <span>→</span></button>
                     </div>
                   </article>
-                ))}
+                  );
+                })}
               </div>
             )}
             {portfolioQuality.length > 0 && filteredPortfolioQuality.length === 0 && (
