@@ -213,7 +213,7 @@ export async function getPreviewStorageStatus(): Promise<PreviewStorageStatus> {
 
   const storage = navigator.storage;
   const [estimate, persisted] = await Promise.all([
-    storage.estimate().catch(() => ({})),
+    storage.estimate().catch(() => ({ usage: undefined, quota: undefined })),
     typeof storage.persisted === "function"
       ? storage.persisted().catch(() => null)
       : Promise.resolve(null),
