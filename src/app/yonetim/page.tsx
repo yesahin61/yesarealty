@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- These gallery images are browser-local FileReader data URLs from the IndexedDB preview flow; they are rendered directly instead of being sent to the remote image optimizer. */
 
 import Link from "next/link";
+import PropertyFieldSheet from "./PropertyFieldSheet";
 import { deletePreviewProperty as deletePreviewPropertyFromStorage, getPreviewStorageStatus as getPreviewStorageStatusFromStorage, loadPreviewProperties as loadPreviewPropertiesFromStorage, replacePreviewProperties as replacePreviewPropertiesInStorage, requestPreviewStoragePersistence as requestPreviewStoragePersistenceFromStorage, savePreviewProperty as savePreviewPropertyToStorage, type PreviewStorageStatus } from "@/lib/property-preview-storage";
 import type { EditorialReviewStatus, Operation, PropertyDetails, PropertyListing, PropertyStatus, PropertyType } from "@/lib/property-listing";
 import { portfolioShowcaseProperties } from "@/lib/portfolio-showcase-data";
@@ -18,7 +19,7 @@ const PropertyLocationMap = dynamic(() => import("@/components/map/MapCanvas"), 
 
 const DEFAULT_MAP_CENTER: [number, number] = [41.0055, 39.7301];
 
-type Section = "overview" | "properties" | "quality" | "create" | "requests" | "settings";
+type Section = "overview" | "properties" | "quality" | "create" | "field-sheet" | "requests" | "settings";
 type PreviewProperty = PropertyListing;
 
 // YD_LEAD_PREVIEW_V1 - yalnizca temsili basvuru verileri
@@ -62,6 +63,7 @@ const navigation: { id: Section; label: string; symbol: string }[] = [
   { id: "properties", label: "Portföyler", symbol: "▤" },
   { id: "quality", label: "Kalite kontrolü", symbol: "✓" },
   { id: "create", label: "Yeni portföy", symbol: "+" },
+  { id: "field-sheet", label: "Saha bilgi formu", symbol: "▧" },
   { id: "requests", label: "Başvurular", symbol: "↗" },
   { id: "settings", label: "Site ayarları", symbol: "⚙" },
 ];
@@ -1560,7 +1562,9 @@ export default function YonetimPage() {
             )}
           </section>
         )}
-{section === "settings" && (
+{section === "field-sheet" && <PropertyFieldSheet />}
+
+        {section === "settings" && (
           <section className="yd-content">
             <div className="yd-section-heading"><div><p className="yd-eyebrow">YAYIN VE KİMLİK</p><h2>Site ayarları</h2><p className="yd-muted">Kurumsal site ayarları ve yerel portföy depolama durumu.</p></div></div>
             <div className="yd-settings-list">
