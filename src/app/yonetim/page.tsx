@@ -425,13 +425,13 @@ export default function YonetimPage() {
       (property) => property.status !== "Tasarım örneği" && (property.photos?.length ?? 0) > 0,
     );
 
-    setPhotoResolutionDiagnostics(Object.fromEntries(
+    const checkingDiagnostics = Object.fromEntries(
       candidates.map((property) => [property.id, {
         status: "checking" as const,
         lowResolutionIndexes: [],
         unreadableIndexes: [],
       }]),
-    ));
+    );
 
     async function scanPhotoResolutions() {
       for (const property of candidates) {
@@ -465,7 +465,11 @@ export default function YonetimPage() {
       }
     }
 
-    void scanPhotoResolutions();
+    void Promise.resolve().then(() => {
+      if (cancelled) return;
+      setPhotoResolutionDiagnostics(checkingDiagnostics);
+      return scanPhotoResolutions();
+    });
     return () => {
       cancelled = true;
     };
